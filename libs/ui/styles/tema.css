@@ -1,0 +1,73 @@
+/* Better Together · tema de la app (CP-04a). Encima de tokens.css (identidad de kevingarzon.com).
+   Oscuro predominante: el contenido vive en un panel oscuro con un degradado por sección; el menú es blanco.
+   Contrastes revisados sobre el panel (#141116): texto 17:1, texto suave ≥ 9:1, texto tenue ≥ 6:1,
+   bordes de campos ≥ 3:1 (WCAG 1.4.11). Los colores de estado siempre van con texto o ícono. */
+:root {
+  color-scheme: dark;
+
+  /* Panel y superficies */
+  --bt-panel: #141116;
+  --bt-superficie: #ffffff0e;        /* tarjetas */
+  --bt-superficie-2: #ffffff17;      /* cifras, datos, bloques dentro de una tarjeta */
+  --bt-superficie-solida: #1e1b21;   /* campos, avisos, capas que tapan contenido */
+  --bt-borde: #ffffff1c;
+  --bt-borde-fuerte: #ffffff5c;      /* bordes de campos y controles: 3,1:1 */
+
+  /* Texto */
+  --bt-texto: #ffffff;
+  --bt-texto-suave: #ffffffb8;
+  --bt-texto-tenue: #ffffff94;
+
+  /* Invertido: lo elegido o lo más importante va en blanco con tinta */
+  --bt-invertido: #ffffff;
+  --bt-sobre-invertido: #151515;
+
+  /* Acentos */
+  --bt-acento: var(--coral);         /* texto o relleno de acento sobre oscuro (9,5:1) */
+  --bt-sobre-acento: #151515;
+  --bt-frambuesa: var(--accent);
+  --bt-lavanda: #b9a7f0;
+  --bt-lima: #d7f75b;
+  --bt-arena: #e8c98f;
+  --bt-exito: #8fe0b0;
+  --bt-peligro: #ffb3bf;
+
+  /* Macros (siempre con su nombre y su cifra al lado) */
+  --bt-proteina: var(--coral);
+  --bt-carbohidrato: var(--bt-arena);
+  --bt-grasa: var(--bt-lavanda);
+  --bt-fibra: var(--bt-exito);
+
+  /* Forma */
+  --bt-radio: 28px;
+  --bt-radio-md: 20px;
+  --bt-radio-sm: 14px;
+  --bt-sombra: 0 24px 60px -32px #000000b3;
+
+  /* Marco */
+  --bt-nav-h: 64px;                  /* píldora inferior en el celular */
+  --bt-nav-margen: 12px;
+  --bt-nav-w: 0px;
+}
+
+/* Menú: blanco, con los tokens claros de la web personal */
+.claro {
+  color-scheme: light;
+  --bt-texto: var(--ink);
+  --bt-texto-suave: var(--muted);
+  --bt-borde: var(--line);
+  --bt-superficie-2: #f2f0ee;
+}
+
+/* Degradado por sección: coral en Inicio, lavanda en Perfil, neutro en el resto (la lima llega con Movimiento). */
+.marco { --bt-degradado:
+  radial-gradient(900px 560px at 100% -8%, #ffffff12, transparent 62%),
+  radial-gradient(760px 620px at -6% 40%, #ffffff0a, transparent 62%); }
+.marco[data-seccion="inicio"] { --bt-degradado:
+  radial-gradient(900px 560px at 92% -8%, #ff9aa857, transparent 62%),
+  radial-gradient(760px 620px at -6% 34%, #c2335a61, transparent 62%),
+  radial-gradient(820px 560px at 64% 108%, #b9a7f03d, transparent 62%); }
+.marco[data-seccion="perfil"] { --bt-degradado:
+  radial-gradient(900px 560px at 92% -8%, #b9a7f05c, transparent 62%),
+  radial-gradient(760px 620px at -6% 34%, #6f55c757, transparent 62%),
+  radial-gradient(820px 560px at 64% 108%, #ff9aa82e, transparent 62%); }

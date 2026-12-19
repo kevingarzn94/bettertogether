@@ -25,6 +25,8 @@ export interface Perfil {
   factorPorcion?: number | null;
   /** Miembro del hogar que no me comparte su perfil: solo hay su tarjeta (nombre, color, lo que no come, factor). */
   soloTarjeta?: boolean;
+  /** «Mi premio cuando lo logre»: texto libre, máximo 120 caracteres. */
+  premio?: string | null;
   /** Perfil del modo de prueba que ya se subió a una cuenta: no se vuelve a mostrar en modo de prueba. */
   subido?: boolean;
   color: string;
@@ -33,6 +35,13 @@ export interface Perfil {
 }
 
 export type HabitoId = 'verduras' | 'casa' | 'movimiento' | 'agua' | 'descanso';
+
+export type ComidaId = 'desayuno' | 'almuerzo' | 'cena';
+export const COMIDA_IDS: ComidaId[] = ['desayuno', 'almuerzo', 'cena'];
+
+/** «Lo comí»: la porción de esa persona en ese momento (receta y nutrientes), como en meal_checks. */
+export interface RegistroComida { receta: string; kcal: number; proteina: number; carbohidratos: number; grasa: number; fibra: number; incompleto: boolean }
+export type ComidasDelDia = Partial<Record<ComidaId, RegistroComida>>;
 
 /** Un registro de peso: uno por día (si se repite el día, se reemplaza). */
 export interface RegistroPeso { fecha: string; pesoKg: number }
@@ -47,11 +56,13 @@ export interface Estado {
   mercado: { ciclo: Ciclo; comprados: string[] };
   /** Historial de peso por perfil, ordenado por fecha. El último registro también vive en el perfil (pesoKg, pesoFecha). */
   pesos: Record<string, RegistroPeso[]>;
+  /** «Lo comí» por perfil y fecha (solo comidas del menú). */
+  comidas: Record<string, Record<string, ComidasDelDia>>;
 }
 
 const CICLOS: Ciclo[] = ['semanal', 'quincenal', 'mensual'];
 
-export const estadoVacio = (): Estado => ({ version: 3, perfiles: [], activo: null, habitos: {}, menu: null, mercado: { ciclo: 'semanal', comprados: [] }, pesos: {} });
+export const estadoVacio = (): Estado => ({ version: 3, perfiles: [], activo: null, habitos: {}, menu: null, mercado: { ciclo: 'semanal', comprados: [] }, pesos: {}, comidas: {} });
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const pesoValido = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 25 && n <= 350;
@@ -63,6 +74,34 @@ export function limpiarPesos(lista: unknown): RegistroPeso[] {
     if (objeto(r) && typeof r.fecha === 'string' && FECHA.test(r.fecha) && pesoValido(r.pesoKg)) porDia.set(r.fecha, r.pesoKg);
   }
   return [...porDia].sort(([a], [b]) => a.localeCompare(b)).map(([fecha, pesoKg]) => ({ fecha, pesoKg }));
+}
+
+const RECETA = /^[a-z0-9-]{1,60}$/;
+const cifra = (n: unknown, max: number) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= max;
+
+/** Un registro de «Lo comí» válido (los mismos límites que meal_checks), o null. */
+export function limpiarRegistro(r: unknown): RegistroComida | null {
+  if (!objeto(r) || typeof r.receta !== 'string' || !RECETA.test(r.receta)) return null;
+  if (!cifra(r.kcal, 5000) || !cifra(r.proteina, 500) || !cifra(r.carbohidratos, 800) || !cifra(r.grasa, 400) || !cifra(r.fibra, 200)) return null;
+  const d = (n: number) => Math.round(n * 10) / 10;
+  return { receta: r.receta, kcal: d(r.kcal as number), proteina: d(r.proteina as number), carbohidratos: d(r.carbohidratos as number), grasa: d(r.grasa as number), fibra: d(r.fibra as number), incompleto: !!r.incompleto };
+}
+
+/** Comidas guardadas → solo perfiles, fechas y comidas conocidas con registros válidos. */
+export function limpiarComidas(x: unknown): Estado['comidas'] {
+  const r: Estado['comidas'] = {};
+  if (!objeto(x)) return r;
+  for (const [perfil, dias] of Object.entries(x)) {
+    if (!objeto(dias)) continue;
+    for (const [fecha, dia] of Object.entries(dias)) {
+      if (!FECHA.test(fecha) || !objeto(dia)) continue;
+      for (const c of COMIDA_IDS) {
+        const reg = limpiarRegistro(dia[c]);
+        if (reg) ((r[perfil] ??= {})[fecha] ??= {})[c] = reg;
+      }
+    }
+  }
+  return r;
 }
 
 const objeto = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
@@ -85,8 +124,10 @@ export function migrar(e: unknown): Estado {
   }
   if (e.version === 1) return { ...base, perfiles, activo, habitos, pesos };
   const m = objeto(e.mercado) ? e.mercado : {};
+  const ids = new Set(perfiles.map(p => p.id));
+  const comidas = Object.fromEntries(Object.entries(limpiarComidas(e.comidas)).filter(([id]) => ids.has(id)));
   return {
-    ...base, perfiles, activo, habitos, pesos,
+    ...base, perfiles, activo, habitos, pesos, comidas,
     menu: objeto(e.menu) && Array.isArray(e.menu.dias) && e.menu.dias.length === 7 ? (e.menu as unknown as Menu) : null,
     mercado: {
       ciclo: CICLOS.includes(m.ciclo as Ciclo) ? (m.ciclo as Ciclo) : 'semanal',
@@ -102,7 +143,7 @@ export function sinSubidos(e: Estado): Estado {
   const perfiles = e.perfiles.filter(p => !ocultos.has(p.id));
   const fuera = <T>(r: Record<string, T>) => Object.fromEntries(Object.entries(r).filter(([id]) => !ocultos.has(id)));
   return {
-    ...e, perfiles, habitos: fuera(e.habitos), pesos: fuera(e.pesos),
+    ...e, perfiles, habitos: fuera(e.habitos), pesos: fuera(e.pesos), comidas: fuera(e.comidas ?? {}),
     activo: e.activo && !ocultos.has(e.activo) ? e.activo : perfiles[0]?.id ?? null,
   };
 }
@@ -113,11 +154,13 @@ export function conSubidos(visible: Estado, guardado: Estado): Estado {
   if (!subidos.length) return visible;
   const habitos = { ...visible.habitos };
   const pesos = { ...visible.pesos };
+  const comidas = { ...visible.comidas };
   for (const p of subidos) {
     if (guardado.habitos[p.id]) habitos[p.id] = guardado.habitos[p.id];
     if (guardado.pesos[p.id]) pesos[p.id] = guardado.pesos[p.id];
+    if (guardado.comidas?.[p.id]) comidas[p.id] = guardado.comidas[p.id];
   }
-  return { ...visible, perfiles: [...visible.perfiles, ...subidos], habitos, pesos };
+  return { ...visible, perfiles: [...visible.perfiles, ...subidos], habitos, pesos, comidas };
 }
 
 /** Marca un perfil local como subido a una cuenta. */

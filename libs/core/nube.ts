@@ -1,6 +1,6 @@
 // Traducción entre el estado local de la app y las filas de Supabase (lógica pura, sin red ni navegador).
 // Tablas: supabase/migrations/20261218000001_cp03a_cuentas_hogar.sql.
-import { limpiarPesos, type Estado, type HabitoId, type Perfil, type RegistroPeso } from './estado.ts';
+import { COMIDA_IDS, limpiarPesos, limpiarRegistro, type ComidaId, type ComidasDelDia, type Estado, type HabitoId, type Perfil, type RegistroComida, type RegistroPeso } from './estado.ts';
 import type { Menu } from './menu.ts';
 import type { Ciclo } from './mercado.ts';
 
@@ -20,10 +20,18 @@ export interface FilaPerfil {
   no_como: string[];
   factor_porcion: number | null;
   ocultar_numeros: boolean;
+  premio?: string | null;
   color: string;
   avatar_path?: string | null;
   creado?: string;
   actualizado?: string;
+}
+
+/** Fila de meal_checks (supabase/migrations/20261218000005_comidas_hechas.sql). numeric puede llegar como texto. */
+export interface FilaComida {
+  user_id: string; fecha: string; comida: ComidaId; receta: string;
+  kcal: number | string; proteina_g: number | string; carbohidratos_g: number | string; grasa_g: number | string; fibra_g: number | string;
+  incompleto: boolean;
 }
 
 export interface FilaSalud { user_id: string; condicion_especial: boolean }
@@ -72,6 +80,7 @@ export function perfilAFila(p: Perfil, userId: string, extra: { celular?: string
     no_como: [...new Set(p.noComo ?? [])],
     factor_porcion: extra.factorPorcion ?? p.factorPorcion ?? null,
     ocultar_numeros: !!p.ocultarNumeros,
+    premio: texto(p.premio, 120) || null,
     color: COLOR.test(p.color) ? p.color : '#ff9aa8',
   };
 }
@@ -97,6 +106,7 @@ export function filaAPerfil(f: FilaPerfil, salud?: FilaSalud | null): Perfil {
     objetivo: f.objetivo,
     condicionEspecial: !!salud?.condicion_especial,
     ocultarNumeros: f.ocultar_numeros,
+    premio: f.premio ?? null,
     noComo: f.no_como ?? [],
     factorPorcion: n(f.factor_porcion),
     color: f.color,
@@ -131,6 +141,29 @@ export function filasAHabitos(filas: FilaHabito[]): Record<string, Record<string
   return r;
 }
 
+/** «Lo comí» → fila de meal_checks. */
+export const comidaAFila = (userId: string, fecha: string, comida: ComidaId, r: RegistroComida): FilaComida => ({
+  user_id: userId, fecha, comida, receta: r.receta,
+  kcal: r.kcal, proteina_g: r.proteina, carbohidratos_g: r.carbohidratos, grasa_g: r.grasa, fibra_g: r.fibra, incompleto: r.incompleto,
+});
+
+/** Filas de meal_checks → perfil → fecha → comida. Filas que no cumplen los límites se descartan. */
+export function filasAComidas(filas: FilaComida[]): Record<string, Record<string, ComidasDelDia>> {
+  const r: Record<string, Record<string, ComidasDelDia>> = {};
+  for (const f of filas) {
+    if (!FECHA.test(f.fecha) || !COMIDA_IDS.includes(f.comida)) continue;
+    const reg = limpiarRegistro({ receta: f.receta, kcal: Number(f.kcal), proteina: Number(f.proteina_g), carbohidratos: Number(f.carbohidratos_g), grasa: Number(f.grasa_g), fibra: Number(f.fibra_g), incompleto: f.incompleto });
+    if (reg) ((r[f.user_id] ??= {})[f.fecha] ??= {})[f.comida] = reg;
+  }
+  return r;
+}
+
+/** Comidas locales de un perfil → filas de meal_checks. */
+export function comidasAFilas(delPerfil: Record<string, ComidasDelDia> | undefined, userId: string): FilaComida[] {
+  return Object.entries(delPerfil ?? {}).filter(([f]) => FECHA.test(f))
+    .flatMap(([f, dia]) => COMIDA_IDS.flatMap(c => { const reg = limpiarRegistro(dia[c]); return reg ? [comidaAFila(userId, f, c, reg)] : []; }));
+}
+
 /** Lunes (fecha local, AAAA-MM-DD) de la semana de `d`: llave de meal_plans.inicio. */
 export function lunesDe(d: Date = new Date()): string {
   const x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
@@ -143,6 +176,7 @@ export interface Subida {
   salud: FilaSalud;
   habitos: FilaHabito[];
   pesos: FilaPeso[];
+  comidas: FilaComida[];
   /** El menú local solo se sube si el hogar aún no tiene uno. */
   menu: { menu: Menu; ciclo: Ciclo; comprados: string[] } | null;
 }
@@ -156,6 +190,7 @@ export function planSubida(estado: Estado, perfilId: string, userId: string, opc
     salud: saludAFila(p, userId),
     habitos: habitosAFilas(estado.habitos[perfilId], userId),
     pesos: pesosAFilas(estado.pesos?.[perfilId], userId),
+    comidas: comidasAFilas(estado.comidas?.[perfilId], userId),
     menu: estado.menu && !opciones.hogarTieneMenu ? { menu: estado.menu, ciclo: estado.mercado.ciclo, comprados: estado.mercado.comprados } : null,
   };
 }

@@ -268,3 +268,26 @@ test('modo de prueba: guardar conserva los perfiles subidos que no se muestran',
   assert.deepEqual(aGuardar.pesos.p1, guardado.pesos.p1);
   assert.equal(conSubidos(visible, estado()), visible, 'sin subidos no cambia nada');
 });
+
+test('«Lo comí» ida y vuelta con meal_checks; filas inválidas se descartan', async () => {
+  const { comidaAFila, filasAComidas, comidasAFilas } = await import('./nube.ts');
+  const reg = { receta: 'arepa-huevo', kcal: 512.3, proteina: 28.1, carbohidratos: 40, grasa: 20.4, fibra: 6, incompleto: true };
+  const fila = comidaAFila(UID, '2026-12-18', 'desayuno', reg);
+  assert.deepEqual(fila, { user_id: UID, fecha: '2026-12-18', comida: 'desayuno', receta: 'arepa-huevo', kcal: 512.3, proteina_g: 28.1, carbohidratos_g: 40, grasa_g: 20.4, fibra_g: 6, incompleto: true });
+  const leidas = filasAComidas([
+    { ...fila, kcal: '512.3', proteina_g: '28.1' },
+    { ...fila, comida: 'onces' as never },
+    { ...fila, comida: 'cena', kcal: 9000 },
+    { ...fila, comida: 'almuerzo', receta: 'Mal Nombre' },
+  ]);
+  assert.deepEqual(leidas, { [UID]: { '2026-12-18': { desayuno: reg } } });
+  assert.deepEqual(comidasAFilas(leidas[UID], 'otro'), [{ ...fila, user_id: 'otro' }]);
+});
+
+test('el premio viaja con el perfil (máximo 120 caracteres, vacío = null)', () => {
+  const p = { ...estado().perfiles[0], premio: '  Un viaje a la playa  ' };
+  assert.equal(perfilAFila(p, UID).premio, 'Un viaje a la playa');
+  assert.equal(perfilAFila({ ...p, premio: '   ' }, UID).premio, null);
+  assert.equal(perfilAFila({ ...p, premio: 'x'.repeat(200) }, UID).premio?.length, 120);
+  assert.equal(filaAPerfil({ ...perfilAFila(p, UID) }).premio, 'Un viaje a la playa');
+});

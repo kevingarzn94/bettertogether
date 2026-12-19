@@ -70,3 +70,13 @@ test('v3 conserva el historial y lo limpia (un registro por día, en orden, sin 
   assert.ok(!('fantasma' in e.pesos), 'solo perfiles que existen');
   assert.deepEqual(migrar(structuredClone(e)), e);
 });
+
+test('«Lo comí» sobrevive a la migración solo si es válido y de un perfil que existe', () => {
+  const reg = { receta: 'arepa-huevo', kcal: 500, proteina: 30, carbohidratos: 40, grasa: 20, fibra: 5, incompleto: false };
+  const e = migrar({
+    version: 3, perfiles: [{ id: 'p1', nombre: 'Ana' }], activo: 'p1', habitos: {},
+    comidas: { p1: { '2026-12-18': { desayuno: reg, onces: reg, cena: { ...reg, kcal: -1 } }, 'mal': { almuerzo: reg } }, fantasma: { '2026-12-18': { desayuno: reg } } },
+  });
+  assert.deepEqual(e.comidas, { p1: { '2026-12-18': { desayuno: reg } } });
+  assert.deepEqual(migrar({ version: 2, perfiles: [] }).comidas, {});
+});

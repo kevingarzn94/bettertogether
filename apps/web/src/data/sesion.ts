@@ -270,6 +270,7 @@ export async function subirPerfilLocal(perfilId: string): Promise<string | null>
     sinError(await sb.from('health_notes').upsert(subida.salud, { onConflict: 'user_id' }));
     if (subida.habitos.length) sinError(await sb.from('habit_logs').upsert(subida.habitos, { onConflict: 'user_id,fecha' }));
     if (subida.pesos.length) sinError(await sb.from('weight_entries').upsert(subida.pesos, { onConflict: 'user_id,fecha' }));
+    if (subida.comidas.length) sinError(await sb.from('meal_checks').upsert(subida.comidas, { onConflict: 'user_id,fecha,comida' }));
     await nube.consentir(sb, usuario.id, ['subir_datos_locales'], true);
     marcarSubido(perfilId);
     menuPendiente = subida.menu;

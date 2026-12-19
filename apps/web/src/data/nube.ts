@@ -5,8 +5,8 @@ import { estadoVacio, type Estado, type HabitoId, type Perfil } from '@core/esta
 import type { Menu } from '@core/menu.ts';
 import type { Ciclo } from '@core/mercado.ts';
 import {
-  filaAPerfil, filasAHabitos, filasAPesos, lunesDe, perfilAFila, saludAFila, tarjetaAPerfil,
-  type FilaHabito, type FilaPerfil, type FilaPeso, type FilaSalud, type Rol, type Tarjeta,
+  comidaAFila, filaAPerfil, filasAComidas, filasAHabitos, filasAPesos, lunesDe, perfilAFila, saludAFila, tarjetaAPerfil,
+  type FilaComida, type FilaHabito, type FilaPerfil, type FilaPeso, type FilaSalud, type Rol, type Tarjeta,
 } from '@core/nube.ts';
 import type { Escritor } from './store';
 
@@ -26,6 +26,8 @@ export interface Carga {
 
 const CICLOS: Ciclo[] = ['semanal', 'quincenal', 'mensual'];
 const DIAS_DE_HABITOS = 120;
+/** «Lo comí» solo se usa para el día: basta con la última semana. */
+const DIAS_DE_COMIDAS = 7;
 
 /** Error legible: PostgREST devuelve { message, code }. */
 function sinError<T>(r: { data: T; error: { message: string } | null }): T {
@@ -45,13 +47,15 @@ export async function cargar(sb: SupabaseClient, yo: string): Promise<Carga & { 
   const listaGrants = (sinError(grants) ?? []) as { de_user: string; para_user: string }[];
 
   // La RLS devuelve mi fila y las de quienes me comparten.
-  const [perfiles, salud, habitos, pesos, tarjetas, plan] = await Promise.all([
+  const desdeComidas = new Date(Date.now() - DIAS_DE_COMIDAS * 86400000).toISOString().slice(0, 10);
+  const [perfiles, salud, habitos, pesos, tarjetas, plan, comidas] = await Promise.all([
     sb.from('profiles').select('*'),
     sb.from('health_notes').select('user_id, condicion_especial'),
     sb.from('habit_logs').select('user_id, fecha, habitos').gte('fecha', desde),
     sb.from('weight_entries').select('user_id, fecha, peso_kg').order('fecha'),
     hogar ? sb.rpc('tarjetas_del_hogar', { h: hogar.id }) : Promise.resolve({ data: [], error: null }),
     hogar ? sb.from('meal_plans').select('id, menu, ciclo, comprados').eq('household_id', hogar.id).order('inicio', { ascending: false }).limit(1).maybeSingle() : Promise.resolve({ data: null, error: null }),
+    sb.from('meal_checks').select('user_id, fecha, comida, receta, kcal, proteina_g, carbohidratos_g, grasa_g, fibra_g, incompleto').gte('fecha', desdeComidas),
   ]);
 
   const filas = (sinError(perfiles) ?? []) as FilaPerfil[];
@@ -74,6 +78,7 @@ export async function cargar(sb: SupabaseClient, yo: string): Promise<Carga & { 
     activo: mio ? yo : lista[0]?.id ?? null,
     habitos: filasAHabitos((sinError(habitos) ?? []) as FilaHabito[]),
     pesos: filasAPesos((sinError(pesos) ?? []) as FilaPeso[]),
+    comidas: filasAComidas((sinError(comidas) ?? []) as FilaComida[]),
     menu: p?.menu && Array.isArray(p.menu.dias) && p.menu.dias.length === 7 ? p.menu : null,
     mercado: { ciclo: p && CICLOS.includes(p.ciclo) ? p.ciclo : 'semanal', comprados: p?.comprados ?? [] },
   };
@@ -105,6 +110,10 @@ export function escritor(sb: SupabaseClient, yo: string, contexto: { hogarId: ()
     async guardarHabitos(fecha, lista: HabitoId[]) {
       if (lista.length) sinError(await sb.from('habit_logs').upsert({ user_id: yo, fecha, habitos: lista }, { onConflict: 'user_id,fecha' }));
       else sinError(await sb.from('habit_logs').delete().eq('user_id', yo).eq('fecha', fecha));
+    },
+    async guardarComida(fecha, comida, registro) {
+      if (registro) sinError(await sb.from('meal_checks').upsert(comidaAFila(yo, fecha, comida, registro), { onConflict: 'user_id,fecha,comida' }));
+      else sinError(await sb.from('meal_checks').delete().eq('user_id', yo).eq('fecha', fecha).eq('comida', comida));
     },
     async guardarPeso(fecha, pesoKg) {
       sinError(await sb.from('weight_entries').upsert({ user_id: yo, fecha, peso_kg: pesoKg }, { onConflict: 'user_id,fecha' }));

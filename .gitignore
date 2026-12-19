@@ -10,3 +10,6 @@ dist/
 
 # Archivos que la app de Claude deja en la carpeta (vistas previas)
 Claude outputs/
+
+# Skills de Claude Code: se instalan solo a nivel global (~/.claude/skills), nunca en el repositorio
+.claude/skills/

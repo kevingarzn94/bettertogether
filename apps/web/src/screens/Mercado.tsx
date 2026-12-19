@@ -1,6 +1,6 @@
 import { useMemo, type CSSProperties } from 'react';
 import { alternarComprado, elegirCiclo, limpiarComprados, metaParaPorcion, useEstado } from '../data/store';
-import { Anillo } from '../components/Anillo';
+import { Anillo } from '../components/ui';
 import { Icono } from '../components/Icono';
 import { cantidadesSemana, formatoPeso, listaMercado, type Ciclo } from '@core/mercado.ts';
 

@@ -39,7 +39,7 @@ export function Bienvenida({ conCuentas, hayPerfiles }: { conCuentas: boolean; h
             <a className="boton boton--principal boton--grande" href="#/crear-cuenta" {...juntarAlPasar}>
               Crear cuenta <Icono nombre="flecha" tam={20} />
             </a>
-            <a className="boton boton--borde-claro boton--grande" href="#/entrar">Ya tengo cuenta · Iniciar sesión</a>
+            <a className="boton boton--borde-claro boton--grande" href="#/entrar"><span className="solo-ancho">Ya tengo cuenta · </span>Iniciar sesión</a>
           </div>
         ) : (
           <a className="boton boton--principal boton--grande" href="#/nuevo" {...juntarAlPasar}>

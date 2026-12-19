@@ -35,3 +35,14 @@ export function cambioTendencia(lista: RegistroPeso[], dias = 7): number | null 
   if (t.length < 2) return null;
   return Math.round((t[t.length - 1].promedio - t[0].promedio) * 10) / 10;
 }
+
+/** «En 4 semanas»: cambio de la tendencia entre hace `dias` días (o el registro más cercano anterior) y hoy. Null sin historia suficiente. */
+export function cambioEnDias(lista: RegistroPeso[], dias = 28): number | null {
+  const t = promedioMovil(lista);
+  if (t.length < 2) return null;
+  const ultimo = t[t.length - 1];
+  const limite = dia(ultimo.fecha) - dias;
+  const antes = [...t].reverse().find(p => dia(p.fecha) <= limite) ?? null;
+  if (!antes) return null;
+  return Math.round((ultimo.promedio - antes.promedio) * 10) / 10;
+}

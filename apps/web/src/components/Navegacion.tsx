@@ -13,7 +13,7 @@ export const SECCIONES: { ruta: Ruta; nombre: string; icono: string }[] = [
 export function Navegacion({ ruta }: { ruta: Ruta }) {
   const { fase } = useSesion();
   return (
-    <nav className="nav" aria-label="Secciones">
+    <nav className="nav claro" aria-label="Secciones">
       <a className="nav__marca marca" href="#/" aria-label="Better Together, inicio">
         <span className="marca-aros" aria-hidden="true" />
         <span>Better <em>Together</em></span>

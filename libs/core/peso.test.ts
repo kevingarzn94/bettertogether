@@ -38,3 +38,10 @@ test('cambio de tendencia', () => {
   assert.equal(cambioTendencia([{ fecha: '2026-12-01', pesoKg: 70 }]), null);
   assert.equal(cambioTendencia([{ fecha: '2026-12-01', pesoKg: 70 }, { fecha: '2026-12-20', pesoKg: 68.5 }]), -1.5);
 });
+
+test('«En 4 semanas»: tendencia de hoy contra la de hace 28 días (o antes); sin historia, null', async () => {
+  const { cambioEnDias } = await import('./peso.ts');
+  const l = [{ fecha: '2026-11-01', pesoKg: 80 }, { fecha: '2026-11-15', pesoKg: 79 }, { fecha: '2026-12-18', pesoKg: 77.5 }];
+  assert.equal(cambioEnDias(l), -1.5, 'contra el 15/11 (el más cercano antes de 28 días)');
+  assert.equal(cambioEnDias([{ fecha: '2026-12-10', pesoKg: 70 }, { fecha: '2026-12-18', pesoKg: 69 }]), null);
+});

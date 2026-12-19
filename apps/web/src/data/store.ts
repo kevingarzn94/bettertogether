@@ -3,7 +3,7 @@
 // · nube: con sesión de Supabase. El estado se guarda en memoria y cada cambio se escribe en la nube en segundo plano
 //   (data/nube.ts). La copia local no se toca: queda como respaldo hasta que la persona la borre.
 import { useSyncExternalStore } from 'react';
-import { conSubidos, estadoVacio as vacio, marcarSubido as conMarca, migrar, sinSubidos, type Estado, type HabitoId, type Perfil } from '@core/estado.ts';
+import { conSubidos, estadoVacio as vacio, marcarSubido as conMarca, migrar, sinSubidos, type ComidaId, type Estado, type HabitoId, type Perfil, type RegistroComida } from '@core/estado.ts';
 import { calcularMetas, edadDesde, type Metas } from '@core/energia.ts';
 import { factorPorcion, metaDesdeFactor } from '@core/factor.ts';
 import type { MetaDiaria } from '@core/porciones.ts';
@@ -11,7 +11,7 @@ import { registrarPeso as conPeso, quitarPeso as sinPeso } from '@core/peso.ts';
 import type { Ciclo } from '@core/mercado.ts';
 import type { Menu } from '@core/menu.ts';
 
-export type { Perfil, HabitoId };
+export type { Perfil, HabitoId, ComidaId, RegistroComida };
 export { migrar };
 
 export const HABITOS: { id: HabitoId; nombre: string; detalle: string }[] = [
@@ -31,6 +31,8 @@ export interface Escritor {
   yo: string;
   guardarPerfil(p: Perfil): Promise<void>;
   guardarHabitos(fecha: string, lista: HabitoId[]): Promise<void>;
+  /** «Lo comí»: registro de la porción, o null para desmarcar. */
+  guardarComida(fecha: string, comida: ComidaId, registro: RegistroComida | null): Promise<void>;
   guardarPeso(fecha: string, pesoKg: number): Promise<void>;
   quitarPeso(fecha: string): Promise<void>;
   guardarMenu(menu: Menu, ciclo: Ciclo, comprados: string[], nuevo: boolean): Promise<void>;
@@ -214,8 +216,9 @@ export function borrarPerfil(id: string) {
   const perfiles = estado.perfiles.filter(p => p.id !== id);
   const { [id]: _quitado, ...habitos } = estado.habitos;
   const { [id]: _pesos, ...pesos } = estado.pesos;
-  void _quitado; void _pesos;
-  guardar({ ...estado, perfiles, habitos, pesos, activo: perfiles[0]?.id ?? null });
+  const { [id]: _comidas, ...comidas } = estado.comidas;
+  void _quitado; void _pesos; void _comidas;
+  guardar({ ...estado, perfiles, habitos, pesos, comidas, activo: perfiles[0]?.id ?? null });
 }
 
 export function elegirPerfil(id: string) { guardar({ ...estado, activo: id }); }
@@ -227,6 +230,17 @@ export function alternarHabito(perfilId: string, fecha: string, habito: HabitoId
   const siguiente = delDia.includes(habito) ? delDia.filter(h => h !== habito) : [...delDia, habito];
   guardar({ ...estado, habitos: { ...estado.habitos, [perfilId]: { ...delPerfil, [fecha]: siguiente } } });
   if (nube) enviar(nube.guardarHabitos(fecha, siguiente));
+}
+
+/** «Lo comí»: cada quien marca solo su porción (en modo de prueba, el perfil que se está viendo). null = desmarcar. */
+export function marcarComida(perfilId: string, fecha: string, comida: ComidaId, registro: RegistroComida | null) {
+  if (nube && perfilId !== nube.yo) return;
+  const delPerfil = estado.comidas[perfilId] ?? {};
+  const { [comida]: _antes, ...resto } = delPerfil[fecha] ?? {};
+  void _antes;
+  const dia = registro ? { ...resto, [comida]: registro } : resto;
+  guardar({ ...estado, comidas: { ...estado.comidas, [perfilId]: { ...delPerfil, [fecha]: dia } } });
+  if (nube) enviar(nube.guardarComida(fecha, comida, registro));
 }
 
 // ───────────── Menú y mercado del hogar ─────────────

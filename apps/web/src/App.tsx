@@ -133,9 +133,12 @@ export function App() {
   return <Marco ruta={ruta} perfil={perfil} mio={perfil} />;
 }
 
+/** Sección para el degradado del panel (libs/ui/styles/tema.css). */
+const seccionDe = (ruta: Ruta) => (ruta === '/' ? 'inicio' : ruta.slice(1));
+
 function Marco({ ruta, perfil, mio }: { ruta: Ruta; perfil: Parameters<typeof Inicio>[0]['perfil']; mio: Parameters<typeof Perfil>[0]['perfil'] }) {
   return (
-    <div className="marco">
+    <div className="marco" data-seccion={seccionDe(ruta)}>
       <a className="saltar" href="#principal" onClick={e => { e.preventDefault(); document.getElementById('principal')?.focus(); }}>Saltar al contenido</a>
       <Navegacion ruta={ruta} />
       <main id="principal" tabIndex={-1} className="pantalla" key={ruta}>

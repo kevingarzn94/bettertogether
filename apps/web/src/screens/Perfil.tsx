@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import {
   actualizarPerfil, borrarDatosLocales, borrarPerfil, borrarTodo, enNube, exportarJSON, hayDatosLocales, hoyISO, metasDe,
   quitarPeso, registrarPeso, useEstado, type Perfil as TPerfil,
@@ -8,12 +8,13 @@ import { urlDeRegreso } from '../data/supabase';
 import { ACTIVIDAD, OBJETIVO, type Actividad, type Metas, type Objetivo } from '@core/energia.ts';
 import { alSalirDelHogar, compartiblesDe } from '@core/nube.ts';
 import { enlaceDeInvitacion, enlaceDeRecomendacion } from '@core/invitacion.ts';
-import { cambioTendencia, promedioMovil, type RegistroPeso } from '@core/peso.ts';
+import { cambioEnDias, promedioMovil, type RegistroPeso } from '@core/peso.ts';
 import { INGREDIENTES } from '@core/recetas.ts';
 import { NOMBRE_CATEGORIA } from '@core/mercado.ts';
 import { Asistente } from './Asistente';
 import { Avatar } from '../components/Avatar';
 import { Icono } from '../components/Icono';
+import { Interruptor } from '../components/ui';
 import { EnlaceParaCompartir } from '../components/EnlaceParaCompartir';
 import { prepararFoto } from '../lib/foto';
 import { ir } from '../lib/router';
@@ -38,17 +39,7 @@ export function Perfil({ perfil }: { perfil: TPerfil }) {
     setEditando(false);
   };
 
-  if (propuesta) {
-    return (
-      <div className="contenido contenido--pagina">
-        <CambioDeMeta antes={metas} despues={metasDe({ ...perfil, ...propuesta })} oculto={perfil.ocultarNumeros}
-          alAceptar={() => { actualizarPerfil(perfil.id, propuesta); setPropuesta(null); setEditando(false); }}
-          alVolver={() => setPropuesta(null)} />
-      </div>
-    );
-  }
-
-  if (editando) {
+  if (editando && !propuesta) {
     if (nube) return <div className="contenido contenido--pagina"><EditarPerfil perfil={perfil} alGuardar={proponer} alCancelar={() => setEditando(false)} /></div>;
     const { id: _i, creado: _c, actualizado: _a, color: _k, ...borrador } = perfil;
     void _i; void _c; void _a; void _k;
@@ -59,6 +50,7 @@ export function Perfil({ perfil }: { perfil: TPerfil }) {
     );
   }
 
+  const { hogar } = useSesion();
   const descargar = () => {
     const url = URL.createObjectURL(new Blob([exportarJSON()], { type: 'application/json' }));
     const a = Object.assign(document.createElement('a'), { href: url, download: `better-together-${hoyISO()}.json` });
@@ -73,29 +65,37 @@ export function Perfil({ perfil }: { perfil: TPerfil }) {
         <div>
           <p className="eyebrow">Perfil</p>
           <h1 className="titulo">{perfil.nombre} <em>{perfil.apellido}</em></h1>
-          <p className="lead">{OBJETIVO[perfil.objetivo].nombre} · actividad {ACTIVIDAD[perfil.actividad].nombre.toLowerCase()}</p>
+          <p className="lead">{OBJETIVO[perfil.objetivo].nombre}, actividad {ACTIVIDAD[perfil.actividad].nombre.toLowerCase()}.{hogar ? ` ${hogar.nombre}.` : ''}</p>
           {nube && <Foto />}
         </div>
+        <button type="button" className="boton boton--borde perfil-cabeza__numeros" aria-pressed={perfil.ocultarNumeros}
+          onClick={() => actualizarPerfil(perfil.id, { ocultarNumeros: !perfil.ocultarNumeros })}>
+          <Icono nombre="ojo" tam={20} /> {perfil.ocultarNumeros ? 'Mostrar mis números' : 'Ocultar mis números'}
+        </button>
       </header>
 
-      <section className="tarjeta revela" style={{ '--i': 1 } as CSSProperties} aria-labelledby="datos">
-        <h2 id="datos" className="subtitulo">Tus <em>datos</em></h2>
-        <dl className="datos">
-          <div><dt>Estatura</dt><dd>{perfil.estaturaCm} cm</dd></div>
-          {!perfil.ocultarNumeros && <div><dt>Peso</dt><dd>{perfil.pesoKg.toLocaleString('es-CO')} kg</dd></div>}
-          {!perfil.ocultarNumeros && perfil.pesoObjetivoKg != null && <div><dt>Objetivo</dt><dd>{perfil.pesoObjetivoKg.toLocaleString('es-CO')} kg</dd></div>}
-          {!perfil.ocultarNumeros && metas && <div><dt>Energía</dt><dd>{kcal(metas.kcal)} kcal</dd></div>}
-          {!perfil.ocultarNumeros && metas && <div><dt>Proteína</dt><dd>{metas.proteinaG} g</dd></div>}
-        </dl>
-        <div className="acciones">
-          <button type="button" className="boton boton--principal" onClick={() => setEditando(true)}>Editar datos</button>
-          <button type="button" className="boton boton--borde" onClick={() => actualizarPerfil(perfil.id, { ocultarNumeros: !perfil.ocultarNumeros })}>
-            {perfil.ocultarNumeros ? 'Mostrar calorías y peso' : 'Ocultar calorías y peso'}
-          </button>
-        </div>
-      </section>
+      {propuesta && (
+        <CambioDeMeta antes={metas} despues={metasDe({ ...perfil, ...propuesta })} oculto={perfil.ocultarNumeros}
+          alAceptar={() => { actualizarPerfil(perfil.id, propuesta); setPropuesta(null); setEditando(false); }}
+          alVolver={() => { setPropuesta(null); setEditando(false); }} />
+      )}
 
       <Peso perfil={perfil} />
+
+      <section className="tarjeta revela" style={{ '--i': 2 } as CSSProperties} aria-labelledby="datos">
+        <div className="tarjeta__titulo-fila">
+          <h2 id="datos" className="subtitulo">Mis <em>datos</em></h2>
+          <button type="button" className="boton boton--borde boton--chico" onClick={() => setEditando(true)}>Editar</button>
+        </div>
+        <dl className="datos">
+          <Dato titulo="Estatura">{perfil.estaturaCm} cm</Dato>
+          <Dato titulo="Actividad">{ACTIVIDAD[perfil.actividad].nombre}</Dato>
+          {!perfil.ocultarNumeros && <Dato titulo="Peso objetivo">{perfil.pesoObjetivoKg != null ? `${perfil.pesoObjetivoKg.toLocaleString('es-CO')} kg` : 'Sin definir'}</Dato>}
+          {!perfil.ocultarNumeros && metas && <Dato titulo="Energía al día">{kcal(metas.kcal)} kcal</Dato>}
+          {!perfil.ocultarNumeros && metas && <Dato titulo="Proteína al día">{metas.proteinaG} g</Dato>}
+          <Dato titulo="Mi premio" ancho>{perfil.premio || 'Sin elegir: ponlo al editar tus datos.'}</Dato>
+        </dl>
+      </section>
 
       <NoComo perfil={perfil} />
 
@@ -120,7 +120,7 @@ export function Perfil({ perfil }: { perfil: TPerfil }) {
             )
             : <p className="texto-suave">Modo de prueba: todo se guarda solo en este navegador.</p>}
         <div className="acciones">
-          <button type="button" className="boton boton--borde" onClick={descargar}>Descargar copia (.json)</button>
+          <button type="button" className="boton boton--borde" onClick={descargar}>Descargar mis datos</button>
           {!nube && (!confirmar
             ? <button type="button" className="boton boton--peligro" onClick={() => setConfirmar(true)}>Borrar este perfil</button>
             : (
@@ -139,31 +139,42 @@ export function Perfil({ perfil }: { perfil: TPerfil }) {
   );
 }
 
-/** «Tu meta pasa de X a Y kcal», con la fórmula. Solo se aplica si la persona acepta. */
+function Dato({ titulo, ancho, children }: { titulo: string; ancho?: boolean; children: ReactNode }) {
+  return <div className={ancho ? 'datos__ancho' : undefined}><dt>{titulo}</dt><dd>{children}</dd></div>;
+}
+
+/** «Tu meta se ajusta» (Perfil.dc.html): antes → después y la fórmula. Solo se aplica si la persona acepta. */
 function CambioDeMeta({ antes, despues, oculto, alAceptar, alVolver }: { antes: Metas | null; despues: Metas | null; oculto: boolean; alAceptar: () => void; alVolver: () => void }) {
+  const baja = !!antes && !!despues && despues.kcal < antes.kcal;
   return (
-    <section className="tarjeta tarjeta--ancha" aria-labelledby="meta-cambio" role="alertdialog" aria-describedby="meta-detalle">
-      <p className="eyebrow">Antes de guardar</p>
-      <h2 id="meta-cambio" className="subtitulo">Tu meta <em>cambia</em></h2>
+    <section className="tarjeta tarjeta--destacada tarjeta--ancha cambio-meta" aria-labelledby="meta-cambio" role="alertdialog" aria-describedby="meta-detalle">
+      <h2 id="meta-cambio" className="subtitulo">Tu meta se <em>ajusta</em></h2>
       <div id="meta-detalle">
         {oculto
-          ? <p className="texto-suave">Con estos cambios tu meta diaria se recalcula. Tienes ocultas las calorías; puedes verlas en la fórmula.</p>
-          : despues && antes
-            ? <p className="lead">Tu meta pasa de <strong>{kcal(antes.kcal)}</strong> a <strong>{kcal(despues.kcal)} kcal</strong> y la proteína de {antes.proteinaG} a {despues.proteinaG} g al día.</p>
-            : despues
-              ? <p className="lead">Con estos datos tu meta queda en <strong>{kcal(despues.kcal)} kcal</strong> y {despues.proteinaG} g de proteína al día.</p>
-              : <p className="lead">Con estos datos no se puede calcular una meta: las porciones vuelven a la base.</p>}
+          ? <p className="texto-suave">Con estos cambios tu meta diaria se recalcula. Tienes ocultos tus números; puedes verlos en la fórmula.</p>
+          : despues
+            ? (
+              <>
+                <p className="texto-suave">{antes ? `Con estos datos, la fórmula da ${baja ? 'un poco menos' : 'un poco más'} de energía. Tú decides si la aplicas.` : 'Con estos datos ya se puede calcular tu meta.'}</p>
+                <div className="cambio-meta__cifras">
+                  {antes && <div><span>Antes</span><strong>{kcal(antes.kcal)}</strong><small>{antes.proteinaG} g de proteína</small></div>}
+                  {antes && <Icono nombre="flecha" tam={28} />}
+                  <div><span>Después</span><strong>{kcal(despues.kcal)} <small>kcal</small></strong><small>{despues.proteinaG} g de proteína</small></div>
+                </div>
+              </>
+            )
+            : <p className="texto-suave">Con estos datos no se puede calcular una meta: las porciones vuelven a la base.</p>}
         {despues && (
           <details className="formula">
-            <summary><Icono nombre="info" tam={18} /> Cómo se calcula</summary>
+            <summary><Icono nombre="info" tam={18} /> ¿De dónde sale?</summary>
             <ul>{despues.formula.map(f => <li key={f}>{f}</li>)}</ul>
             {despues.avisos.map(a => <p key={a}>{a}</p>)}
           </details>
         )}
       </div>
       <div className="acciones">
-        <button type="button" className="boton boton--principal" onClick={alAceptar}>Aceptar y guardar</button>
-        <button type="button" className="boton boton--borde" onClick={alVolver}>Volver sin guardar</button>
+        <button type="button" className="boton boton--oscuro" onClick={alAceptar}>Aplicar la nueva meta</button>
+        <button type="button" className="boton boton--borde" onClick={alVolver}>Ahora no</button>
       </div>
     </section>
   );
@@ -173,7 +184,7 @@ function CambioDeMeta({ antes, despues, oculto, alAceptar, alVolver }: { antes: 
 function EditarPerfil({ perfil, alGuardar, alCancelar }: { perfil: TPerfil; alGuardar: (c: Partial<TPerfil>) => void; alCancelar: () => void }) {
   const [d, setD] = useState({
     nombre: perfil.nombre, apellido: perfil.apellido, estaturaCm: String(perfil.estaturaCm || ''), actividad: perfil.actividad,
-    objetivo: perfil.objetivo, pesoObjetivoKg: perfil.pesoObjetivoKg == null ? '' : String(perfil.pesoObjetivoKg),
+    objetivo: perfil.objetivo, pesoObjetivoKg: perfil.pesoObjetivoKg == null ? '' : String(perfil.pesoObjetivoKg), premio: perfil.premio ?? '',
   });
   const [error, setError] = useState<string | null>(null);
   const enviar = (ev: FormEvent) => {
@@ -183,7 +194,7 @@ function EditarPerfil({ perfil, alGuardar, alCancelar }: { perfil: TPerfil; alGu
     if (!d.nombre.trim()) return setError('Escribe tu nombre.');
     if (!(estatura >= 100 && estatura <= 230)) return setError('La estatura debe estar entre 100 y 230 cm.');
     if (objetivoKg != null && !(objetivoKg >= 25 && objetivoKg <= 350)) return setError('El peso objetivo debe estar entre 25 y 350 kg.');
-    alGuardar({ nombre: d.nombre.trim(), apellido: d.apellido.trim(), estaturaCm: estatura, actividad: d.actividad, objetivo: d.objetivo, pesoObjetivoKg: objetivoKg });
+    alGuardar({ nombre: d.nombre.trim(), apellido: d.apellido.trim(), estaturaCm: estatura, actividad: d.actividad, objetivo: d.objetivo, pesoObjetivoKg: objetivoKg, premio: d.premio.trim() || null });
   };
   return (
     <form className="tarjeta tarjeta--ancha formulario" onSubmit={enviar} aria-labelledby="editar-titulo" noValidate>
@@ -204,6 +215,8 @@ function EditarPerfil({ perfil, alGuardar, alCancelar }: { perfil: TPerfil; alGu
         <select value={d.objetivo} onChange={e => setD({ ...d, objetivo: e.target.value as Objetivo })}>
           {Object.entries(OBJETIVO).map(([k, v]) => <option key={k} value={k}>{v.nombre}</option>)}
         </select></label>
+      <label className="campo"><span className="campo__etiqueta">Mi premio cuando lo logre <small>· opcional</small></span>
+        <input value={d.premio} onChange={e => setD({ ...d, premio: e.target.value })} maxLength={120} placeholder="Un viaje a la playa, unos tenis nuevos…" /></label>
       <p className="asistente__error" role="alert">{error ?? ''}</p>
       <div className="acciones">
         <button type="submit" className="boton boton--principal">Guardar</button>
@@ -249,14 +262,19 @@ function Peso({ perfil }: { perfil: TPerfil }) {
     );
   }
 
-  const cambio = cambioTendencia(lista);
+  const cambio = cambioEnDias(lista);
+  const tendencia = promedioMovil(lista).at(-1)?.promedio ?? null;
+  const kg = (n: number) => n.toLocaleString('es-CO', { maximumFractionDigits: 1 });
   return (
-    <section className="tarjeta revela" style={{ '--i': 2 } as CSSProperties} aria-labelledby="peso">
-      <h2 id="peso" className="subtitulo">Tu <em>peso</em></h2>
-      <p className="texto-suave">Un registro por día. Lo que importa es la tendencia (promedio de 7 días), no el número de un día.</p>
-      {!abierto
-        ? <button type="button" className="boton boton--principal" onClick={() => { setValor(String(ultimo?.pesoKg ?? '')); setAbierto(true); }}>Registrar mi peso</button>
-        : (
+    <section className="tarjeta tarjeta--ancha revela" style={{ '--i': 1 } as CSSProperties} aria-labelledby="peso">
+      <div className="tarjeta__titulo-fila">
+        <div>
+          <h2 id="peso" className="subtitulo">Mi <em>peso</em></h2>
+          <p className="texto-suave">Un registro por día. Cuenta la tendencia, no el número de un día.</p>
+        </div>
+        {!abierto && <button type="button" className="boton boton--principal" onClick={() => { setValor(String(ultimo?.pesoKg ?? '')); setAbierto(true); }}>Registrar mi peso</button>}
+      </div>
+      {abierto && (
           <form className="formulario" onSubmit={guardarPeso} aria-label="Registrar peso">
             {ultimo
               ? (
@@ -274,11 +292,14 @@ function Peso({ perfil }: { perfil: TPerfil }) {
           </form>
         )}
       {oculto
-        ? <p className="nota">Tienes ocultos el peso y las calorías. Usa «Mostrar calorías y peso» para ver tu historial.</p>
+        ? <p className="nota">Tienes ocultos tus números. Usa «Mostrar mis números» para ver tu historial.</p>
         : lista.length > 0 && (
           <>
+            <dl className="peso-cifras">
+              <div><dt>Tendencia de 7 días</dt><dd>{tendencia != null ? <>{kg(tendencia)} <small>kg</small></> : '—'}</dd></div>
+              <div><dt>En 4 semanas</dt><dd>{cambio == null ? <small>Aún sin 4 semanas de registros</small> : cambio === 0 ? 'Estable' : <>{cambio > 0 ? '+' : '−'}{kg(Math.abs(cambio))} <small>kg</small></>}</dd></div>
+            </dl>
             <Tendencia lista={lista} />
-            {cambio != null && <p className="nota">Tendencia: {cambio === 0 ? 'estable' : `${cambio > 0 ? '+' : ''}${cambio.toLocaleString('es-CO')} kg`} desde el primer registro.</p>}
             <details className="formula">
               <summary>Historial ({lista.length})</summary>
               <ul className="historial">
@@ -297,23 +318,31 @@ function Peso({ perfil }: { perfil: TPerfil }) {
   );
 }
 
-/** Línea simple: puntos de cada registro y la línea del promedio de 7 días. */
+/** Gráfica de peso: lo que marcó la báscula (punteado) y la tendencia de 7 días (línea), con fechas debajo. */
 function Tendencia({ lista }: { lista: RegistroPeso[] }) {
   const puntos = promedioMovil(lista);
   if (puntos.length < 2) return null;
-  const W = 320, H = 96, M = 8;
+  const W = 680, H = 200, M = 12;
   const t0 = Date.parse(puntos[0].fecha), t1 = Date.parse(puntos[puntos.length - 1].fecha);
   const valores = puntos.flatMap(p => [p.pesoKg, p.promedio]);
   const min = Math.min(...valores) - 0.5, max = Math.max(...valores) + 0.5;
   const x = (f: string) => M + ((Date.parse(f) - t0) / Math.max(1, t1 - t0)) * (W - 2 * M);
   const y = (v: number) => M + (1 - (v - min) / (max - min)) * (H - 2 * M);
-  const linea = puntos.map((p, i) => `${i ? 'L' : 'M'}${x(p.fecha).toFixed(1)},${y(p.promedio).toFixed(1)}`).join(' ');
+  const linea = (k: 'pesoKg' | 'promedio') => puntos.map((p, i) => `${i ? 'L' : 'M'}${x(p.fecha).toFixed(1)},${y(p[k]).toFixed(1)}`).join(' ');
+  const ultimo = puntos[puntos.length - 1];
+  const fechas = [0, 0.25, 0.5, 0.75, 1].map(f => new Date(t0 + f * (t1 - t0)).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }).replace('.', ''));
   return (
-    <svg className="tendencia" viewBox={`0 0 ${W} ${H}`} role="img"
-      aria-label={`Tendencia de peso: de ${puntos[0].promedio} a ${puntos[puntos.length - 1].promedio} kg (promedio de 7 días)`}>
-      {puntos.map(p => <circle key={p.fecha} cx={x(p.fecha)} cy={y(p.pesoKg)} r={2.5} className="tendencia__punto" />)}
-      <path d={linea} className="tendencia__linea" />
-    </svg>
+    <figure className="grafica-peso">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" role="img"
+        aria-label={`Tendencia de peso: de ${puntos[0].promedio} a ${ultimo.promedio} kg (promedio de 7 días)`}>
+        {[0.25, 0.5, 0.75].map(f => <line key={f} x1={0} x2={W} y1={H * f} y2={H * f} className="grafica-peso__guia" />)}
+        <path d={linea('pesoKg')} className="grafica-peso__bascula" />
+        <path d={linea('promedio')} className="grafica-peso__tendencia" />
+        <circle cx={x(ultimo.fecha)} cy={y(ultimo.promedio)} r={7} className="grafica-peso__ultimo" />
+      </svg>
+      <div className="grafica-peso__fechas" aria-hidden="true">{fechas.map((f, i) => <span key={i}>{f}</span>)}</div>
+      <figcaption className="grafica-peso__leyenda"><span className="is-bascula">Lo que marcó la báscula</span><span className="is-tendencia">Tendencia</span></figcaption>
+    </figure>
   );
 }
 
@@ -410,11 +439,8 @@ function HogarYCompartir({ nombre: miNombre }: { nombre: string }) {
                 <li key={t.user_id}>
                   <Avatar perfil={{ id: t.user_id, nombre: t.nombre ?? '?', apellido: '', color: t.color ?? '#8c8c8c' }} tam={36} />
                   <span className="miembros__nombre">{t.nombre ?? 'Miembro'} <small>{ROL[t.rol]}{meComparten.includes(t.user_id) ? ' · te comparte todo' : ''}</small></span>
-                  <label className="interruptor">
-                    <input type="checkbox" role="switch" checked={activo} disabled={ocupado === t.user_id}
-                      onChange={e => void alternar(t.user_id, e.target.checked)} aria-label={`Compartir todo con ${t.nombre ?? 'este miembro'}`} />
-                    <span aria-hidden="true" />
-                  </label>
+                  <Interruptor activo={activo} deshabilitado={ocupado === t.user_id}
+                    alCambiar={v => void alternar(t.user_id, v)} etiqueta={`Compartir todo con ${t.nombre ?? 'este miembro'}`} />
                 </li>
               );
             })}
