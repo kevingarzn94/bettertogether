@@ -1,0 +1,194 @@
+// Adaptador de la nube: lee y escribe en Supabase. La RLS decide qué ve cada quien
+// (supabase/migrations/20261218000001 y 20261218000002); aquí no se filtra nada a mano por seguridad.
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { estadoVacio, type Estado, type HabitoId, type Perfil } from '@core/estado.ts';
+import type { Menu } from '@core/menu.ts';
+import type { Ciclo } from '@core/mercado.ts';
+import {
+  filaAPerfil, filasAHabitos, filasAPesos, lunesDe, perfilAFila, saludAFila, tarjetaAPerfil,
+  type FilaHabito, type FilaPerfil, type FilaPeso, type FilaSalud, type Rol, type Tarjeta,
+} from '@core/nube.ts';
+import type { Escritor } from './store';
+
+export interface Hogar { id: string; nombre: string; rol: Rol }
+
+export interface Carga {
+  estado: Estado;
+  hogar: Hogar | null;
+  tarjetas: Tarjeta[];
+  /** A quiénes les comparto todo (share_grants con de_user = yo). */
+  compartoCon: string[];
+  /** Quiénes me comparten (para mostrarlo en Perfil). */
+  meComparten: string[];
+  avatarPath: string | null;
+  tienePerfil: boolean;
+}
+
+const CICLOS: Ciclo[] = ['semanal', 'quincenal', 'mensual'];
+const DIAS_DE_HABITOS = 120;
+
+/** Error legible: PostgREST devuelve { message, code }. */
+function sinError<T>(r: { data: T; error: { message: string } | null }): T {
+  if (r.error) throw new Error(r.error.message);
+  return r.data;
+}
+
+export async function cargar(sb: SupabaseClient, yo: string): Promise<Carga & { planId: string | null }> {
+  const desde = new Date(Date.now() - DIAS_DE_HABITOS * 86400000).toISOString().slice(0, 10);
+
+  const [miembro, grants] = await Promise.all([
+    sb.from('household_members').select('household_id, rol, households(nombre)').eq('user_id', yo).order('unido').limit(1).maybeSingle(),
+    sb.from('share_grants').select('de_user, para_user'),
+  ]);
+  const m = sinError(miembro) as { household_id: string; rol: Rol; households: { nombre: string } | { nombre: string }[] | null } | null;
+  const hogar: Hogar | null = m ? { id: m.household_id, rol: m.rol, nombre: (Array.isArray(m.households) ? m.households[0]?.nombre : m.households?.nombre) ?? 'Hogar' } : null;
+  const listaGrants = (sinError(grants) ?? []) as { de_user: string; para_user: string }[];
+
+  // La RLS devuelve mi fila y las de quienes me comparten.
+  const [perfiles, salud, habitos, pesos, tarjetas, plan] = await Promise.all([
+    sb.from('profiles').select('*'),
+    sb.from('health_notes').select('user_id, condicion_especial'),
+    sb.from('habit_logs').select('user_id, fecha, habitos').gte('fecha', desde),
+    sb.from('weight_entries').select('user_id, fecha, peso_kg').order('fecha'),
+    hogar ? sb.rpc('tarjetas_del_hogar', { h: hogar.id }) : Promise.resolve({ data: [], error: null }),
+    hogar ? sb.from('meal_plans').select('id, menu, ciclo, comprados').eq('household_id', hogar.id).order('inicio', { ascending: false }).limit(1).maybeSingle() : Promise.resolve({ data: null, error: null }),
+  ]);
+
+  const filas = (sinError(perfiles) ?? []) as FilaPerfil[];
+  const saludes = new Map(((sinError(salud) ?? []) as FilaSalud[]).map(s => [s.user_id, s]));
+  const listaTarjetas = (sinError(tarjetas) ?? []) as Tarjeta[];
+  const p = sinError(plan) as { id: string; menu: Menu; ciclo: Ciclo; comprados: string[] } | null;
+
+  const completos = new Map(filas.map(f => [f.user_id, filaAPerfil(f, saludes.get(f.user_id))]));
+  const lista: Perfil[] = [];
+  const mio = completos.get(yo);
+  if (mio) lista.push(mio);
+  for (const t of listaTarjetas) {
+    if (t.user_id === yo) continue;
+    lista.push(completos.get(t.user_id) ?? tarjetaAPerfil(t));
+  }
+
+  const estado: Estado = {
+    ...estadoVacio(),
+    perfiles: lista,
+    activo: mio ? yo : lista[0]?.id ?? null,
+    habitos: filasAHabitos((sinError(habitos) ?? []) as FilaHabito[]),
+    pesos: filasAPesos((sinError(pesos) ?? []) as FilaPeso[]),
+    menu: p?.menu && Array.isArray(p.menu.dias) && p.menu.dias.length === 7 ? p.menu : null,
+    mercado: { ciclo: p && CICLOS.includes(p.ciclo) ? p.ciclo : 'semanal', comprados: p?.comprados ?? [] },
+  };
+
+  return {
+    estado, hogar, tarjetas: listaTarjetas, planId: p?.id ?? null,
+    compartoCon: listaGrants.filter(g => g.de_user === yo).map(g => g.para_user),
+    meComparten: listaGrants.filter(g => g.para_user === yo).map(g => g.de_user),
+    avatarPath: filas.find(f => f.user_id === yo)?.avatar_path ?? null,
+    tienePerfil: !!mio,
+  };
+}
+
+/** Escritor de la nube para data/store.ts. `contexto` se lee en cada llamada: el hogar y el plan pueden cambiar. */
+export function escritor(sb: SupabaseClient, yo: string, contexto: { hogarId: () => string | null; planId: () => string | null; fijarPlan: (id: string) => void }): Escritor {
+  const necesitaHogar = () => {
+    const h = contexto.hogarId();
+    if (!h) throw new Error('Tu hogar todavía no está listo');
+    return h;
+  };
+
+  return {
+    yo,
+    async guardarPerfil(p) {
+      const fila = perfilAFila(p, yo);
+      sinError(await sb.from('profiles').upsert(fila, { onConflict: 'user_id' }));
+      sinError(await sb.from('health_notes').upsert(saludAFila(p, yo), { onConflict: 'user_id' }));
+    },
+    async guardarHabitos(fecha, lista: HabitoId[]) {
+      if (lista.length) sinError(await sb.from('habit_logs').upsert({ user_id: yo, fecha, habitos: lista }, { onConflict: 'user_id,fecha' }));
+      else sinError(await sb.from('habit_logs').delete().eq('user_id', yo).eq('fecha', fecha));
+    },
+    async guardarPeso(fecha, pesoKg) {
+      sinError(await sb.from('weight_entries').upsert({ user_id: yo, fecha, peso_kg: pesoKg }, { onConflict: 'user_id,fecha' }));
+    },
+    async quitarPeso(fecha) {
+      sinError(await sb.from('weight_entries').delete().eq('user_id', yo).eq('fecha', fecha));
+    },
+    async guardarMenu(menu, ciclo, comprados, nuevo) {
+      const h = necesitaHogar();
+      const plan = contexto.planId();
+      if (plan && !nuevo) {
+        // Cambio de un plato: se reescribe el menú (gana la última escritura); los comprados no se tocan aquí.
+        sinError(await sb.from('meal_plans').update({ menu, actualizado_por: yo }).eq('id', plan));
+        return;
+      }
+      // Menú nuevo: fila de la semana actual (lunes), con los comprados en cero.
+      const fila = sinError(await sb.from('meal_plans')
+        .upsert({ household_id: h, inicio: lunesDe(), ciclo, menu, comprados, actualizado_por: yo }, { onConflict: 'household_id,inicio' })
+        .select('id').single()) as { id: string };
+      contexto.fijarPlan(fila.id);
+    },
+    async marcarComprado(item, comprado) {
+      const plan = contexto.planId();
+      if (!plan) return null;
+      return sinError(await sb.rpc('marcar_comprado', { plan, item, comprado })) as string[];
+    },
+    async fijarMercado(ciclo, comprados) {
+      const plan = contexto.planId();
+      if (!plan) return;
+      sinError(await sb.from('meal_plans').update({ ciclo, comprados, actualizado_por: yo }).eq('id', plan));
+    },
+  };
+}
+
+// ───────────── Hogar, compartir y consentimientos ─────────────
+type Consentimiento = 'privacidad' | 'compartir_perfil' | 'compartir_salud' | 'subir_datos_locales';
+
+export async function consentir(sb: SupabaseClient, yo: string, tipos: Consentimiento[], otorgado: boolean) {
+  sinError(await sb.from('consents').insert(tipos.map(tipo => ({ user_id: yo, tipo, otorgado }))));
+}
+
+export async function crearHogar(sb: SupabaseClient, nombre: string): Promise<string> {
+  return sinError(await sb.rpc('crear_hogar', { nombre })) as string;
+}
+
+export async function unirme(sb: SupabaseClient, codigo: string): Promise<string> {
+  return sinError(await sb.rpc('aceptar_invitacion', { codigo: codigo.trim() })) as string;
+}
+
+export async function salirDelHogar(sb: SupabaseClient, nombre: string): Promise<string> {
+  return sinError(await sb.rpc('salir_del_hogar', { nombre })) as string;
+}
+
+export async function invitacionEsDeMiHogar(sb: SupabaseClient, codigo: string): Promise<boolean> {
+  return !!sinError(await sb.rpc('invitacion_es_de_mi_hogar', { codigo }));
+}
+
+export async function renombrarHogar(sb: SupabaseClient, hogar: string, nombre: string) {
+  sinError(await sb.from('households').update({ nombre }).eq('id', hogar));
+}
+
+export async function invitar(sb: SupabaseClient, hogar: string, rol: 'integrante' | 'invitado', correo?: string): Promise<string> {
+  return sinError(await sb.rpc('crear_invitacion', { h: hogar, correo: correo?.trim() || null, rol })) as string;
+}
+
+/** Compartir todo (perfil, hábitos, peso y salud) con una persona del hogar, o dejar de hacerlo. Cada cambio deja su consentimiento. */
+export async function compartir(sb: SupabaseClient, yo: string, con: string, activo: boolean) {
+  if (activo) sinError(await sb.from('share_grants').upsert({ de_user: yo, para_user: con, incluye_salud: true }, { onConflict: 'de_user,para_user' }));
+  else sinError(await sb.from('share_grants').delete().eq('de_user', yo).eq('para_user', con));
+  await consentir(sb, yo, ['compartir_perfil', 'compartir_salud'], activo);
+}
+
+/** Primer menú del hogar: solo si el hogar todavía no tiene ninguno. */
+export async function subirMenuSiNoHay(sb: SupabaseClient, yo: string, hogar: string, m: { menu: Menu; ciclo: Ciclo; comprados: string[] }) {
+  const hay = sinError(await sb.from('meal_plans').select('id').eq('household_id', hogar).limit(1)) as unknown[];
+  if (hay.length) return;
+  sinError(await sb.from('meal_plans').insert({ household_id: hogar, inicio: lunesDe(), ciclo: m.ciclo, menu: m.menu, comprados: m.comprados, actualizado_por: yo }));
+}
+
+// ───────────── Foto ─────────────
+export async function urlsDeFotos(sb: SupabaseClient, rutas: string[]): Promise<Record<string, string>> {
+  if (!rutas.length) return {};
+  const { data } = await sb.storage.from('avatars').createSignedUrls(rutas, 3600);
+  const r: Record<string, string> = {};
+  for (const x of data ?? []) if (x.signedUrl && !x.error && x.path) r[x.path] = x.signedUrl;
+  return r;
+}

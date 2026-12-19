@@ -1,0 +1,34 @@
+{
+  "name": "better-together",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Better Together · bienestar en pareja y en familia: menús, mercado, movimiento y progreso",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "start": "node scripts/dev.mjs",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 8778",
+    "test": "node --test libs/core/*.test.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "check": "node scripts/check.mjs",
+    "nutrientes": "node scripts/nutrientes.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@types/three": "^0.187.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.3"
+  }
+}

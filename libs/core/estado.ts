@@ -1,0 +1,125 @@
+// Forma del estado local y su migración entre versiones (lógica pura, sin navegador ni React).
+import type { Actividad, Objetivo, SexoEcuacion } from './energia.ts';
+import type { Menu } from './menu.ts';
+import type { Ciclo } from './mercado.ts';
+
+export interface Perfil {
+  id: string;
+  nombre: string;
+  apellido: string;
+  nacimiento: string; // AAAA-MM-DD
+  sexo: SexoEcuacion;
+  estaturaCm: number;
+  pesoKg: number;
+  pesoFecha: string;
+  pesoObjetivoKg: number | null;
+  actividad: Actividad;
+  objetivo: Objetivo;
+  condicionEspecial: boolean;
+  ocultarNumeros: boolean;
+  /** «Lo que no como»: ids del catálogo de ingredientes. Dato privado del perfil. */
+  noComo?: string[];
+  /** Celular con indicativo (+57…); solo con cuenta. */
+  celular?: string | null;
+  /** Factor de porción del hogar (0,6–1,8) que guarda el dueño; ver libs/core/factor.ts. */
+  factorPorcion?: number | null;
+  /** Miembro del hogar que no me comparte su perfil: solo hay su tarjeta (nombre, color, lo que no come, factor). */
+  soloTarjeta?: boolean;
+  /** Perfil del modo de prueba que ya se subió a una cuenta: no se vuelve a mostrar en modo de prueba. */
+  subido?: boolean;
+  color: string;
+  creado: string;
+  actualizado: string;
+}
+
+export type HabitoId = 'verduras' | 'casa' | 'movimiento' | 'agua' | 'descanso';
+
+/** Un registro de peso: uno por día (si se repite el día, se reemplaza). */
+export interface RegistroPeso { fecha: string; pesoKg: number }
+
+export interface Estado {
+  version: 3;
+  perfiles: Perfil[];
+  activo: string | null;
+  habitos: Record<string, Record<string, HabitoId[]>>; // perfil → fecha → hábitos
+  /** Menú del hogar: uno solo para todos los perfiles. */
+  menu: Menu | null;
+  mercado: { ciclo: Ciclo; comprados: string[] };
+  /** Historial de peso por perfil, ordenado por fecha. El último registro también vive en el perfil (pesoKg, pesoFecha). */
+  pesos: Record<string, RegistroPeso[]>;
+}
+
+const CICLOS: Ciclo[] = ['semanal', 'quincenal', 'mensual'];
+
+export const estadoVacio = (): Estado => ({ version: 3, perfiles: [], activo: null, habitos: {}, menu: null, mercado: { ciclo: 'semanal', comprados: [] }, pesos: {} });
+
+const FECHA = /^\d{4}-\d{2}-\d{2}$/;
+const pesoValido = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 25 && n <= 350;
+
+/** Historial limpio: fechas válidas, pesos en rango, un registro por día (gana el último) y en orden. */
+export function limpiarPesos(lista: unknown): RegistroPeso[] {
+  const porDia = new Map<string, number>();
+  for (const r of Array.isArray(lista) ? lista : []) {
+    if (objeto(r) && typeof r.fecha === 'string' && FECHA.test(r.fecha) && pesoValido(r.pesoKg)) porDia.set(r.fecha, r.pesoKg);
+  }
+  return [...porDia].sort(([a], [b]) => a.localeCompare(b)).map(([fecha, pesoKg]) => ({ fecha, pesoKg }));
+}
+
+const objeto = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
+
+/** Migra datos guardados por versiones anteriores (1 → 2 → 3) sin perder perfiles, hábitos ni pesos. Desconocido → estado vacío. */
+export function migrar(e: unknown): Estado {
+  const base = estadoVacio();
+  if (!objeto(e) || (e.version !== 1 && e.version !== 2 && e.version !== 3)) return base;
+  const perfiles = (Array.isArray(e.perfiles) ? e.perfiles : []).filter(objeto)
+    .map(p => ({ ...p, noComo: Array.isArray(p.noComo) ? p.noComo.filter(x => typeof x === 'string') : [] }) as Perfil);
+  const activo = typeof e.activo === 'string' && perfiles.some(p => p.id === e.activo) ? e.activo : perfiles[0]?.id ?? null;
+  const habitos = objeto(e.habitos) ? (e.habitos as Estado['habitos']) : {};
+  // v3: historial de peso. Desde v1/v2 arranca con el peso que ya tenía cada perfil.
+  const pesos: Estado['pesos'] = {};
+  const guardados = e.version === 3 && objeto(e.pesos) ? e.pesos : {};
+  for (const p of perfiles) {
+    const lista = limpiarPesos(guardados[p.id]);
+    if (!lista.length && typeof p.pesoFecha === 'string' && FECHA.test(p.pesoFecha) && pesoValido(p.pesoKg)) lista.push({ fecha: p.pesoFecha, pesoKg: p.pesoKg });
+    if (lista.length) pesos[p.id] = lista;
+  }
+  if (e.version === 1) return { ...base, perfiles, activo, habitos, pesos };
+  const m = objeto(e.mercado) ? e.mercado : {};
+  return {
+    ...base, perfiles, activo, habitos, pesos,
+    menu: objeto(e.menu) && Array.isArray(e.menu.dias) && e.menu.dias.length === 7 ? (e.menu as unknown as Menu) : null,
+    mercado: {
+      ciclo: CICLOS.includes(m.ciclo as Ciclo) ? (m.ciclo as Ciclo) : 'semanal',
+      comprados: Array.isArray(m.comprados) ? m.comprados.filter(x => typeof x === 'string') : [],
+    },
+  };
+}
+
+/** Lo que se ve en modo de prueba: sin los perfiles ya subidos a una cuenta (ni sus hábitos ni sus pesos). */
+export function sinSubidos(e: Estado): Estado {
+  const ocultos = new Set(e.perfiles.filter(p => p.subido).map(p => p.id));
+  if (!ocultos.size) return e;
+  const perfiles = e.perfiles.filter(p => !ocultos.has(p.id));
+  const fuera = <T>(r: Record<string, T>) => Object.fromEntries(Object.entries(r).filter(([id]) => !ocultos.has(id)));
+  return {
+    ...e, perfiles, habitos: fuera(e.habitos), pesos: fuera(e.pesos),
+    activo: e.activo && !ocultos.has(e.activo) ? e.activo : perfiles[0]?.id ?? null,
+  };
+}
+
+/** Al guardar el modo de prueba se conservan los perfiles subidos que estaban guardados (con sus hábitos y pesos). */
+export function conSubidos(visible: Estado, guardado: Estado): Estado {
+  const subidos = guardado.perfiles.filter(p => p.subido && !visible.perfiles.some(v => v.id === p.id));
+  if (!subidos.length) return visible;
+  const habitos = { ...visible.habitos };
+  const pesos = { ...visible.pesos };
+  for (const p of subidos) {
+    if (guardado.habitos[p.id]) habitos[p.id] = guardado.habitos[p.id];
+    if (guardado.pesos[p.id]) pesos[p.id] = guardado.pesos[p.id];
+  }
+  return { ...visible, perfiles: [...visible.perfiles, ...subidos], habitos, pesos };
+}
+
+/** Marca un perfil local como subido a una cuenta. */
+export const marcarSubido = (e: Estado, id: string): Estado =>
+  ({ ...e, perfiles: e.perfiles.map(p => (p.id === id ? { ...p, subido: true } : p)) });

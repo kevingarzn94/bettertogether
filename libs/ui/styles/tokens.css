@@ -1,0 +1,17 @@
+/* Better Together · copia de los tokens de kevingarzon.com (libs/ui/styles/tokens.css, 14/12/2026). Copia, no enlace: la web personal no se toca. Al migrar a marca propia, reemplazar este archivo. */
+:root{
+ --font-sans:Arial,Helvetica,sans-serif;--font-editorial:Georgia,'Times New Roman',serif;
+ --paper:#ffffff;--ink:#151515;--muted:#666666;--asterisk-gray:#a6a6a6;--line:#d9d9d9;
+ --coral:#ff9aa8;--accent:#c2335a;--lilac:#eeeeee;
+ --hero-dark:#101010;--hero-light:var(--paper);--hero-soft:#cccccc;--hero-orange:#f17c52;
+ --panel-dark:#161616;--panel-soft:#cccccc;--photo-opacity:.28;
+ --space-1:4px;--space-2:8px;--space-3:12px;--space-4:16px;--space-6:24px;--space-8:32px;--space-12:48px;--space-16:64px;--space-24:96px;
+ --radius-sm:8px;--radius-card:20px;--radius-pill:999px;
+ --text-eyebrow:13px;--hero-title-space:clamp(32px,5vh,64px);
+ --text-xs:14px;--text-sm:14px;--text-body:16px;--text-lead:clamp(18px,2vw,24px);--text-title:clamp(36px,5vw,72px);
+ --content-width:1280px;--measure:65ch;--gutter:clamp(24px,8vw,128px);
+ --duration-fast:180ms;--duration-ui:320ms;--duration-enter:1000ms;--ease-out:cubic-bezier(.16,1,.3,1);
+ --project-surface:#191919;--project-border:#383838;--project-border-active:#a6a6a6;
+ --project-column-gap:clamp(24px,3vw,48px);--project-row-gap:clamp(40px,5vw,72px);--project-inset:clamp(24px,2.5vw,36px);
+ --shadow-card:0 20px 55px #17151b18;
+}

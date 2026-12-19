@@ -1,0 +1,1 @@
+Leer `AGENTS.md` y `HOJA_DE_RUTA.md` antes de trabajar, y `private/CONTEXTO.md` si existe. No mezclar con cuentas, proyectos ni memorias de trabajo. No usar memoria persistente para este proyecto: la continuidad vive en la hoja de ruta.

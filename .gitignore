@@ -1,0 +1,12 @@
+# Datos personales y de salud: nunca versionar ni publicar
+private/
+.env
+.env.*
+!.env.example
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# Archivos que la app de Claude deja en la carpeta (vistas previas)
+Claude outputs/

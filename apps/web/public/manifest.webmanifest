@@ -1,0 +1,12 @@
+{
+  "name": "Better Together",
+  "short_name": "Together",
+  "description": "Comer rico, moverse mejor y avanzar en pareja y en familia.",
+  "lang": "es-CO",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#101010",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

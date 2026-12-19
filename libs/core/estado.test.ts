@@ -1,0 +1,72 @@
+// Datos inventados: nunca usar perfiles reales.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { estadoVacio, migrar } from './estado.ts';
+
+const perfil = (id: string, nombre: string) => ({
+  id, nombre, apellido: 'Prueba', nacimiento: '1990-01-01', sexo: 'female', estaturaCm: 165, pesoKg: 60, pesoFecha: '2026-12-01',
+  pesoObjetivoKg: null, actividad: 'light', objetivo: 'mantener', condicionEspecial: false, ocultarNumeros: false,
+  color: '#ff9aa8', creado: '2026-12-01T00:00:00.000Z', actualizado: '2026-12-01T00:00:00.000Z',
+});
+const v1 = {
+  version: 1,
+  perfiles: [perfil('p1', 'Lucía'), perfil('p2', 'Tomás')],
+  activo: 'p2',
+  habitos: { p1: { '2026-12-10': ['agua', 'casa'], '2026-12-11': ['descanso'] }, p2: { '2026-12-11': ['movimiento'] } },
+};
+
+test('v1 → v2 conserva perfiles, perfil activo y hábitos', () => {
+  const e = migrar(structuredClone(v1));
+  assert.equal(e.version, 3);
+  assert.deepEqual(e.perfiles.map(p => ({ ...p, noComo: undefined })), v1.perfiles.map(p => ({ ...p, noComo: undefined })));
+  assert.equal(e.activo, 'p2');
+  assert.deepEqual(e.habitos, v1.habitos);
+});
+
+test('v1 → v2 agrega los campos nuevos vacíos', () => {
+  const e = migrar(structuredClone(v1));
+  assert.ok(e.perfiles.every(p => Array.isArray(p.noComo) && p.noComo.length === 0));
+  assert.equal(e.menu, null);
+  assert.deepEqual(e.mercado, { ciclo: 'semanal', comprados: [] });
+});
+
+test('migrar dos veces da lo mismo', () => {
+  const una = migrar(structuredClone(v1));
+  assert.deepEqual(migrar(structuredClone(una)), una);
+});
+
+test('v2 conserva «Lo que no como», ciclo y comprados; limpia lo inválido', () => {
+  const v2 = { ...migrar(structuredClone(v1)), mercado: { ciclo: 'mensual', comprados: ['huevo', 7] } };
+  v2.perfiles[0].noComo = ['pechuga'];
+  const e = migrar(v2);
+  assert.deepEqual(e.perfiles[0].noComo, ['pechuga']);
+  assert.deepEqual(e.mercado, { ciclo: 'mensual', comprados: ['huevo'] });
+  assert.equal(migrar({ ...v2, mercado: { ciclo: 'anual' } }).mercado.ciclo, 'semanal');
+});
+
+test('perfil activo que ya no existe → el primero', () => {
+  assert.equal(migrar({ ...structuredClone(v1), activo: 'borrado' }).activo, 'p1');
+});
+
+test('datos desconocidos o dañados → estado vacío', () => {
+  for (const x of [null, 'texto', 42, [], {}, { version: 4, perfiles: [perfil('x', 'X')] }]) assert.deepEqual(migrar(x), estadoVacio());
+});
+
+test('v2 → v3: el historial de peso arranca con el peso que ya tenía cada perfil', () => {
+  const v2 = { ...migrar(structuredClone(v1)), version: 2 } as Record<string, unknown>;
+  delete v2.pesos;
+  const e = migrar(v2);
+  assert.equal(e.version, 3);
+  assert.deepEqual(e.pesos, { p1: [{ fecha: '2026-12-01', pesoKg: 60 }], p2: [{ fecha: '2026-12-01', pesoKg: 60 }] });
+});
+
+test('v3 conserva el historial y lo limpia (un registro por día, en orden, sin valores imposibles)', () => {
+  const v3 = {
+    ...migrar(structuredClone(v1)),
+    pesos: { p1: [{ fecha: '2026-12-09', pesoKg: 61 }, { fecha: '2026-12-08', pesoKg: 62 }, { fecha: '2026-12-09', pesoKg: 60.5 }, { fecha: 'ayer', pesoKg: 60 }, { fecha: '2026-12-10', pesoKg: 9000 }], fantasma: [{ fecha: '2026-12-01', pesoKg: 70 }] },
+  };
+  const e = migrar(v3);
+  assert.deepEqual(e.pesos.p1, [{ fecha: '2026-12-08', pesoKg: 62 }, { fecha: '2026-12-09', pesoKg: 60.5 }]);
+  assert.ok(!('fantasma' in e.pesos), 'solo perfiles que existen');
+  assert.deepEqual(migrar(structuredClone(e)), e);
+});
