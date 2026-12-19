@@ -52,8 +52,8 @@
 - No hecho, a propósito: subir a una cuenta un ciclo armado en modo local. El menú semanal anterior sí puede sembrar el primer ciclo.
 
 **Decisiones pendientes de Kevin** (en el iPhone):
-- Qué maniquí usar en `#/lab-3d` → «Elige el maniquí». Recomendación: **MakeHuman**. Opciones y licencias en `docs/creditos-3d.md`; no se compró nada.
-- Anillos planos o 3D, con el selector de Inicio. Después se **quita el selector** (`AnillosConSelector` en `Inicio.tsx`, clave `bt.anillos`).
+- Maniquí (Kevin lo probó el 19/12, 2:40 a. m.): le gusta **MakeHuman**, pero **la ropa pintada se ve mal**; también le sirve **Blender Studio**. **Descartados**: el Mannequin «robot» de Quaternius y el «Superhero», porque no se ven reales. Siguiente paso: mejorar la ropa de MakeHuman (o probarlo sin ropa pintada, con un material neutro de cuerpo completo) y comparar contra Blender Studio con esqueleto. Opciones y licencias en `docs/creditos-3d.md`; no se compró nada.
+- Anillos (Kevin lo probó el 19/12): todavía no decide. Quiere verlos **lado a lado, los planos animados y los 3D animados a la vez**, para comparar. Los 3D le salen con una animación muy sutil e **incompletos, con una sección abierta**, y eso no le gusta: hay que corregirlo (anillo cerrado cuando corresponde, animación de llenado visible) antes de comparar. Después de decidir se **quita el selector** (`AnillosConSelector` en `Inicio.tsx`, clave `bt.anillos`).
 - Si la foto de perfil sube bien en el iPhone.
 
 **Pendientes de Kevin, sin apuro:**
