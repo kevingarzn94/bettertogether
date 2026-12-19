@@ -291,3 +291,19 @@ test('el premio viaja con el perfil (máximo 120 caracteres, vacío = null)', ()
   assert.equal(perfilAFila({ ...p, premio: 'x'.repeat(200) }, UID).premio?.length, 120);
   assert.equal(filaAPerfil({ ...perfilAFila(p, UID) }).premio, 'Un viaje a la playa');
 });
+
+test('ciclos: filas de Supabase → ciclo, despensa y faltantes', async () => {
+  const { filasACiclo, filasADespensa, filasAFaltantes, faltaTabla } = await import('./nube.ts');
+  const c = filasACiclo({ id: 'c', dias: 7, inicio: '2026-12-21', estado: 'en_curso', mercado: null },
+    [{ dia: 1, comida: 'desayuno', receta: 'changua' }, { dia: 9, comida: 'cena', receta: 'dal' }],
+    [{ ingrediente: 'huevo', gramos: '600.0' }],
+    [{ dia: 1, comida: 'desayuno', receta: 'changua', personas: 2, fecha: '2026-12-21', descontado: { huevo: 200 } }])!;
+  assert.equal(c.menu[0].desayuno, 'changua');
+  assert.equal(c.menu.length, 7);
+  assert.deepEqual(c.comprados, { huevo: 600 });
+  assert.deepEqual(c.cocinados['1:desayuno'].descontado, { huevo: 200 });
+  assert.deepEqual(filasADespensa([{ ingrediente: 'huevo', gramos: '400.5' }]), { huevo: 400.5 });
+  assert.equal(filasAFaltantes([{ id: 'f', cycle_id: null, ingrediente: 'huevo', motivo: 'falto', gramos: null, nota: 'x', creado: 'h', tenido_en_cuenta: null }])[0].nota, 'x');
+  assert.ok(faltaTabla('Could not find the table \'public.meal_cycles\' in the schema cache', 'PGRST205'));
+  assert.ok(!faltaTabla('permission denied'));
+});

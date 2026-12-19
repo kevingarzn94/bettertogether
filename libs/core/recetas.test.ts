@@ -22,13 +22,13 @@ test('el JSON de nutrientes solo trae ingredientes del catálogo', () => {
   for (const id of Object.keys(datos.ingredientes)) assert.ok(INGREDIENTES[id], `${id} no está en el catálogo`);
 });
 
-test('recetario: 24 recetas, 3 por cocina (desayuno, almuerzo y cena), máximo 20 minutos', () => {
-  assert.equal(RECETAS.length, 24);
-  assert.equal(new Set(RECETAS.map(r => r.id)).size, 24);
+test('recetario: cada cocina tiene desayuno, almuerzo y cena; al menos 15 opciones por comida; máximo 20 minutos', () => {
+  assert.equal(new Set(RECETAS.map(r => r.id)).size, RECETAS.length, 'ids repetidos');
   for (const c of COCINAS) {
-    const deCocina = RECETAS.filter(r => r.cocina === c.id);
-    assert.deepEqual(deCocina.map(r => r.comida).sort(), COMIDAS.map(m => m.id).sort(), c.id);
+    const comidas = new Set(RECETAS.filter(r => r.cocina === c.id).map(r => r.comida));
+    for (const m of COMIDAS) assert.ok(comidas.has(m.id), `${c.id} sin ${m.id}`);
   }
+  for (const m of COMIDAS) assert.ok(RECETAS.filter(r => r.comida === m.id).length >= 15, `${m.id}: pocas opciones`);
   for (const r of RECETAS) {
     assert.ok(r.minutos > 0 && r.minutos <= 20, `${r.id}: ${r.minutos} min`);
     assert.ok(r.pasos.length > 0);

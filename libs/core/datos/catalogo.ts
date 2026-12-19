@@ -39,6 +39,23 @@ export interface IngredienteBase {
   topeComida?: number;
   /** Sin búsqueda: USDA no tiene un equivalente fiel (productos locales). */
   usda: BusquedaUsda | null;
+  /** Para mostrar unidades aproximadas en el mercado («3 a 4 tomates»): qué porción de USDA (foodPortions) usar.
+   *  El peso sale de USDA, nunca de aquí; si USDA no trae una porción que cumpla `requiere`, se muestran solo gramos. */
+  unidadUsda?: UnidadUsda;
+}
+
+export interface UnidadUsda {
+  singular: string;
+  plural: string;
+  /** Palabras que debe tener la descripción de la porción en USDA (minúsculas). */
+  requiere: string[];
+  excluir?: string[];
+}
+
+/** ¿La descripción de una porción de USDA es la que pide el catálogo? */
+export function porcionCoincide(descripcion: string, u: UnidadUsda): boolean {
+  const d = descripcion.toLowerCase();
+  return u.requiere.every(p => d.includes(p)) && !(u.excluir ?? []).some(p => d.includes(p));
 }
 
 /** ¿La descripción de USDA cumple la búsqueda del catálogo? Se usa al consultar y al leer el JSON (un cambio de búsqueda invalida datos viejos). */
@@ -52,17 +69,28 @@ const porUnidad = (singular: string, plural: string, gramos: number): Compra => 
 const paquete = (...tamanos: number[]): Compra => ({ tipo: 'paquete', tamanos });
 const peso = (paso: number): Compra => ({ tipo: 'peso', paso });
 const despensa: Compra = { tipo: 'despensa' };
+const un = (singular: string, plural: string, requiere: string[], excluir?: string[]): UnidadUsda => ({ singular, plural, requiere, excluir });
 
 export const CATALOGO: IngredienteBase[] = [
   // Proteínas
   { id: 'huevo', nombre: 'Huevo', categoria: 'huevos', rol: 'proteina', medida: u('unidad', 'unidades', 50), compra: porUnidad('huevo', 'huevos', 50), topeComida: 150,
-    usda: { consulta: 'Egg, whole, raw, fresh', requiere: ['egg', 'whole', 'raw', 'fresh'], excluir: ['duck', 'goose', 'quail', 'turkey'] } },
+    usda: { consulta: 'Egg, whole, raw, fresh', requiere: ['egg', 'whole', 'raw', 'fresh'], excluir: ['duck', 'goose', 'quail', 'turkey'] }, unidadUsda: un('huevo', 'huevos', ['1 large'], ['cup', 'extra']) },
   { id: 'pechuga', nombre: 'Pechuga de pollo sin piel', categoria: 'proteinas', rol: 'proteina', medida: u('palma', 'palmas', 120), compra: paquete(500, 1000), rendimientoCocido: 0.75,
     usda: { consulta: 'Chicken, broilers or fryers, breast, meat only, raw', requiere: ['chicken', 'breast', 'meat only', 'raw'], excluir: ['with skin', 'meat and skin', 'cooked', 'roasted', 'enhanced'] } },
   { id: 'res', nombre: 'Carne de res magra (solomito o lomo)', categoria: 'proteinas', rol: 'proteina', medida: u('palma', 'palmas', 120), compra: paquete(500, 1000), rendimientoCocido: 0.75,
     usda: { consulta: 'Beef tenderloin steak separable lean only trimmed raw', requiere: ['beef', 'tenderloin', 'lean only', 'raw'], excluir: ['cooked', 'broiled', 'roasted'] } },
   { id: 'tilapia', nombre: 'Filete de tilapia', categoria: 'proteinas', rol: 'proteina', medida: u('palma', 'palmas', 120), compra: paquete(500, 1000), rendimientoCocido: 0.8,
     usda: { consulta: 'Fish, tilapia, raw', requiere: ['tilapia', 'raw'], excluir: ['cooked'] } },
+  { id: 'salmon', nombre: 'Filete de salmón', categoria: 'proteinas', rol: 'proteina', medida: u('palma', 'palmas', 120), compra: paquete(250, 500), rendimientoCocido: 0.8,
+    usda: { consulta: 'Fish, salmon, Atlantic, farmed, raw', requiere: ['salmon', 'atlantic', 'farmed', 'raw'], excluir: ['cooked', 'smoked', 'canned'] } },
+  { id: 'cerdo', nombre: 'Lomo de cerdo magro', categoria: 'proteinas', rol: 'proteina', medida: u('palma', 'palmas', 120), compra: paquete(500, 1000), rendimientoCocido: 0.75,
+    usda: { consulta: 'Pork, fresh, loin, tenderloin, separable lean only, raw', requiere: ['pork', 'tenderloin', 'lean only', 'raw'], excluir: ['cooked', 'roasted', 'broiled', 'enhanced'] } },
+  { id: 'muslo', nombre: 'Muslo de pollo sin piel', categoria: 'proteinas', rol: 'proteina', medida: u('palma', 'palmas', 120), compra: paquete(500, 1000), rendimientoCocido: 0.75,
+    usda: { consulta: 'Chicken, broilers or fryers, drumstick, meat only, raw', requiere: ['chicken', 'drumstick', 'meat only', 'raw'], excluir: ['cooked', 'roasted', 'fried', 'stewed', 'skin'] },
+    unidadUsda: un('muslo', 'muslos', ['drumstick without skin']) },
+  { id: 'contramuslo', nombre: 'Contramuslo de pollo sin piel', categoria: 'proteinas', rol: 'proteina', medida: u('palma', 'palmas', 120), compra: paquete(500, 1000), rendimientoCocido: 0.75,
+    usda: { consulta: 'Chicken, broilers or fryers, thigh, meat only, raw', requiere: ['chicken', 'thigh', 'meat only', 'raw'], excluir: ['cooked', 'roasted', 'fried', 'stewed', 'skin'] },
+    unidadUsda: un('contramuslo', 'contramuslos', ['thigh without skin']) },
   { id: 'atun', nombre: 'Atún en agua (escurrido)', categoria: 'enlatados', rol: 'proteina', medida: u('lata', 'latas', 120), compra: porUnidad('lata', 'latas', 120),
     usda: { consulta: 'Fish, tuna, light, canned in water, drained solids', requiere: ['tuna', 'canned in water', 'drained'], excluir: ['salt', 'without'] } },
   { id: 'frijol-negro', nombre: 'Fríjol negro en lata (escurrido)', categoria: 'enlatados', rol: 'proteina', medida: u('taza', 'tazas', 170), compra: porUnidad('lata', 'latas', 240),
@@ -82,25 +110,25 @@ export const CATALOGO: IngredienteBase[] = [
   { id: 'avena', nombre: 'Avena en hojuelas', categoria: 'granos', rol: 'carbohidrato', medida: u('taza', 'tazas', 80), compra: paquete(500, 1000),
     usda: { consulta: 'Oats, whole grain, rolled, old fashioned', requiere: ['oats', 'rolled'], excluir: ['bran', 'instant', 'flour', 'cooked', 'beverage', 'milk', 'granola', 'puffed'] } },
   { id: 'papa', nombre: 'Papa', categoria: 'verduras', rol: 'carbohidrato', medida: u('papa mediana', 'papas medianas', 150), compra: peso(500),
-    usda: { consulta: 'Potatoes, flesh and skin, raw', requiere: ['potatoes', 'flesh', 'raw'], excluir: ['sweet', 'baked', 'boiled', 'microwaved', 'mashed', 'fried', 'red', 'russet', 'white', 'hash'] } },
+    usda: { consulta: 'Potatoes, flesh and skin, raw', requiere: ['potatoes', 'flesh', 'raw'], excluir: ['sweet', 'baked', 'boiled', 'microwaved', 'mashed', 'fried', 'red', 'russet', 'white', 'hash'] }, unidadUsda: un('papa', 'papas', ['medium'], ['slice']) },
   { id: 'arepa', nombre: 'Arepa de maíz blanco', categoria: 'panaderia', rol: 'carbohidrato', medida: u('arepa', 'arepas', 80), compra: porUnidad('arepa', 'arepas', 80),
     usda: null },
   { id: 'tortilla', nombre: 'Tortilla de maíz', categoria: 'panaderia', rol: 'carbohidrato', medida: u('tortilla', 'tortillas', 25), compra: porUnidad('tortilla', 'tortillas', 25),
     usda: { consulta: 'Tortillas, ready-to-bake or -fry, corn', requiere: ['tortilla', 'corn'], excluir: ['flour', 'chips', 'salt', 'beef', 'blue'] } },
   { id: 'pan-integral', nombre: 'Pan integral tajado', categoria: 'panaderia', rol: 'carbohidrato', medida: u('tajada', 'tajadas', 30), compra: porUnidad('tajada', 'tajadas', 30),
-    usda: { consulta: 'Bread, whole-wheat, commercially prepared', requiere: ['bread', 'whole-wheat', 'commercially prepared'], excluir: ['toasted'] } },
+    usda: { consulta: 'Bread, whole-wheat, commercially prepared', requiere: ['bread', 'whole-wheat', 'commercially prepared'], excluir: ['toasted'] }, unidadUsda: un('tajada', 'tajadas', ['slice'], ['thin', 'thick', 'toasted']) },
   { id: 'pan-pita', nombre: 'Pan árabe (pita)', categoria: 'panaderia', rol: 'carbohidrato', medida: u('pan', 'panes', 60), compra: porUnidad('pan', 'panes', 60),
-    usda: { consulta: 'Bread, pita, white, enriched', requiere: ['bread', 'pita', 'white'] } },
+    usda: { consulta: 'Bread, pita, white, enriched', requiere: ['bread', 'pita', 'white'] }, unidadUsda: un('pan', 'panes', ['pita'], ['small']) },
 
   // Verduras y hierbas
   { id: 'tomate', nombre: 'Tomate', categoria: 'verduras', rol: 'verdura', medida: u('tomate', 'tomates', 120), compra: peso(250),
-    usda: { consulta: 'Tomatoes, red, ripe, raw, year round average', requiere: ['tomatoes', 'red', 'ripe', 'raw'], excluir: ['cherry', 'green', 'canned', 'cooked', 'juice'] } },
+    usda: { consulta: 'Tomatoes, red, ripe, raw, year round average', requiere: ['tomatoes', 'red', 'ripe', 'raw'], excluir: ['cherry', 'green', 'canned', 'cooked', 'juice'] }, unidadUsda: un('tomate', 'tomates', ['medium'], ['slice', 'cherry']) },
   { id: 'cebolla', nombre: 'Cebolla cabezona', categoria: 'verduras', rol: 'verdura', medida: u('cebolla mediana', 'cebollas medianas', 110), compra: peso(250),
-    usda: { consulta: 'Onions, raw', requiere: ['onions', 'raw'], excluir: ['spring', 'scallions', 'welsh', 'sweet', 'young', 'dehydrated', 'rings', 'cooked'] } },
+    usda: { consulta: 'Onions, raw', requiere: ['onions', 'raw'], excluir: ['spring', 'scallions', 'welsh', 'sweet', 'young', 'dehydrated', 'rings', 'cooked'] }, unidadUsda: un('cebolla', 'cebollas', ['medium'], ['slice', 'ring']) },
   { id: 'cebolla-larga', nombre: 'Cebolla larga', categoria: 'verduras', rol: 'verdura', medida: u('tallo', 'tallos', 15), compra: peso(100),
     usda: { consulta: 'Onions, welsh, raw', requiere: ['onions', 'welsh', 'raw'] } }, // Allium fistulosum
   { id: 'zanahoria', nombre: 'Zanahoria', categoria: 'verduras', rol: 'verdura', medida: u('zanahoria', 'zanahorias', 70), compra: peso(250),
-    usda: { consulta: 'Carrots, raw', requiere: ['carrots', 'raw'], excluir: ['baby', 'juice', 'cooked', 'canned', 'frozen', 'dehydrated'] } },
+    usda: { consulta: 'Carrots, raw', requiere: ['carrots', 'raw'], excluir: ['baby', 'juice', 'cooked', 'canned', 'frozen', 'dehydrated'] }, unidadUsda: un('zanahoria', 'zanahorias', ['medium'], ['slice', 'strip']) },
   { id: 'lechuga', nombre: 'Lechuga', categoria: 'verduras', rol: 'verdura', medida: u('taza', 'tazas', 50), compra: peso(250),
     usda: { consulta: 'Lettuce, green leaf, raw', requiere: ['lettuce', 'green leaf', 'raw'] } },
   { id: 'pepino', nombre: 'Pepino cohombro', categoria: 'verduras', rol: 'verdura', medida: u('pepino', 'pepinos', 200), compra: porUnidad('pepino', 'pepinos', 200),
@@ -110,9 +138,17 @@ export const CATALOGO: IngredienteBase[] = [
   { id: 'espinaca', nombre: 'Espinaca', categoria: 'verduras', rol: 'verdura', medida: u('taza', 'tazas', 30), compra: peso(250),
     usda: { consulta: 'Spinach, raw', requiere: ['spinach', 'raw'], excluir: ['mustard', 'water', 'new zealand', 'frozen', 'cooked', 'canned'] } },
   { id: 'pimenton', nombre: 'Pimentón', categoria: 'verduras', rol: 'verdura', medida: u('pimentón', 'pimentones', 120), compra: porUnidad('pimentón', 'pimentones', 120),
-    usda: { consulta: 'Peppers, sweet, red, raw', requiere: ['peppers', 'sweet', 'red', 'raw'], excluir: ['cooked', 'frozen', 'canned', 'sauteed'] } },
+    usda: { consulta: 'Peppers, sweet, red, raw', requiere: ['peppers', 'sweet', 'red', 'raw'], excluir: ['cooked', 'frozen', 'canned', 'sauteed'] }, unidadUsda: un('pimentón', 'pimentones', ['medium'], ['slice', 'ring', 'strip', 'small', 'large']) },
   { id: 'maiz', nombre: 'Maíz tierno en lata (escurrido)', categoria: 'enlatados', rol: 'carbohidrato', medida: u('taza', 'tazas', 160), compra: porUnidad('lata', 'latas', 200),
     usda: { consulta: 'Corn, sweet, yellow, canned, whole kernel, drained solids', requiere: ['corn', 'sweet', 'canned', 'whole kernel', 'drained'], excluir: ['no salt', 'cream', 'vacuum'] } },
+  { id: 'champinon', nombre: 'Champiñones', categoria: 'verduras', rol: 'verdura', medida: u('taza', 'tazas', 70), compra: paquete(250, 500),
+    usda: { consulta: 'Mushrooms, white, raw', requiere: ['mushrooms', 'white', 'raw'], excluir: ['cooked', 'stir-fried', 'microwaved', 'exposed', 'canned'] },
+    unidadUsda: un('champiñón', 'champiñones', ['1 medium']) },
+  { id: 'calabacin', nombre: 'Calabacín (zucchini)', categoria: 'verduras', rol: 'verdura', medida: u('taza', 'tazas', 120), compra: peso(250),
+    usda: { consulta: 'Squash, summer, zucchini, includes skin, raw', requiere: ['zucchini', 'includes skin', 'raw'], excluir: ['cooked', 'baby', 'frozen'] },
+    unidadUsda: un('calabacín', 'calabacines', ['medium'], ['slice', 'cup']) },
+  { id: 'jengibre', nombre: 'Jengibre fresco', categoria: 'verduras', rol: 'otro', medida: u('cucharadita rallada', 'cucharaditas ralladas', 2), compra: peso(50),
+    usda: { consulta: 'Ginger root, raw', requiere: ['ginger root', 'raw'] } },
   { id: 'cilantro', nombre: 'Cilantro', categoria: 'verduras', rol: 'verdura', medida: u('cucharada picada', 'cucharadas picadas', 2), compra: peso(50),
     usda: { consulta: 'Coriander (cilantro) leaves, raw', requiere: ['cilantro', 'raw'] } },
   { id: 'albahaca', nombre: 'Albahaca fresca', categoria: 'verduras', rol: 'verdura', medida: u('cucharada picada', 'cucharadas picadas', 2), compra: peso(50),
@@ -122,15 +158,20 @@ export const CATALOGO: IngredienteBase[] = [
 
   // Frutas
   { id: 'aguacate', nombre: 'Aguacate (pulpa)', categoria: 'frutas', rol: 'grasa', medida: u('aguacate', 'aguacates', 150), compra: porUnidad('aguacate', 'aguacates', 150),
-    usda: { consulta: 'Avocados, raw, California', requiere: ['avocados', 'raw', 'california'] } },
+    usda: { consulta: 'Avocados, raw, California', requiere: ['avocados', 'raw', 'california'] }, unidadUsda: un('aguacate', 'aguacates', ['fruit'], ['cup', 'slice']) },
   { id: 'banano', nombre: 'Banano (pelado)', categoria: 'frutas', rol: 'carbohidrato', medida: u('banano', 'bananos', 100), compra: porUnidad('banano', 'bananos', 100),
-    usda: { consulta: 'Bananas, raw', requiere: ['bananas', 'raw'], excluir: ['dehydrated', 'powder'] } },
+    usda: { consulta: 'Bananas, raw', requiere: ['bananas', 'raw'], excluir: ['dehydrated', 'powder'] }, unidadUsda: un('banano', 'bananos', ['medium'], ['slice', 'cup']) },
   { id: 'fresa', nombre: 'Fresa', categoria: 'frutas', rol: 'carbohidrato', medida: u('taza', 'tazas', 150), compra: peso(250),
-    usda: { consulta: 'Strawberries, raw', requiere: ['strawberries', 'raw'] } },
+    usda: { consulta: 'Strawberries, raw', requiere: ['strawberries', 'raw'] }, unidadUsda: un('fresa', 'fresas', ['medium'], ['cup', 'slice']) },
+  { id: 'platano', nombre: 'Plátano maduro', categoria: 'frutas', rol: 'carbohidrato', medida: u('plátano', 'plátanos', 180), compra: peso(500),
+    usda: { consulta: 'Plantains, yellow, raw', requiere: ['plantains', 'yellow', 'raw'], excluir: ['fried', 'baked', 'cooked', 'green'] },
+    unidadUsda: un('plátano', 'plátanos', ['1 plantain']) },
   { id: 'limon', nombre: 'Limón (jugo)', categoria: 'frutas', rol: 'otro', medida: u('limón', 'limones', 30), compra: porUnidad('limón', 'limones', 30),
-    usda: { consulta: 'Lime juice, raw', requiere: ['lime juice', 'raw'] } },
+    usda: { consulta: 'Lime juice, raw', requiere: ['lime juice', 'raw'] }, unidadUsda: un('limón', 'limones', ['lime yields']) },
 
   // Lácteos
+  { id: 'leche', nombre: 'Leche entera', categoria: 'lacteos', rol: 'otro', medida: u('taza', 'tazas', 244), compra: paquete(1000),
+    usda: { consulta: 'Milk, whole, 3.25% milkfat, with added vitamin D', requiere: ['milk', 'whole', '3.25%'], excluir: ['dry', 'canned', 'chocolate', 'buttermilk', 'human', 'goat', 'indian', 'sheep'] } },
   { id: 'mozzarella', nombre: 'Queso mozzarella', categoria: 'lacteos', rol: 'proteina', medida: u('tajada', 'tajadas', 20), compra: paquete(250, 500),
     usda: { consulta: 'Cheese, mozzarella, part skim milk', requiere: ['cheese', 'mozzarella', 'part skim'], excluir: ['low moisture', 'low sodium', 'substitute'] } },
   { id: 'feta', nombre: 'Queso feta', categoria: 'lacteos', rol: 'proteina', medida: u('cucharada', 'cucharadas', 10), compra: paquete(200),

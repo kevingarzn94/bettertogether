@@ -14,7 +14,8 @@ export const NOMBRE_CATEGORIA: Record<Categoria | 'frescos', string> = {
   despensa: 'Despensa', frutas: 'Frutas', verduras: 'Verduras y hierbas', lacteos: 'Lácteos', panaderia: 'Pan y arepas',
   frescos: 'Frescos: comprar por semana',
 };
-const ORDEN: Categoria[] = ['proteinas', 'huevos', 'verduras', 'frutas', 'lacteos', 'panaderia', 'granos', 'enlatados', 'despensa'];
+export const ORDEN_CATEGORIAS: Categoria[] = ['proteinas', 'huevos', 'verduras', 'frutas', 'lacteos', 'panaderia', 'granos', 'enlatados', 'despensa'];
+const ORDEN = ORDEN_CATEGORIAS;
 
 export interface ItemMercado {
   id: string;

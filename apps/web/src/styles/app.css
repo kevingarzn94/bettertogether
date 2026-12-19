@@ -391,6 +391,108 @@ input[type="range"] { width: 100%; accent-color: var(--bt-acento); height: 32px;
   .dia { min-height: 64px; font-size: 16px; }
 }
 
+/* ── Ciclo de comida (CP-04b) ────────────────────────────── */
+.nota--error { color: var(--bt-peligro); }
+.campo--fecha { margin-top: var(--space-4); max-width: 280px; }
+.campo--fecha input { color-scheme: dark; }
+.ciclo-avance__fila { display: flex; justify-content: space-between; gap: var(--space-3); align-items: flex-start; }
+.ciclo-avance__fila .boton--fantasma { flex: none; min-height: 44px; }
+.progreso { height: 10px; border-radius: var(--radius-pill); background: var(--bt-superficie-2); overflow: hidden; margin-top: var(--space-2); }
+.progreso span { display: block; height: 100%; background: var(--bt-acento); border-radius: inherit; transform-origin: left; transition: transform 600ms var(--ease-out); }
+.tarjeta--destacada .progreso span { background: var(--bt-acento); }
+.ciclo-ajustes { display: grid; gap: var(--space-2); margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--bt-borde); }
+.ciclo-ajustes .campo--fecha { margin-top: var(--space-2); }
+.ciclo-dia { display: grid; gap: var(--space-4); min-width: 0; }
+.ciclo-dia__titulo { margin: 0; }
+
+.tira-dias { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; padding: 4px 2px 10px; margin: 0 -2px; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+.tira-dias__dia { position: relative; flex: none; scroll-snap-align: center; min-width: 76px; min-height: 76px; padding: 8px 10px; border-radius: 16px; border: 1px solid var(--bt-borde); background: var(--bt-superficie);
+  color: inherit; cursor: pointer; display: grid; justify-items: center; align-content: center; gap: 2px; font: inherit; transition: background var(--duration-fast), border-color var(--duration-fast), transform var(--duration-fast); }
+.tira-dias__dia:active { transform: scale(.95); }
+.tira-dias__n { font-weight: 700; font-size: 14px; }
+.tira-dias__fecha { font-size: 12px; color: var(--bt-texto-suave); white-space: nowrap; }
+.tira-dias__estado { font-size: 12px; color: var(--bt-texto-tenue); min-height: 16px; display: inline-flex; align-items: center; white-space: nowrap; }
+.tira-dias__dia.is-listo .tira-dias__estado { color: var(--bt-exito); }
+.tira-dias__hoy { position: absolute; top: -7px; right: 8px; font-size: 10px; padding: 1px 7px; border-radius: var(--radius-pill); background: var(--bt-acento); color: var(--bt-sobre-acento); font-weight: 700; }
+.tira-dias__dia[aria-selected="true"] { background: var(--bt-invertido); color: var(--bt-sobre-invertido); border-color: var(--bt-invertido); }
+.tira-dias__dia[aria-selected="true"] .tira-dias__fecha, .tira-dias__dia[aria-selected="true"] .tira-dias__estado { color: #4a4a4a; }
+.tira-dias__dia[aria-selected="true"].is-listo .tira-dias__estado { color: #1d7a45; }
+
+.elecciones { display: grid; gap: var(--space-4); }
+.eleccion { background: var(--bt-superficie); border: 1px solid var(--bt-borde); border-radius: var(--bt-radio-md); padding: var(--space-4); min-width: 0; }
+.eleccion .eyebrow { margin-bottom: var(--space-3); }
+.eleccion__elegida { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; }
+.eleccion__texto, .opcion-plato__texto { display: grid; gap: 2px; min-width: 0; }
+.eleccion__texto strong, .opcion-plato__texto strong { font-weight: 600; line-height: 1.25; }
+.eleccion__texto small, .opcion-plato__texto small { color: var(--bt-texto-suave); font-size: 13px; }
+.eleccion__mas { display: flex; flex-wrap: wrap; gap: var(--space-4); }
+.eleccion__mas .enlace { margin-top: var(--space-2); }
+.opciones-plato { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.opcion-plato { width: 100%; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: var(--space-3); align-items: center; text-align: left; padding: 8px; border-radius: 16px;
+  border: 1px solid var(--bt-borde); background: transparent; color: inherit; font: inherit; cursor: pointer; min-height: 64px; transition: border-color var(--duration-fast), background var(--duration-fast), transform var(--duration-fast); }
+.opcion-plato:hover:not(:disabled) { border-color: var(--bt-borde-fuerte); }
+.opcion-plato:active:not(:disabled) { transform: scale(.985); }
+.opcion-plato[aria-pressed="true"] { border-color: var(--bt-acento); background: #ff9aa81f; }
+.opcion-plato:disabled { cursor: default; }
+
+.foto-plato { margin: 0; position: relative; overflow: hidden; background: var(--bt-superficie-2); display: grid; place-items: center; color: var(--bt-texto-tenue); }
+.foto-plato img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.foto-plato--mini { width: 64px; height: 64px; border-radius: 12px; }
+.foto-plato--normal { aspect-ratio: 4 / 3; border-radius: var(--bt-radio-md); }
+.foto-plato--grande { aspect-ratio: 16 / 10; border-radius: var(--bt-radio-md) var(--bt-radio-md) 0 0; }
+.foto-plato--vacia { background: radial-gradient(120% 120% at 30% 20%, #ff9aa82e, transparent 60%), var(--bt-superficie-2); }
+.foto-plato__credito { position: absolute; left: 8px; bottom: 8px; right: 8px; width: fit-content; max-width: calc(100% - 16px); padding: 3px 9px; border-radius: var(--radius-pill);
+  background: #000000a6; color: #ffffffd9; font-size: 11px; line-height: 1.4; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.foto-plato__credito a { color: inherit; }
+
+.segmentos { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: var(--radius-pill); background: var(--bt-superficie); border: 1px solid var(--bt-borde); }
+.segmentos__boton { min-height: 44px; border-radius: var(--radius-pill); border: 0; background: transparent; color: var(--bt-texto-suave); font: inherit; font-weight: 600; font-size: 14px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 8px; }
+.segmentos__boton[aria-selected="true"] { background: var(--bt-invertido); color: var(--bt-sobre-invertido); }
+@media (max-width: 419px) { .segmentos__boton svg { display: none; } }
+
+.plato-tarjeta--foto { padding: 0; overflow: hidden; }
+.plato-tarjeta--foto > .foto-plato { border-radius: 0; }
+.plato-tarjeta__cuerpo { padding: var(--space-6); }
+.plato-tarjeta--foto:not(:has(> .foto-plato)) .plato-tarjeta__cuerpo { padding-top: var(--space-6); }
+.plato-tarjeta.is-cocinado { border-color: #8fe0b066; }
+.etiqueta--exito { border-color: var(--bt-exito); color: var(--bt-exito); display: inline-flex; gap: 4px; align-items: center; letter-spacing: 0; text-transform: none; }
+
+.despensa, .faltantes, .ya-hay { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+.despensa li { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: var(--space-3); align-items: center; min-height: 52px; border-bottom: 1px solid var(--bt-borde); }
+.despensa__icono, .compra__icono { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; background: var(--bt-superficie-2); color: var(--bt-texto-suave); flex: none; }
+.despensa__cantidad { display: grid; justify-items: end; text-align: right; }
+.despensa__cantidad small, .compra__cantidad small { display: block; font-weight: 400; font-size: 12px; color: var(--bt-texto-suave); }
+.faltantes li { display: flex; justify-content: space-between; gap: var(--space-3); align-items: center; min-height: 52px; border-bottom: 1px solid var(--bt-borde); }
+.faltantes small { display: block; color: var(--bt-texto-suave); }
+.ya-hay li { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; padding: 10px 0; border-bottom: 1px solid var(--bt-borde); }
+.ya-hay small { color: var(--bt-texto-suave); }
+.faltante-form { display: grid; gap: var(--space-4); }
+.faltante-form__fila { display: grid; gap: var(--space-4); }
+@media (min-width: 520px) { .faltante-form__fila { grid-template-columns: 160px 1fr; } }
+.faltante-form .campo input { font-size: 16px; }
+.compra__texto small { display: block; }
+.compra__semanas { color: var(--bt-arena) !important; }
+.compra__nota { color: var(--bt-acento) !important; }
+.compra[aria-pressed="true"] .compra__icono { opacity: .55; }
+.compra:disabled { cursor: default; }
+.aviso-linea { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; padding: var(--space-3) var(--space-4); border-radius: 16px; background: #e8c98f1f; border: 1px solid #e8c98f59; margin-bottom: var(--space-4); }
+.aviso-linea span { flex: 1 1 200px; }
+
+@media (max-width: 559px) {
+  .compra { display: grid; grid-template-columns: auto 36px minmax(0, 1fr); column-gap: var(--space-3); row-gap: 4px; }
+  .compra__cantidad { grid-column: 3; text-align: left; max-width: none; }
+}
+.faltantes .boton--fantasma { min-width: 44px; }
+.ciclo-avance__fila { flex-wrap: wrap; }
+.ciclo-avance__fila > div { flex: 1 1 220px; }
+
+@media (min-width: 768px) {
+  .elecciones { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+  .opciones-plato { grid-template-columns: 1fr; }
+  .tira-dias__dia { min-width: 84px; }
+}
+
 /* ── Movimiento ──────────────────────────────────────────── */
 @keyframes subir { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes desdeDerecha { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }

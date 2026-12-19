@@ -38,6 +38,8 @@ export interface Sesion {
   invitacionMia: boolean | null;
   /** Acaba de cerrar sesión: se ve la bienvenida, no el modo de prueba, hasta que elija «Probar sin cuenta». */
   salio: boolean;
+  /** false si la base todavía no tiene las tablas de ciclos (migración 20261219000006 sin aplicar). */
+  ciclosDisponibles: boolean;
 }
 
 tomarInvitacionDeLaUrl();
@@ -45,7 +47,7 @@ tomarInvitacionDeLaUrl();
 let s: Sesion = {
   fase: supabase ? 'cargando' : 'sin-nube', usuario: null, hogar: null, tarjetas: [], compartoCon: [], meComparten: [],
   tienePerfil: false, sinElegir: false, recuperando: false, fotos: {}, aviso: null, errorCarga: null,
-  invitacion: !!invitacionPendiente(), invitacionMia: null, salio: false,
+  invitacion: !!invitacionPendiente(), invitacionMia: null, salio: false, ciclosDisponibles: true,
 };
 let planId: string | null = null;
 let menuPendiente: ReturnType<typeof planSubida>['menu'] = null;
@@ -88,7 +90,7 @@ export function recargar(): Promise<void> {
         c.estado,
         e => { avisar(`No se pudo guardar: ${mensaje(e)}. Vuelvo a cargar lo último.`); void recargar(); },
       );
-      fijar({ fase: 'con-sesion', hogar: c.hogar, tarjetas: c.tarjetas, compartoCon: c.compartoCon, meComparten: c.meComparten, tienePerfil: c.tienePerfil, errorCarga: null });
+      fijar({ fase: 'con-sesion', hogar: c.hogar, tarjetas: c.tarjetas, compartoCon: c.compartoCon, meComparten: c.meComparten, tienePerfil: c.tienePerfil, errorCarga: null, ciclosDisponibles: c.ciclosDisponibles });
       void cargarFotos(c.tarjetas.map(t => t.user_id).concat(yo));
       await revisarInvitacion();
     } catch (e) {

@@ -2,6 +2,7 @@
 import type { Actividad, Objetivo, SexoEcuacion } from './energia.ts';
 import type { Menu } from './menu.ts';
 import type { Ciclo } from './mercado.ts';
+import { limpiarCiclo, limpiarFaltantes, limpiarGramos, type CicloHogar, type Despensa, type Faltante } from './ciclo.ts';
 
 export interface Perfil {
   id: string;
@@ -47,7 +48,7 @@ export type ComidasDelDia = Partial<Record<ComidaId, RegistroComida>>;
 export interface RegistroPeso { fecha: string; pesoKg: number }
 
 export interface Estado {
-  version: 3;
+  version: 4;
   perfiles: Perfil[];
   activo: string | null;
   habitos: Record<string, Record<string, HabitoId[]>>; // perfil → fecha → hábitos
@@ -58,11 +59,18 @@ export interface Estado {
   pesos: Record<string, RegistroPeso[]>;
   /** «Lo comí» por perfil y fecha (solo comidas del menú). */
   comidas: Record<string, Record<string, ComidasDelDia>>;
+  /** v4 · CP-04b: ciclo de comida del hogar (abierto o el último terminado), despensa y lo que faltó. */
+  ciclo: CicloHogar | null;
+  despensa: Despensa;
+  faltantes: Faltante[];
 }
 
 const CICLOS: Ciclo[] = ['semanal', 'quincenal', 'mensual'];
 
-export const estadoVacio = (): Estado => ({ version: 3, perfiles: [], activo: null, habitos: {}, menu: null, mercado: { ciclo: 'semanal', comprados: [] }, pesos: {}, comidas: {} });
+export const estadoVacio = (): Estado => ({
+  version: 4, perfiles: [], activo: null, habitos: {}, menu: null, mercado: { ciclo: 'semanal', comprados: [] }, pesos: {}, comidas: {},
+  ciclo: null, despensa: {}, faltantes: [],
+});
 
 const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 const pesoValido = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 25 && n <= 350;
@@ -106,17 +114,18 @@ export function limpiarComidas(x: unknown): Estado['comidas'] {
 
 const objeto = (x: unknown): x is Record<string, unknown> => !!x && typeof x === 'object' && !Array.isArray(x);
 
-/** Migra datos guardados por versiones anteriores (1 → 2 → 3) sin perder perfiles, hábitos ni pesos. Desconocido → estado vacío. */
+/** Migra datos guardados por versiones anteriores (1 → 2 → 3 → 4) sin perder perfiles, hábitos ni pesos. Desconocido → estado vacío.
+ *  v4 agrega ciclo, despensa y faltantes; el menú semanal de antes se conserva (la app lo ofrece como primer ciclo). */
 export function migrar(e: unknown): Estado {
   const base = estadoVacio();
-  if (!objeto(e) || (e.version !== 1 && e.version !== 2 && e.version !== 3)) return base;
+  if (!objeto(e) || (e.version !== 1 && e.version !== 2 && e.version !== 3 && e.version !== 4)) return base;
   const perfiles = (Array.isArray(e.perfiles) ? e.perfiles : []).filter(objeto)
     .map(p => ({ ...p, noComo: Array.isArray(p.noComo) ? p.noComo.filter(x => typeof x === 'string') : [] }) as Perfil);
   const activo = typeof e.activo === 'string' && perfiles.some(p => p.id === e.activo) ? e.activo : perfiles[0]?.id ?? null;
   const habitos = objeto(e.habitos) ? (e.habitos as Estado['habitos']) : {};
   // v3: historial de peso. Desde v1/v2 arranca con el peso que ya tenía cada perfil.
   const pesos: Estado['pesos'] = {};
-  const guardados = e.version === 3 && objeto(e.pesos) ? e.pesos : {};
+  const guardados = (e.version === 3 || e.version === 4) && objeto(e.pesos) ? e.pesos : {};
   for (const p of perfiles) {
     const lista = limpiarPesos(guardados[p.id]);
     if (!lista.length && typeof p.pesoFecha === 'string' && FECHA.test(p.pesoFecha) && pesoValido(p.pesoKg)) lista.push({ fecha: p.pesoFecha, pesoKg: p.pesoKg });
@@ -126,8 +135,12 @@ export function migrar(e: unknown): Estado {
   const m = objeto(e.mercado) ? e.mercado : {};
   const ids = new Set(perfiles.map(p => p.id));
   const comidas = Object.fromEntries(Object.entries(limpiarComidas(e.comidas)).filter(([id]) => ids.has(id)));
+  const v4 = e.version === 4;
   return {
     ...base, perfiles, activo, habitos, pesos, comidas,
+    ciclo: v4 ? limpiarCiclo(e.ciclo) : null,
+    despensa: v4 ? limpiarGramos(e.despensa) : {},
+    faltantes: v4 ? limpiarFaltantes(e.faltantes) : [],
     menu: objeto(e.menu) && Array.isArray(e.menu.dias) && e.menu.dias.length === 7 ? (e.menu as unknown as Menu) : null,
     mercado: {
       ciclo: CICLOS.includes(m.ciclo as Ciclo) ? (m.ciclo as Ciclo) : 'semanal',

@@ -4,7 +4,11 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { estadoVacio, type Estado, type HabitoId, type Perfil } from '@core/estado.ts';
 import type { Menu } from '@core/menu.ts';
 import type { Ciclo } from '@core/mercado.ts';
+import type { CicloHogar, DiasCiclo, EstadoCiclo, MercadoCiclo, MotivoFaltante } from '@core/ciclo.ts';
+import type { Comida } from '@core/recetas.ts';
 import {
+  faltaTabla, filasACiclo, filasADespensa, filasAFaltantes,
+  type FilaCiclo, type FilaCocinado, type FilaCompra, type FilaDespensa, type FilaFaltante, type FilaPlatoCiclo,
   comidaAFila, filaAPerfil, filasAComidas, filasAHabitos, filasAPesos, lunesDe, perfilAFila, saludAFila, tarjetaAPerfil,
   type FilaComida, type FilaHabito, type FilaPerfil, type FilaPeso, type FilaSalud, type Rol, type Tarjeta,
 } from '@core/nube.ts';
@@ -22,6 +26,8 @@ export interface Carga {
   meComparten: string[];
   avatarPath: string | null;
   tienePerfil: boolean;
+  /** false si la base aún no tiene las tablas de ciclos (migración 20261219000006 sin aplicar). */
+  ciclosDisponibles: boolean;
 }
 
 const CICLOS: Ciclo[] = ['semanal', 'quincenal', 'mensual'];
@@ -72,8 +78,13 @@ export async function cargar(sb: SupabaseClient, yo: string): Promise<Carga & { 
     lista.push(completos.get(t.user_id) ?? tarjetaAPerfil(t));
   }
 
+  const ciclos = hogar ? await cargarCiclo(sb, hogar.id) : { disponible: true, ciclo: null, despensa: {}, faltantes: [] };
+
   const estado: Estado = {
     ...estadoVacio(),
+    ciclo: ciclos.ciclo,
+    despensa: ciclos.despensa,
+    faltantes: ciclos.faltantes,
     perfiles: lista,
     activo: mio ? yo : lista[0]?.id ?? null,
     habitos: filasAHabitos((sinError(habitos) ?? []) as FilaHabito[]),
@@ -89,6 +100,36 @@ export async function cargar(sb: SupabaseClient, yo: string): Promise<Carga & { 
     meComparten: listaGrants.filter(g => g.para_user === yo).map(g => g.de_user),
     avatarPath: filas.find(f => f.user_id === yo)?.avatar_path ?? null,
     tienePerfil: !!mio,
+    ciclosDisponibles: ciclos.disponible,
+  };
+}
+
+/** Último ciclo del hogar (el abierto, o el último terminado), con sus platos, compras y cocinados; la despensa y los faltantes. */
+async function cargarCiclo(sb: SupabaseClient, hogar: string) {
+  const [ciclo, despensa, faltantes] = await Promise.all([
+    sb.from('meal_cycles').select('id, dias, inicio, estado, mercado').eq('household_id', hogar)
+      .order('creado', { ascending: false }).limit(1).maybeSingle(),
+    sb.from('pantry_items').select('ingrediente, gramos').eq('household_id', hogar),
+    sb.from('missing_items').select('id, cycle_id, ingrediente, motivo, gramos, nota, creado, tenido_en_cuenta')
+      .eq('household_id', hogar).order('creado', { ascending: false }).limit(60),
+  ]);
+  const falla = ciclo.error ?? despensa.error ?? faltantes.error;
+  if (falla && faltaTabla(falla.message, (falla as { code?: string }).code)) return { disponible: false, ciclo: null, despensa: {}, faltantes: [] };
+  const c = sinError(ciclo) as FilaCiclo | null;
+  let armado: CicloHogar | null = null;
+  if (c) {
+    const [platos, compras, cocinados] = await Promise.all([
+      sb.from('cycle_meals').select('dia, comida, receta').eq('cycle_id', c.id),
+      sb.from('cycle_purchases').select('ingrediente, gramos').eq('cycle_id', c.id),
+      sb.from('cooked_dishes').select('dia, comida, receta, personas, fecha, descontado').eq('cycle_id', c.id),
+    ]);
+    armado = filasACiclo(c, (sinError(platos) ?? []) as FilaPlatoCiclo[], (sinError(compras) ?? []) as FilaCompra[], (sinError(cocinados) ?? []) as FilaCocinado[]);
+  }
+  return {
+    disponible: true,
+    ciclo: armado,
+    despensa: filasADespensa((sinError(despensa) ?? []) as FilaDespensa[]),
+    faltantes: filasAFaltantes((sinError(faltantes) ?? []) as FilaFaltante[]),
   };
 }
 
@@ -144,6 +185,46 @@ export function escritor(sb: SupabaseClient, yo: string, contexto: { hogarId: ()
       const plan = contexto.planId();
       if (!plan) return;
       sinError(await sb.from('meal_plans').update({ ciclo, comprados, actualizado_por: yo }).eq('id', plan));
+    },
+
+    // ───── Ciclos (CP-04b) ─────
+    async empezarCiclo(dias: DiasCiclo, inicio: string) {
+      return sinError(await sb.rpc('empezar_ciclo', { h: necesitaHogar(), dias, inicio })) as string;
+    },
+    async ajustarCiclo(id: string, cambios: { dias?: DiasCiclo; inicio?: string }) {
+      // Al bajar los días, primero se quitan los platos de los días que sobran (la base no deja dejarlos huérfanos).
+      if (cambios.dias) sinError(await sb.from('cycle_meals').delete().eq('cycle_id', id).gt('dia', cambios.dias));
+      sinError(await sb.from('meal_cycles').update({ ...cambios, actualizado_por: yo }).eq('id', id));
+    },
+    async elegirPlatos(id: string, cambios: { dia: number; comida: Comida; receta: string | null }[]) {
+      const h = necesitaHogar();
+      const poner = cambios.filter(c => c.receta).map(c => ({ cycle_id: id, household_id: h, dia: c.dia, comida: c.comida, receta: c.receta!, elegido_por: yo }));
+      if (poner.length) sinError(await sb.from('cycle_meals').upsert(poner, { onConflict: 'cycle_id,dia,comida' }));
+      for (const c of cambios.filter(x => !x.receta)) {
+        sinError(await sb.from('cycle_meals').delete().eq('cycle_id', id).eq('dia', c.dia).eq('comida', c.comida));
+      }
+    },
+    async fijarEstadoCiclo(id: string, estado: EstadoCiclo, mercado?: MercadoCiclo, faltantes: string[] = []) {
+      sinError(await sb.from('meal_cycles').update({ estado, ...(mercado ? { mercado } : {}), actualizado_por: yo }).eq('id', id));
+      if (faltantes.length) sinError(await sb.from('missing_items').update({ tenido_en_cuenta: id }).in('id', faltantes).is('tenido_en_cuenta', null));
+    },
+    async marcarCompra(ciclo: string, ingrediente: string, gramos: number, comprado: boolean) {
+      return sinError(await sb.rpc('marcar_compra', { ciclo, ingrediente, gramos, comprado })) as Record<string, number>;
+    },
+    async cocinarPlato(ciclo: string, dia: number, comida: Comida, receta: string, personas: number, fecha: string, pedido: Record<string, number>) {
+      return sinError(await sb.rpc('cocinar_plato', { ciclo, dia, comida, receta, personas, fecha, pedido })) as Record<string, number>;
+    },
+    async deshacerCocinado(ciclo: string, dia: number, comida: Comida) {
+      sinError(await sb.rpc('deshacer_cocinado', { ciclo, dia, comida }));
+    },
+    async agregarFaltante(ciclo: string | null, ingrediente: string, motivo: MotivoFaltante, gramos: number | null, nota: string | null) {
+      return sinError(await sb.rpc('agregar_faltante', { h: necesitaHogar(), ciclo, ingrediente, motivo, gramos, nota })) as string;
+    },
+    async quitarFaltante(id: string) {
+      sinError(await sb.from('missing_items').delete().eq('id', id));
+    },
+    async fijarDespensa(ingrediente: string, gramos: number) {
+      sinError(await sb.from('pantry_items').upsert({ household_id: necesitaHogar(), ingrediente, gramos, actualizado_por: yo }, { onConflict: 'household_id,ingrediente' }));
     },
   };
 }

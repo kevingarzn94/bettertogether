@@ -16,9 +16,13 @@ const ICONOS = {
   estatura: 'ruler-measure', peso: 'scale', meta: 'target-arrow', actividad: 'activity', energia: 'flame', proteina: 'meat', premio: 'gift',
   // Hábitos
   agua: 'droplet', sueno: 'moon', pasos: 'walk', estirar: 'stretching', fuerza: 'barbell', corazon: 'heart',
-  // Comida e ingredientes (para CP-04b)
-  carne: 'meat', pollo: 'meat', pescado: 'fish', huevo: 'egg', verdura: 'carrot', ensalada: 'salad', fruta: 'apple', banano: 'banana',
+  // Comida e ingredientes (CP-04b)
+  carne: 'meat', pollo: 'meat', cerdo: 'pig', pescado: 'fish', huevo: 'egg', verdura: 'carrot', ensalada: 'salad', fruta: 'apple', banano: 'banana',
   limon: 'lemon', aguacate: 'avocado', lacteo: 'milk', queso: 'cheese', grano: 'grain', pan: 'bread', sopa: 'soup', sal: 'salt',
+  pimenton: 'pepper', champinon: 'mushroom', aceite: 'bottle', hoja: 'leaf', fresa: 'cherry', lata: 'package', bowl: 'bowl-chopsticks',
+  // Ciclo, cocina y despensa (CP-04b)
+  calendario: 'calendar-event', cocinar: 'chef-hat', reloj: 'clock', varita: 'wand', deshacer: 'arrow-back-up', despensa: 'fridge',
+  canasta: 'basket', bandera: 'flag', listo: 'circle-check', pendiente: 'circle-dashed', lista: 'list-check',
 };
 
 const fuera = Object.entries(ICONOS).map(([nombre, tabler]) => {

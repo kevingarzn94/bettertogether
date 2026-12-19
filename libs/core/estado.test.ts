@@ -17,7 +17,7 @@ const v1 = {
 
 test('v1 → v2 conserva perfiles, perfil activo y hábitos', () => {
   const e = migrar(structuredClone(v1));
-  assert.equal(e.version, 3);
+  assert.equal(e.version, 4);
   assert.deepEqual(e.perfiles.map(p => ({ ...p, noComo: undefined })), v1.perfiles.map(p => ({ ...p, noComo: undefined })));
   assert.equal(e.activo, 'p2');
   assert.deepEqual(e.habitos, v1.habitos);
@@ -49,14 +49,14 @@ test('perfil activo que ya no existe → el primero', () => {
 });
 
 test('datos desconocidos o dañados → estado vacío', () => {
-  for (const x of [null, 'texto', 42, [], {}, { version: 4, perfiles: [perfil('x', 'X')] }]) assert.deepEqual(migrar(x), estadoVacio());
+  for (const x of [null, 'texto', 42, [], {}, { version: 5, perfiles: [perfil('x', 'X')] }]) assert.deepEqual(migrar(x), estadoVacio());
 });
 
 test('v2 → v3: el historial de peso arranca con el peso que ya tenía cada perfil', () => {
   const v2 = { ...migrar(structuredClone(v1)), version: 2 } as Record<string, unknown>;
   delete v2.pesos;
   const e = migrar(v2);
-  assert.equal(e.version, 3);
+  assert.equal(e.version, 4);
   assert.deepEqual(e.pesos, { p1: [{ fecha: '2026-12-01', pesoKg: 60 }], p2: [{ fecha: '2026-12-01', pesoKg: 60 }] });
 });
 
@@ -79,4 +79,19 @@ test('«Lo comí» sobrevive a la migración solo si es válido y de un perfil q
   });
   assert.deepEqual(e.comidas, { p1: { '2026-12-18': { desayuno: reg } } });
   assert.deepEqual(migrar({ version: 2, perfiles: [] }).comidas, {});
+});
+
+test('v3 → v4: conserva el menú semanal y arranca sin ciclo, con despensa y faltantes vacíos; v4 guarda el ciclo', () => {
+  const v3 = { version: 3, perfiles: [{ id: 'p1', nombre: 'Ana' }], activo: 'p1', habitos: {}, menu: null, mercado: { ciclo: 'semanal', comprados: [] }, pesos: {}, comidas: {} };
+  const e = migrar(v3);
+  assert.equal(e.version, 4);
+  assert.equal(e.ciclo, null);
+  assert.deepEqual(e.despensa, {});
+  assert.deepEqual(e.faltantes, []);
+  const ciclo = { id: 'c1', dias: 7, inicio: '2026-12-21', estado: 'en_curso', menu: [{ desayuno: 'changua' }], mercado: null, comprados: { huevo: 600 }, cocinados: {} };
+  const v4 = migrar({ ...v3, version: 4, ciclo, despensa: { huevo: 400, 'mal id': 3 }, faltantes: [{ id: 'f', ingrediente: 'huevo', motivo: 'falto' }] });
+  assert.equal(v4.ciclo?.menu.length, 7);
+  assert.equal(v4.ciclo?.menu[0].desayuno, 'changua');
+  assert.deepEqual(v4.despensa, { huevo: 400 });
+  assert.equal(v4.faltantes.length, 1);
 });

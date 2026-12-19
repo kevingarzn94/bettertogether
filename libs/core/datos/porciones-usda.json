@@ -1,0 +1,1115 @@
+{
+ "fuente": "USDA FoodData Central (foodPortions)",
+ "api": "https://api.nal.usda.gov/fdc/v1/food/",
+ "nota": "Todas las porciones de cada alimento elegido, como referencia. La app solo usa la que pide unidadUsda (copiada en nutrientes.json). Generado por scripts/nutrientes.mjs; no editar a mano.",
+ "porciones": {
+  "huevo": {
+   "fdcId": 171287,
+   "porciones": [
+    {
+     "descripcion": "1 cup (4.86 large eggs)",
+     "gramos": 243,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 medium",
+     "gramos": 44,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 extra large",
+     "gramos": 56,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 small",
+     "gramos": 38,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 jumbo",
+     "gramos": 63,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 large",
+     "gramos": 50,
+     "cantidad": 1
+    }
+   ]
+  },
+  "pechuga": {
+   "fdcId": 171077,
+   "porciones": [
+    {
+     "descripcion": "4 oz",
+     "gramos": 113,
+     "cantidad": 4
+    },
+    {
+     "descripcion": "1 package",
+     "gramos": 926,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 piece",
+     "gramos": 272,
+     "cantidad": 1
+    }
+   ]
+  },
+  "res": {
+   "fdcId": 174762,
+   "porciones": [
+    {
+     "descripcion": "1 lb",
+     "gramos": 453.6,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "4 oz",
+     "gramos": 113,
+     "cantidad": 4
+    }
+   ]
+  },
+  "tilapia": {
+   "fdcId": 175176,
+   "porciones": [
+    {
+     "descripcion": "1 fillet",
+     "gramos": 116,
+     "cantidad": 1
+    }
+   ]
+  },
+  "salmon": {
+   "fdcId": 175167,
+   "porciones": [
+    {
+     "descripcion": "3 oz",
+     "gramos": 85,
+     "cantidad": 3
+    },
+    {
+     "descripcion": "0.5 fillet",
+     "gramos": 198,
+     "cantidad": 0.5
+    }
+   ]
+  },
+  "cerdo": {
+   "fdcId": 168249,
+   "porciones": [
+    {
+     "descripcion": "1 roast",
+     "gramos": 505,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "4 oz",
+     "gramos": 113,
+     "cantidad": 4
+    },
+    {
+     "descripcion": "1 lb",
+     "gramos": 453.6,
+     "cantidad": 1
+    }
+   ]
+  },
+  "muslo": {
+   "fdcId": 173614,
+   "porciones": [
+    {
+     "descripcion": "4 oz",
+     "gramos": 113,
+     "cantidad": 4
+    },
+    {
+     "descripcion": "1 drumstick without skin",
+     "gramos": 122,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 drumstick  with skin",
+     "gramos": 130,
+     "cantidad": 1
+    }
+   ]
+  },
+  "contramuslo": {
+   "fdcId": 173627,
+   "porciones": [
+    {
+     "descripcion": "4 oz",
+     "gramos": 113,
+     "cantidad": 4
+    },
+    {
+     "descripcion": "1 thigh without skin",
+     "gramos": 149,
+     "cantidad": 1
+    }
+   ]
+  },
+  "atun": {
+   "fdcId": 334194,
+   "porciones": [
+    {
+     "descripcion": "1 can total can contents",
+     "gramos": 142,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 can drained solids",
+     "gramos": 107,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 RACC",
+     "gramos": 85,
+     "cantidad": 1
+    }
+   ]
+  },
+  "frijol-negro": {
+   "fdcId": 2644285,
+   "porciones": [
+    {
+     "descripcion": "1 RACC",
+     "gramos": 130,
+     "cantidad": 1
+    }
+   ]
+  },
+  "garbanzo": {
+   "fdcId": 173800,
+   "porciones": [
+    {
+     "descripcion": "1 can drained",
+     "gramos": 253,
+     "cantidad": 1
+    }
+   ]
+  },
+  "lenteja": {
+   "fdcId": 172420,
+   "porciones": [
+    {
+     "descripcion": "1 tablespoon",
+     "gramos": 12,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup",
+     "gramos": 192,
+     "cantidad": 1
+    }
+   ]
+  },
+  "arroz": {
+   "fdcId": 168877,
+   "porciones": [
+    {
+     "descripcion": "1 cup",
+     "gramos": 185,
+     "cantidad": 1
+    }
+   ]
+  },
+  "quinua": {
+   "fdcId": 168874,
+   "porciones": [
+    {
+     "descripcion": "1 cup",
+     "gramos": 170,
+     "cantidad": 1
+    }
+   ]
+  },
+  "pasta": {
+   "fdcId": 169736,
+   "porciones": [
+    {
+     "descripcion": "1 cup shells",
+     "gramos": 64,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "2 oz",
+     "gramos": 57,
+     "cantidad": 2
+    },
+    {
+     "descripcion": "1 cup rotini",
+     "gramos": 96,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup elbows",
+     "gramos": 122,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup spaghetti",
+     "gramos": 91,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup penne",
+     "gramos": 95,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup farfalle",
+     "gramos": 81,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup lasagna",
+     "gramos": 90,
+     "cantidad": 1
+    }
+   ]
+  },
+  "avena": {
+   "fdcId": 2346396,
+   "porciones": [
+    {
+     "descripcion": "1 RACC",
+     "gramos": 40,
+     "cantidad": 1
+    }
+   ]
+  },
+  "papa": {
+   "fdcId": 170026,
+   "porciones": [
+    {
+     "descripcion": "1 Potato small (1-3/4\" to 2-1/2\" dia)",
+     "gramos": 170,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "0.5 cup, diced",
+     "gramos": 75,
+     "cantidad": 0.5
+    },
+    {
+     "descripcion": "1 Potato large (3\" to 4-1/4\" dia)",
+     "gramos": 369,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 Potato medium (2-1/4\" to 3-1/4\" dia)",
+     "gramos": 213,
+     "cantidad": 1
+    }
+   ]
+  },
+  "tortilla": {
+   "fdcId": 2758997,
+   "porciones": []
+  },
+  "pan-integral": {
+   "fdcId": 172688,
+   "porciones": [
+    {
+     "descripcion": "1 oz",
+     "gramos": 28.35,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 slice",
+     "gramos": 32,
+     "cantidad": 1
+    }
+   ]
+  },
+  "pan-pita": {
+   "fdcId": 174915,
+   "porciones": [
+    {
+     "descripcion": "1 pita, small  (4\" dia)",
+     "gramos": 28,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 pita, large (6-1/2\" dia)",
+     "gramos": 60,
+     "cantidad": 1
+    }
+   ]
+  },
+  "tomate": {
+   "fdcId": 170457,
+   "porciones": [
+    {
+     "descripcion": "1 medium whole (2-3/5\" dia)",
+     "gramos": 123,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 slice, medium (1/4\" thick)",
+     "gramos": 20,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 large whole (3\" dia)",
+     "gramos": 182,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cherry",
+     "gramos": 17,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 Italian tomato",
+     "gramos": 62,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 slice, thin/small",
+     "gramos": 15,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup, chopped or sliced",
+     "gramos": 180,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 small whole (2-2/5\" dia)",
+     "gramos": 91,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 slice, thick/large (1/2\" thick)",
+     "gramos": 27,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup cherry tomatoes",
+     "gramos": 149,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 wedge (1/4 of medium tomato)",
+     "gramos": 31,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 NLEA serving",
+     "gramos": 148,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 plum tomato",
+     "gramos": 62,
+     "cantidad": 1
+    }
+   ]
+  },
+  "cebolla": {
+   "fdcId": 170000,
+   "porciones": [
+    {
+     "descripcion": "1 cup, chopped",
+     "gramos": 160,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 slice, medium (1/8\" thick)",
+     "gramos": 14,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 medium (2-1/2\" dia)",
+     "gramos": 110,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 large",
+     "gramos": 150,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "10 rings",
+     "gramos": 60,
+     "cantidad": 10
+    },
+    {
+     "descripcion": "1 tbsp chopped",
+     "gramos": 10,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup, sliced",
+     "gramos": 115,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 slice, thin",
+     "gramos": 9,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 small",
+     "gramos": 70,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 slice, large (1/4\" thick)",
+     "gramos": 38,
+     "cantidad": 1
+    }
+   ]
+  },
+  "cebolla-larga": {
+   "fdcId": 170007,
+   "porciones": []
+  },
+  "zanahoria": {
+   "fdcId": 170393,
+   "porciones": [
+    {
+     "descripcion": "1 cup grated",
+     "gramos": 110,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 slice",
+     "gramos": 3,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 strip large (3\" long)",
+     "gramos": 7,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 small (5-1/2\" long)",
+     "gramos": 50,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 medium",
+     "gramos": 61,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 large (7-1/4\" to 8-/1/2\" long)",
+     "gramos": 72,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup chopped",
+     "gramos": 128,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 strip medium",
+     "gramos": 4,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup strips or slices",
+     "gramos": 122,
+     "cantidad": 1
+    }
+   ]
+  },
+  "lechuga": {
+   "fdcId": 169249,
+   "porciones": [
+    {
+     "descripcion": "1 head",
+     "gramos": 360,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 leaf inner",
+     "gramos": 4.8,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 leaf outer",
+     "gramos": 24,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup shredded",
+     "gramos": 36,
+     "cantidad": 1
+    }
+   ]
+  },
+  "pepino": {
+   "fdcId": 2346406,
+   "porciones": [
+    {
+     "descripcion": "1 RACC",
+     "gramos": 85,
+     "cantidad": 1
+    }
+   ]
+  },
+  "brocoli": {
+   "fdcId": 747447,
+   "porciones": [
+    {
+     "descripcion": "1 cup chopped",
+     "gramos": 76,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 RACC",
+     "gramos": 85,
+     "cantidad": 1
+    }
+   ]
+  },
+  "espinaca": {
+   "fdcId": 168462,
+   "porciones": [
+    {
+     "descripcion": "1 bunch",
+     "gramos": 340,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 leaf",
+     "gramos": 10,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup",
+     "gramos": 30,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 package (10 oz)",
+     "gramos": 284,
+     "cantidad": 1
+    }
+   ]
+  },
+  "pimenton": {
+   "fdcId": 170108,
+   "porciones": [
+    {
+     "descripcion": "1 large (2-1/4 per pound, approx 3-3/4\" long, 3\" dia.)",
+     "gramos": 164,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 tablespoon",
+     "gramos": 9.3,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup, sliced",
+     "gramos": 92,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup, chopped",
+     "gramos": 149,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 ring (3\" dia., 1/4\" thick)",
+     "gramos": 10,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 medium (approx 2-3/4\" long, 2-1/2 dia.)",
+     "gramos": 119,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 small",
+     "gramos": 74,
+     "cantidad": 1
+    }
+   ]
+  },
+  "maiz": {
+   "fdcId": 169214,
+   "porciones": [
+    {
+     "descripcion": "1 can (12 oz) yields",
+     "gramos": 211,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup",
+     "gramos": 164,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 can (303 x 406)",
+     "gramos": 298,
+     "cantidad": 1
+    }
+   ]
+  },
+  "champinon": {
+   "fdcId": 169251,
+   "porciones": [
+    {
+     "descripcion": "1 small",
+     "gramos": 10,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup, pieces or slices",
+     "gramos": 70,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 slice",
+     "gramos": 6,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup, whole",
+     "gramos": 96,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 medium",
+     "gramos": 18,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 large",
+     "gramos": 23,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "0.5 cup pieces",
+     "gramos": 35,
+     "cantidad": 0.5
+    }
+   ]
+  },
+  "calabacin": {
+   "fdcId": 169291,
+   "porciones": [
+    {
+     "descripcion": "1 large",
+     "gramos": 323,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 medium",
+     "gramos": 196,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 slice",
+     "gramos": 9.9,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 small",
+     "gramos": 118,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup, chopped",
+     "gramos": 124,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup, sliced",
+     "gramos": 113,
+     "cantidad": 1
+    }
+   ]
+  },
+  "jengibre": {
+   "fdcId": 169231,
+   "porciones": [
+    {
+     "descripcion": "5 slices (1\" dia)",
+     "gramos": 11,
+     "cantidad": 5
+    },
+    {
+     "descripcion": "0.25 cup slices (1\" dia)",
+     "gramos": 24,
+     "cantidad": 0.25
+    },
+    {
+     "descripcion": "1 tsp",
+     "gramos": 2,
+     "cantidad": 1
+    }
+   ]
+  },
+  "cilantro": {
+   "fdcId": 169997,
+   "porciones": [
+    {
+     "descripcion": "9 sprigs",
+     "gramos": 20,
+     "cantidad": 9
+    },
+    {
+     "descripcion": "0.25 cup",
+     "gramos": 4,
+     "cantidad": 0.25
+    }
+   ]
+  },
+  "albahaca": {
+   "fdcId": 172232,
+   "porciones": [
+    {
+     "descripcion": "2 tbsp, chopped",
+     "gramos": 5.3,
+     "cantidad": 2
+    },
+    {
+     "descripcion": "5 leaves",
+     "gramos": 2.5,
+     "cantidad": 5
+    },
+    {
+     "descripcion": "0.25 cup leaves, whole",
+     "gramos": 6,
+     "cantidad": 0.25
+    }
+   ]
+  },
+  "ajo": {
+   "fdcId": 1104647,
+   "porciones": [
+    {
+     "descripcion": "1 RACC",
+     "gramos": 85,
+     "cantidad": 1
+    }
+   ]
+  },
+  "aguacate": {
+   "fdcId": 171706,
+   "porciones": [
+    {
+     "descripcion": "1 fruit, without skin and seed",
+     "gramos": 136,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup, pureed",
+     "gramos": 230,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 NLEA serving",
+     "gramos": 50,
+     "cantidad": 1
+    }
+   ]
+  },
+  "banano": {
+   "fdcId": 173944,
+   "porciones": [
+    {
+     "descripcion": "1 NLEA serving",
+     "gramos": 126,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 extra large (9\" or longer)",
+     "gramos": 152,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 large (8\" to 8-7/8\" long)",
+     "gramos": 136,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup, sliced",
+     "gramos": 150,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 small (6\" to 6-7/8\" long)",
+     "gramos": 101,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 extra small (less than 6\" long)",
+     "gramos": 81,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 medium (7\" to 7-7/8\" long)",
+     "gramos": 118,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup, mashed",
+     "gramos": 225,
+     "cantidad": 1
+    }
+   ]
+  },
+  "fresa": {
+   "fdcId": 167762,
+   "porciones": [
+    {
+     "descripcion": "1 cup, pureed",
+     "gramos": 232,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 large (1-3/8\" dia)",
+     "gramos": 18,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup, sliced",
+     "gramos": 166,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 pint as purchased, yields",
+     "gramos": 357,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup, halves",
+     "gramos": 152,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 medium (1-1/4\" dia)",
+     "gramos": 12,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 extra large (1-5/8\" dia)",
+     "gramos": 27,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 NLEA serving",
+     "gramos": 147,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup, whole",
+     "gramos": 144,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 small (1\" dia)",
+     "gramos": 7,
+     "cantidad": 1
+    }
+   ]
+  },
+  "platano": {
+   "fdcId": 169130,
+   "porciones": [
+    {
+     "descripcion": "1 plantain",
+     "gramos": 270,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup, sliced",
+     "gramos": 148,
+     "cantidad": 1
+    }
+   ]
+  },
+  "limon": {
+   "fdcId": 168156,
+   "porciones": [
+    {
+     "descripcion": "1 cup",
+     "gramos": 242,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 fl oz",
+     "gramos": 30.8,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 lime yields",
+     "gramos": 44,
+     "cantidad": 1
+    }
+   ]
+  },
+  "leche": {
+   "fdcId": 746782,
+   "porciones": [
+    {
+     "descripcion": "1 cup",
+     "gramos": 249,
+     "cantidad": 1
+    }
+   ]
+  },
+  "mozzarella": {
+   "fdcId": 170847,
+   "porciones": [
+    {
+     "descripcion": "1 oz",
+     "gramos": 28.35,
+     "cantidad": 1
+    }
+   ]
+  },
+  "feta": {
+   "fdcId": 173420,
+   "porciones": [
+    {
+     "descripcion": "1 cup, crumbled",
+     "gramos": 150,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 oz",
+     "gramos": 28.35,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cubic inch",
+     "gramos": 17,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 wedge (1.33 oz)",
+     "gramos": 38,
+     "cantidad": 1
+    }
+   ]
+  },
+  "yogur-griego": {
+   "fdcId": 2259794,
+   "porciones": [
+    {
+     "descripcion": "1 RACC",
+     "gramos": 170,
+     "cantidad": 1
+    }
+   ]
+  },
+  "yogur": {
+   "fdcId": 2259793,
+   "porciones": [
+    {
+     "descripcion": "1 RACC",
+     "gramos": 170,
+     "cantidad": 1
+    }
+   ]
+  },
+  "aceite": {
+   "fdcId": 172336,
+   "porciones": [
+    {
+     "descripcion": "1 tsp",
+     "gramos": 4.5,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup",
+     "gramos": 218,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 tbsp",
+     "gramos": 14,
+     "cantidad": 1
+    }
+   ]
+  },
+  "aceite-oliva": {
+   "fdcId": 171413,
+   "porciones": [
+    {
+     "descripcion": "1 tablespoon",
+     "gramos": 13.5,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 tsp",
+     "gramos": 4.5,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup",
+     "gramos": 216,
+     "cantidad": 1
+    }
+   ]
+  },
+  "soya": {
+   "fdcId": 174277,
+   "porciones": [
+    {
+     "descripcion": "1 individual packet",
+     "gramos": 8.9,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 tbsp",
+     "gramos": 16,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 tsp",
+     "gramos": 5.3,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup",
+     "gramos": 255,
+     "cantidad": 1
+    }
+   ]
+  },
+  "hummus": {
+   "fdcId": 174289,
+   "porciones": [
+    {
+     "descripcion": "1 tbsp",
+     "gramos": 15,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup",
+     "gramos": 246,
+     "cantidad": 1
+    }
+   ]
+  },
+  "curry": {
+   "fdcId": 170924,
+   "porciones": [
+    {
+     "descripcion": "1 tsp",
+     "gramos": 2,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 tbsp",
+     "gramos": 6.3,
+     "cantidad": 1
+    }
+   ]
+  }
+ }
+}

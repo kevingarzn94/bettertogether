@@ -3,6 +3,7 @@
 import { COMIDA_IDS, limpiarPesos, limpiarRegistro, type ComidaId, type ComidasDelDia, type Estado, type HabitoId, type Perfil, type RegistroComida, type RegistroPeso } from './estado.ts';
 import type { Menu } from './menu.ts';
 import type { Ciclo } from './mercado.ts';
+import { limpiarCiclo, limpiarFaltantes, limpiarGramos, type CicloHogar, type Despensa, type Faltante } from './ciclo.ts';
 
 export interface FilaPerfil {
   user_id: string;
@@ -265,3 +266,40 @@ export const alSalirDelHogar = (otrosIntegrantes: number): 'se-borra' | 'sigue' 
 
 /** Nombre del hogar que se crea solo: «Hogar de <nombre>» (máximo 60 caracteres, como households.nombre). */
 export const nombreDeHogar = (nombre: string) => `Hogar de ${nombre.trim() || 'mi familia'}`.slice(0, 60).trim();
+
+// ───────────── Ciclos de comida (supabase/migrations/20261219000006) ─────────────
+export interface FilaCiclo { id: string; dias: number; inicio: string; estado: string; mercado: unknown }
+export interface FilaPlatoCiclo { dia: number; comida: string; receta: string }
+export interface FilaCompra { ingrediente: string; gramos: number | string }
+export interface FilaCocinado { dia: number; comida: string; receta: string; personas: number; fecha: string; descontado: unknown }
+export interface FilaDespensa { ingrediente: string; gramos: number | string }
+export interface FilaFaltante {
+  id: string; cycle_id: string | null; ingrediente: string; motivo: string; gramos: number | string | null;
+  nota: string | null; creado: string; tenido_en_cuenta: string | null;
+}
+
+const aNumero = (x: unknown) => (typeof x === 'string' ? Number(x) : x);
+
+/** Filas del ciclo y sus tablas → CicloHogar (pasa por limpiarCiclo: lo que no cumpla la forma se descarta). */
+export function filasACiclo(c: FilaCiclo, platos: FilaPlatoCiclo[], compras: FilaCompra[], cocinados: FilaCocinado[]): CicloHogar | null {
+  const menu: Record<string, string>[] = Array.from({ length: c.dias }, () => ({}));
+  for (const p of platos) if (p.dia >= 1 && p.dia <= c.dias) menu[p.dia - 1][p.comida] = p.receta;
+  return limpiarCiclo({
+    id: c.id, dias: c.dias, inicio: c.inicio, estado: c.estado, menu, mercado: c.mercado,
+    comprados: Object.fromEntries(compras.map(x => [x.ingrediente, aNumero(x.gramos)])),
+    cocinados: Object.fromEntries(cocinados.map(x => [`${x.dia}:${x.comida}`, { receta: x.receta, personas: x.personas, fecha: x.fecha, descontado: x.descontado }])),
+  });
+}
+
+export const filasADespensa = (filas: FilaDespensa[]): Despensa =>
+  limpiarGramos(Object.fromEntries(filas.map(f => [f.ingrediente, aNumero(f.gramos)])));
+
+export const filasAFaltantes = (filas: FilaFaltante[]): Faltante[] =>
+  limpiarFaltantes(filas.map(f => ({
+    id: f.id, ciclo: f.cycle_id, ingrediente: f.ingrediente, motivo: f.motivo, gramos: f.gramos === null ? null : aNumero(f.gramos),
+    nota: f.nota, creado: f.creado, tenidoEnCuenta: f.tenido_en_cuenta,
+  })));
+
+/** ¿El error dice que la tabla no existe? (la migración 20261219000006 aún no se aplicó). */
+export const faltaTabla = (mensaje: string, codigo?: string) =>
+  codigo === 'PGRST205' || codigo === '42P01' || codigo === 'PGRST202' || /could not find the (table|function)|does not exist|schema cache/i.test(mensaje);

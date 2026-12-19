@@ -10,6 +10,11 @@ import type { MetaDiaria } from '@core/porciones.ts';
 import { registrarPeso as conPeso, quitarPeso as sinPeso } from '@core/peso.ts';
 import type { Ciclo } from '@core/mercado.ts';
 import type { Menu } from '@core/menu.ts';
+import {
+  ajustarDias, cicloDesdeMenu, cocinar, comprar, completar, conFaltante, deshacerCocinado, elegirPlato, marcarTenidos, nuevoCiclo,
+  type CicloHogar, type DiasCiclo, type EstadoCiclo, type Filtros, type ItemCiclo, type MercadoCiclo, type MotivoFaltante,
+} from '@core/ciclo.ts';
+import type { Comida } from '@core/recetas.ts';
 
 export type { Perfil, HabitoId, ComidaId, RegistroComida };
 export { migrar };
@@ -38,6 +43,17 @@ export interface Escritor {
   guardarMenu(menu: Menu, ciclo: Ciclo, comprados: string[], nuevo: boolean): Promise<void>;
   marcarComprado(item: string, comprado: boolean): Promise<string[] | null>;
   fijarMercado(ciclo: Ciclo, comprados: string[]): Promise<void>;
+  // Ciclos (CP-04b)
+  empezarCiclo(dias: DiasCiclo, inicio: string): Promise<string>;
+  ajustarCiclo(id: string, cambios: { dias?: DiasCiclo; inicio?: string }): Promise<void>;
+  elegirPlatos(id: string, cambios: { dia: number; comida: Comida; receta: string | null }[]): Promise<void>;
+  fijarEstadoCiclo(id: string, estado: EstadoCiclo, mercado?: MercadoCiclo, faltantes?: string[]): Promise<void>;
+  marcarCompra(ciclo: string, ingrediente: string, gramos: number, comprado: boolean): Promise<Record<string, number>>;
+  cocinarPlato(ciclo: string, dia: number, comida: Comida, receta: string, personas: number, fecha: string, pedido: Record<string, number>): Promise<Record<string, number>>;
+  deshacerCocinado(ciclo: string, dia: number, comida: Comida): Promise<void>;
+  agregarFaltante(ciclo: string | null, ingrediente: string, motivo: MotivoFaltante, gramos: number | null, nota: string | null): Promise<string>;
+  quitarFaltante(id: string): Promise<void>;
+  fijarDespensa(ingrediente: string, gramos: number): Promise<void>;
 }
 
 /** Todo lo guardado en este navegador, incluidos los perfiles ya subidos a una cuenta. */
@@ -270,6 +286,129 @@ export function alternarComprado(id: string) {
 export function limpiarComprados() {
   guardar({ ...estado, mercado: { ...estado.mercado, comprados: [] } });
   if (nube) enviar(nube.fijarMercado(estado.mercado.ciclo, []));
+}
+
+// ───────────── Ciclos de comida (CP-04b) ─────────────
+// Mismas reglas en los dos modos: libs/core/ciclo.ts las aplica aquí y la base las repite en SQL.
+// En la nube, lo que devuelve la base (comprados, lo descontado) reemplaza al cálculo local.
+
+/** Cambios de platos entre dos versiones del ciclo, para escribir solo lo que cambió. */
+function cambiosDePlatos(antes: CicloHogar | null, despues: CicloHogar) {
+  const r: { dia: number; comida: Comida; receta: string | null }[] = [];
+  despues.menu.forEach((d, i) => {
+    for (const comida of ['desayuno', 'almuerzo', 'cena'] as Comida[]) {
+      const a = antes?.id === despues.id ? antes.menu[i]?.[comida] ?? null : null;
+      const b = d[comida] ?? null;
+      if (a !== b) r.push({ dia: i + 1, comida, receta: b });
+    }
+  });
+  return r;
+}
+
+/** Empieza un ciclo nuevo (cierra el anterior). Con `desdeMenu`, arranca con el menú semanal que ya tenían. */
+export async function empezarCiclo(dias: DiasCiclo, inicio: string, desdeMenu?: Menu | null) {
+  const id = nube ? await nube.empezarCiclo(dias, inicio) : nuevoId();
+  const ciclo = desdeMenu ? cicloDesdeMenu(id, desdeMenu, inicio) : nuevoCiclo(id, dias, inicio);
+  guardar({ ...estado, ciclo });
+  if (nube && desdeMenu) enviar(nube.elegirPlatos(id, cambiosDePlatos(null, ciclo)));
+}
+
+/** Mientras se arma: cambiar los días o la fecha de inicio. */
+export function ajustarCiclo(cambios: { dias?: DiasCiclo; inicio?: string }) {
+  const c = estado.ciclo;
+  if (!c || c.estado !== 'armando') return;
+  let siguiente = cambios.dias && cambios.dias !== c.dias ? ajustarDias(c, cambios.dias) : c;
+  if (cambios.inicio) siguiente = { ...siguiente, inicio: cambios.inicio };
+  guardar({ ...estado, ciclo: siguiente });
+  if (nube) enviar(nube.ajustarCiclo(c.id, cambios));
+}
+
+export function elegirPlatoCiclo(d: number, comida: Comida, receta: string | null) {
+  const c = estado.ciclo;
+  if (!c || c.estado === 'terminado') return;
+  const siguiente = elegirPlato(c, d, comida, receta);
+  guardar({ ...estado, ciclo: siguiente });
+  if (nube) enviar(nube.elegirPlatos(c.id, cambiosDePlatos(c, siguiente)));
+}
+
+/** Llena lo que falte con la primera opción de cada día. */
+export function completarCiclo(filtros: Filtros) {
+  const c = estado.ciclo;
+  if (!c || c.estado === 'terminado') return;
+  const siguiente = completar(c, filtros);
+  guardar({ ...estado, ciclo: siguiente });
+  if (nube) enviar(nube.elegirPlatos(c.id, cambiosDePlatos(c, siguiente)));
+}
+
+/** Guarda la lista de mercado generada y pone el ciclo en curso. Los faltantes que sumó quedan «tenidos en cuenta». */
+export function fijarMercadoCiclo(mercado: MercadoCiclo) {
+  const c = estado.ciclo;
+  if (!c || c.estado === 'terminado') return;
+  const faltantes = marcarTenidos(estado.faltantes, mercado.faltantes, c.id);
+  guardar({ ...estado, ciclo: { ...c, estado: 'en_curso', mercado }, faltantes });
+  if (nube) enviar(nube.fijarEstadoCiclo(c.id, 'en_curso', mercado, mercado.faltantes));
+}
+
+export function terminarCiclo() {
+  const c = estado.ciclo;
+  if (!c || c.estado === 'terminado') return;
+  guardar({ ...estado, ciclo: { ...c, estado: 'terminado' } });
+  if (nube) enviar(nube.fijarEstadoCiclo(c.id, 'terminado'));
+}
+
+export function marcarCompra(item: ItemCiclo, gramos: number, comprado: boolean) {
+  const c = estado.ciclo;
+  if (!c) return;
+  const r = comprar(c, estado.despensa, item.id, gramos, comprado);
+  guardar({ ...estado, ciclo: r.ciclo, despensa: r.despensa });
+  if (nube) {
+    enviar(nube.marcarCompra(c.id, item.id, gramos, comprado).then(lista => {
+      if (estado.ciclo?.id === c.id) guardar({ ...estado, ciclo: { ...estado.ciclo, comprados: lista } });
+    }));
+  }
+}
+
+export function cocinarPlato(d: number, comida: Comida, plato: { receta: string; personas: number; fecha: string; pedido: Record<string, number> }) {
+  const c = estado.ciclo;
+  if (!c) return;
+  const r = cocinar(c, estado.despensa, d, comida, plato);
+  guardar({ ...estado, ciclo: r.ciclo, despensa: r.despensa });
+  if (nube) {
+    enviar(nube.cocinarPlato(c.id, d + 1, comida, plato.receta, plato.personas, plato.fecha, plato.pedido).then(descontado => {
+      const actual = estado.ciclo;
+      const clave = `${d + 1}:${comida}`;
+      if (actual?.id === c.id && actual.cocinados[clave]) {
+        guardar({ ...estado, ciclo: { ...actual, cocinados: { ...actual.cocinados, [clave]: { ...actual.cocinados[clave], descontado } } } });
+      }
+    }));
+  }
+}
+
+export function deshacerPlato(d: number, comida: Comida) {
+  const c = estado.ciclo;
+  if (!c) return;
+  const r = deshacerCocinado(c, estado.despensa, d, comida);
+  guardar({ ...estado, ciclo: r.ciclo, despensa: r.despensa });
+  if (nube) enviar(nube.deshacerCocinado(c.id, d + 1, comida));
+}
+
+export async function agregarFaltante(ingrediente: string, motivo: MotivoFaltante, gramos: number | null, nota: string | null) {
+  const ciclo = estado.ciclo && estado.ciclo.estado !== 'terminado' ? estado.ciclo.id : null;
+  const limpia = nota?.trim() ? nota.trim().slice(0, 200) : null;
+  const id = nube ? await nube.agregarFaltante(ciclo, ingrediente, motivo, gramos, limpia) : nuevoId();
+  const faltante = { id, ciclo, ingrediente, motivo, gramos, nota: limpia, creado: new Date().toISOString(), tenidoEnCuenta: null };
+  guardar({ ...estado, faltantes: [faltante, ...estado.faltantes], despensa: conFaltante(estado.despensa, faltante) });
+}
+
+export function quitarFaltante(id: string) {
+  guardar({ ...estado, faltantes: estado.faltantes.filter(f => f.id !== id) });
+  if (nube) enviar(nube.quitarFaltante(id));
+}
+
+export function fijarDespensa(ingrediente: string, gramos: number) {
+  const g = Math.max(0, Math.min(1000000, Math.round(gramos * 10) / 10));
+  guardar({ ...estado, despensa: { ...estado.despensa, [ingrediente]: g } });
+  if (nube) enviar(nube.fijarDespensa(ingrediente, g));
 }
 
 /** Lo que nadie del hogar come (unión de «Lo que no como»). */

@@ -9,8 +9,6 @@ import { Inicio } from './screens/Inicio';
 import { Progreso } from './screens/Progreso';
 import { Perfil } from './screens/Perfil';
 import { Movimiento } from './screens/Secciones';
-import { Comida } from './screens/Comida';
-import { Mercado } from './screens/Mercado';
 import { Codigo, CrearCuenta, Entrar, NuevaClave, Olvide, Unirme } from './screens/Cuenta';
 import { CambiarDeHogar, ElegirPerfil, HogarOcupado, PreparandoHogar, YaEnEsteHogar } from './screens/PrimerInicio';
 import { primerPaso, vistaSinSesion } from '@core/nube.ts';
@@ -18,6 +16,9 @@ import { primerPaso, vistaSinSesion } from '@core/nube.ts';
 // Laboratorio 3D (#/lab-3d, sin enlace en el menú): se carga aparte, con Three.js, solo si se abre.
 import { SiFalla } from './components/SiFalla';
 const Lab3D = lazy(() => import('./screens/Lab3D'));
+// Comida y Mercado (ciclos, CP-04b) se cargan al abrirlos: Inicio no los necesita.
+const Comida = lazy(() => import('./screens/Comida').then(m => ({ default: m.Comida })));
+const Mercado = lazy(() => import('./screens/Mercado').then(m => ({ default: m.Mercado })));
 
 const TITULOS: Record<Ruta, string> = {
   '/': 'Inicio', '/comida': 'Comida', '/mercado': 'Mercado', '/movimiento': 'Movimiento',
@@ -151,8 +152,11 @@ function Marco({ ruta, perfil, mio }: { ruta: Ruta; perfil: Parameters<typeof In
       <Navegacion ruta={ruta} />
       <main id="principal" tabIndex={-1} className="pantalla" key={ruta}>
         {ruta === '/' && <Inicio perfil={perfil} />}
-        {ruta === '/comida' && <Comida />}
-        {ruta === '/mercado' && <Mercado />}
+        {(ruta === '/comida' || ruta === '/mercado') && (
+          <SiFalla que={ruta === '/comida' ? 'la comida' : 'el mercado'}>
+            <Suspense fallback={<p className="cuenta__cargando">Cargando…</p>}>{ruta === '/comida' ? <Comida /> : <Mercado />}</Suspense>
+          </SiFalla>
+        )}
         {ruta === '/movimiento' && <Movimiento />}
         {ruta === '/progreso' && <Progreso perfil={perfil} />}
         {ruta === '/perfil' && <Perfil key={mio.id} perfil={mio} />}

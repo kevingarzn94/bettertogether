@@ -18,6 +18,8 @@ import { porcion } from '@core/porciones.ts';
 import { metasMacro, registroDePorcion, restante, type Restante } from '@core/restante.ts';
 import { semana, textoDia, TOTAL_HABITOS } from '@core/semana.ts';
 import { camino, type Camino } from '@core/camino.ts';
+import { claveCocinado, indiceDeHoy, type CicloHogar } from '@core/ciclo.ts';
+import type { Menu } from '@core/menu.ts';
 
 const animos = [
   'Hoy cuenta cualquier paso, por pequeño que sea.',
@@ -34,8 +36,20 @@ const n0 = (n: number) => Math.round(n).toLocaleString('es-CO');
 const n1 = (n: number) => n.toLocaleString('es-CO', { maximumFractionDigits: 1 });
 const hoyIndice = () => (new Date().getDay() + 6) % 7;
 
+/** Platos de hoy: del ciclo abierto si hoy cae en él; si no hay ciclo, del menú semanal de antes. */
+function platosDeHoy(ciclo: CicloHogar | null, menu: Menu | null, hoy: string) {
+  if (ciclo && ciclo.estado !== 'terminado') {
+    const d = indiceDeHoy(ciclo, hoy);
+    if (d === null) return { dia: null, cocinados: [] as ComidaId[], fuera: true };
+    const m = ciclo.menu[d] ?? {};
+    const dia = { desayuno: m.desayuno ?? null, almuerzo: m.almuerzo ?? null, cena: m.cena ?? null };
+    return { dia, cocinados: COMIDAS.map(c => c.id).filter(c => ciclo.cocinados[claveCocinado(d + 1, c)]), fuera: false };
+  }
+  return { dia: menu?.dias[hoyIndice()] ?? null, cocinados: [] as ComidaId[], fuera: false };
+}
+
 export function Inicio({ perfil }: { perfil: Perfil }) {
-  const { perfiles, habitos, comidas, menu, pesos } = useEstado();
+  const { perfiles, habitos, comidas, menu, pesos, ciclo } = useEstado();
   const { fotos } = useSesion();
   const nube = enNube();
   const hoy = hoyISO();
@@ -100,7 +114,7 @@ export function Inicio({ perfil }: { perfil: Perfil }) {
 
         <Energia personas={hogar} hoy={hoy} />
 
-        <ComidasDeHoy dia={menu?.dias[hoyIndice()] ?? null} hayMenu={!!menu} quienMarca={quienMarca} personas={hogar} hoy={hoy}
+        <ComidasDeHoy {...platosDeHoy(ciclo, menu, hoy)} hayMenu={!!menu || !!ciclo} quienMarca={quienMarca} personas={hogar} hoy={hoy}
           marcadas={quienMarca ? comidas[quienMarca.id]?.[hoy] ?? {} : {}} evitar={menu?.evitar ?? evitarDelHogar(perfiles)} />
 
         <Tarjeta className="inicio__habitos revela" aria-labelledby="hoy" style={{ '--i': 2 } as CSSProperties}>
@@ -246,21 +260,23 @@ function AnillosConSelector({ personas, etiqueta }: { personas: AnilloPersona[];
 }
 
 /** Comidas de hoy del menú del hogar, con la porción de cada persona y «Lo comí» para quien marca. */
-function ComidasDeHoy({ dia, hayMenu, quienMarca, personas, hoy, marcadas, evitar }: {
-  dia: Record<ComidaId, string | null> | null; hayMenu: boolean; quienMarca: Perfil | null; personas: Perfil[]; hoy: string;
+function ComidasDeHoy({ dia, cocinados, fuera, hayMenu, quienMarca, personas, hoy, marcadas, evitar }: {
+  dia: Record<ComidaId, string | null> | null; cocinados: ComidaId[]; fuera: boolean; hayMenu: boolean; quienMarca: Perfil | null; personas: Perfil[]; hoy: string;
   marcadas: Partial<Record<ComidaId, { receta: string }>>; evitar: string[];
 }) {
   return (
     <Tarjeta className="inicio__comidas revela" aria-labelledby="comidas" style={{ '--i': 2 } as CSSProperties}>
       <div className="tarjeta__titulo-fila">
         <h2 id="comidas" className="subtitulo">Comidas de <em>hoy</em></h2>
-        {hayMenu && <a className="enlace-acento" href="#/comida">Ver el menú de la semana</a>}
+        {hayMenu && <a className="enlace-acento" href="#/comida">Ver el menú de hoy</a>}
       </div>
       {!dia
         ? (
           <div className="vacio">
-            <p className="texto-suave">Todavía no hay menú. Elijan las cocinas y se arma la semana con la porción de cada quien.</p>
-            <a className="boton boton--principal" href="#/comida">Arma el menú de la semana</a>
+            <p className="texto-suave">{fuera
+              ? 'Hoy no cae dentro del ciclo de comida. Revisen las fechas o empiecen uno nuevo.'
+              : 'Todavía no hay menú. Armen un ciclo de 7, 15 o 30 días: eligen los platos y el mercado sale solo.'}</p>
+            <a className="boton boton--principal" href="#/comida">{fuera ? 'Ver el ciclo' : 'Armar el ciclo'}</a>
           </div>
         )
         : (
@@ -276,7 +292,7 @@ function ComidasDeHoy({ dia, hayMenu, quienMarca, personas, hoy, marcadas, evita
                   <div className="comida-hoy__texto">
                     <p className="comida-hoy__cuando">{nombre}</p>
                     <p className="comida-hoy__plato">{receta?.nombre ?? 'Sin plato para hoy'}</p>
-                    {receta && <p className="comida-hoy__detalle">{nombreCocina(receta.cocina)}, {receta.minutos} min · porciones: {porciones.join(', ')}</p>}
+                    {receta && <p className="comida-hoy__detalle">{nombreCocina(receta.cocina)}, {receta.minutos} min · porciones: {porciones.join(', ')}{cocinados.includes(id) ? ' · ya está cocinado' : ''}</p>}
                     {marcada && receta && marcada.receta !== receta.id && <p className="nota">Marcaste {recetaPorId.get(marcada.receta)?.nombre ?? 'otro plato'}.</p>}
                   </div>
                   {puede && (
