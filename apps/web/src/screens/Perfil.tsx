@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode } from 'react';
 import {
   actualizarPerfil, borrarDatosLocales, borrarPerfil, borrarTodo, enNube, exportarJSON, hayDatosLocales, hoyISO, metasDe,
   quitarPeso, registrarPeso, useEstado, type Perfil as TPerfil,
@@ -13,10 +13,10 @@ import { INGREDIENTES } from '@core/recetas.ts';
 import { NOMBRE_CATEGORIA } from '@core/mercado.ts';
 import { Asistente } from './Asistente';
 import { Avatar } from '../components/Avatar';
-import { Icono } from '../components/Icono';
+import { Icono, type NombreIcono } from '../components/Icono';
 import { Interruptor } from '../components/ui';
 import { EnlaceParaCompartir } from '../components/EnlaceParaCompartir';
-import { prepararFoto } from '../lib/foto';
+import { ErrorFoto, prepararFoto } from '../lib/foto';
 import { ir } from '../lib/router';
 
 const kcal = (n: number) => n.toLocaleString('es-CO');
@@ -85,15 +85,15 @@ export function Perfil({ perfil }: { perfil: TPerfil }) {
       <section className="tarjeta revela" style={{ '--i': 2 } as CSSProperties} aria-labelledby="datos">
         <div className="tarjeta__titulo-fila">
           <h2 id="datos" className="subtitulo">Mis <em>datos</em></h2>
-          <button type="button" className="boton boton--borde boton--chico" onClick={() => setEditando(true)}>Editar</button>
+          <button type="button" className="boton boton--borde boton--chico" onClick={() => setEditando(true)}><Icono nombre="editar" tam={18} /> Editar</button>
         </div>
-        <dl className="datos">
-          <Dato titulo="Estatura">{perfil.estaturaCm} cm</Dato>
-          <Dato titulo="Actividad">{ACTIVIDAD[perfil.actividad].nombre}</Dato>
-          {!perfil.ocultarNumeros && <Dato titulo="Peso objetivo">{perfil.pesoObjetivoKg != null ? `${perfil.pesoObjetivoKg.toLocaleString('es-CO')} kg` : 'Sin definir'}</Dato>}
-          {!perfil.ocultarNumeros && metas && <Dato titulo="Energía al día">{kcal(metas.kcal)} kcal</Dato>}
-          {!perfil.ocultarNumeros && metas && <Dato titulo="Proteína al día">{metas.proteinaG} g</Dato>}
-          <Dato titulo="Mi premio" ancho>{perfil.premio || 'Sin elegir: ponlo al editar tus datos.'}</Dato>
+        <dl className="datos datos--con-icono">
+          <Dato icono="estatura" titulo="Estatura">{perfil.estaturaCm} cm</Dato>
+          <Dato icono="actividad" titulo="Actividad">{ACTIVIDAD[perfil.actividad].nombre}</Dato>
+          {!perfil.ocultarNumeros && <Dato icono="meta" titulo="Peso objetivo">{perfil.pesoObjetivoKg != null ? `${perfil.pesoObjetivoKg.toLocaleString('es-CO')} kg` : 'Sin definir'}</Dato>}
+          {!perfil.ocultarNumeros && metas && <Dato icono="energia" titulo="Energía al día">{kcal(metas.kcal)} kcal</Dato>}
+          {!perfil.ocultarNumeros && metas && <Dato icono="proteina" titulo="Proteína al día">{metas.proteinaG} g</Dato>}
+          <Dato icono="premio" titulo="Mi premio" ancho>{perfil.premio || 'Sin elegir: ponlo al editar tus datos.'}</Dato>
         </dl>
       </section>
 
@@ -139,8 +139,8 @@ export function Perfil({ perfil }: { perfil: TPerfil }) {
   );
 }
 
-function Dato({ titulo, ancho, children }: { titulo: string; ancho?: boolean; children: ReactNode }) {
-  return <div className={ancho ? 'datos__ancho' : undefined}><dt>{titulo}</dt><dd>{children}</dd></div>;
+function Dato({ titulo, icono, ancho, children }: { titulo: string; icono?: NombreIcono; ancho?: boolean; children: ReactNode }) {
+  return <div className={ancho ? 'datos__ancho' : undefined}><dt>{icono && <Icono nombre={icono} tam={18} />}{titulo}</dt><dd>{children}</dd></div>;
 }
 
 /** «Tu meta se ajusta» (Perfil.dc.html): antes → después y la fórmula. Solo se aplica si la persona acepta. */
@@ -346,31 +346,50 @@ function Tendencia({ lista }: { lista: RegistroPeso[] }) {
   );
 }
 
-/** Foto de perfil: elegir o tomar; se recorta a cuadrado, 512 px y WebP en el navegador (sin metadatos). */
+/** Foto de perfil: elegir del carrete o tomar; se recorta a cuadrado, 512 px, WebP o JPEG en el navegador (sin metadatos).
+ *  Vista previa inmediata y estado de carga; si falla, el mensaje dice qué pasó y qué hacer. */
 function Foto() {
   const entrada = useRef<HTMLInputElement>(null);
   const { fotos, usuario } = useSesion();
-  const [estado, setEstado] = useState<string | null>(null);
-  const tiene = !!(usuario && fotos[usuario.id]);
+  const [fase, setFase] = useState<'quieta' | 'preparando' | 'subiendo' | 'lista' | 'error'>('quieta');
+  const [mensaje, setMensaje] = useState<string | null>(null);
+  const [previa, setPrevia] = useState<string | null>(null);
+  const guardada = usuario ? fotos[usuario.id] : undefined;
+  const tiene = !!guardada;
+  useEffect(() => () => { if (previa) URL.revokeObjectURL(previa); }, [previa]);
   const elegir = async (archivo: File | undefined) => {
     if (!archivo) return;
-    setEstado('Preparando la foto…');
+    setFase('preparando'); setMensaje(null);
     try {
       const imagen = await prepararFoto(archivo);
-      setEstado('Subiendo…');
-      setEstado(await subirFoto(imagen));
+      setPrevia(URL.createObjectURL(imagen));
+      setFase('subiendo');
+      const error = await subirFoto(imagen);
+      if (error) { setFase('error'); setMensaje(`No se pudo guardar la foto: ${error}. Revisa la conexión y prueba de nuevo.`); }
+      else { setFase('lista'); setMensaje('Foto guardada.'); }
     } catch (e) {
-      setEstado(e instanceof Error ? e.message : 'No se pudo usar esa imagen.');
+      setFase('error');
+      setMensaje(e instanceof ErrorFoto ? e.message : 'No se pudo usar esa foto. Prueba con otra o con una captura de pantalla de ella.');
     } finally {
       if (entrada.current) entrada.current.value = '';
     }
   };
+  const ocupada = fase === 'preparando' || fase === 'subiendo';
+  const ver = previa ?? guardada;
   return (
-    <div className="acciones">
-      <input ref={entrada} type="file" accept="image/*" className="sr" id="foto-perfil" onChange={e => void elegir(e.target.files?.[0])} />
-      <label htmlFor="foto-perfil" className="boton boton--borde"><Icono nombre="camara" tam={20} /> {tiene ? 'Cambiar foto' : 'Agregar foto'}</label>
-      {tiene && <button type="button" className="boton boton--fantasma" onClick={async () => setEstado(await quitarFoto())}>Quitar foto</button>}
-      {estado && <span className="nota" role="status">{estado}</span>}
+    <div className="foto">
+      <div className={`foto__previa${ocupada ? ' is-cargando' : ''}`} aria-hidden="true">
+        {ver ? <img src={ver} alt="" /> : <Icono nombre="foto" tam={28} />}
+        {ocupada && <span className="foto__girando"><Icono nombre="cargando" tam={28} /></span>}
+      </div>
+      <div className="acciones">
+        <input ref={entrada} type="file" accept="image/*,.heic,.heif" className="sr" id="foto-perfil" disabled={ocupada} onChange={e => void elegir(e.target.files?.[0])} />
+        <label htmlFor="foto-perfil" className={`boton boton--borde${ocupada ? ' is-ocupado' : ''}`} aria-disabled={ocupada}>
+          <Icono nombre="camara" tam={20} /> {ocupada ? (fase === 'preparando' ? 'Preparando…' : 'Subiendo…') : tiene ? 'Cambiar foto' : 'Agregar foto'}
+        </label>
+        {tiene && !ocupada && <button type="button" className="boton boton--fantasma" onClick={async () => { setPrevia(null); const e = await quitarFoto(); setFase(e ? 'error' : 'quieta'); setMensaje(e); }}>Quitar foto</button>}
+      </div>
+      {mensaje && <p className={`nota foto__estado${fase === 'error' ? ' foto__estado--error' : ''}`} role={fase === 'error' ? 'alert' : 'status'}>{fase === 'error' && <Icono nombre="alerta" tam={16} />}{mensaje}</p>}
     </div>
   );
 }

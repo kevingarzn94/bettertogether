@@ -15,7 +15,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "check": "node scripts/check.mjs",
     "nutrientes": "node scripts/nutrientes.mjs",
-    "iconos": "node scripts/iconos.mjs"
+    "iconos": "node scripts/iconos.mjs",
+    "iconos:tabler": "node scripts/iconos-tabler.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",
@@ -24,6 +25,7 @@
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@tabler/icons": "^3.60.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",

@@ -43,6 +43,8 @@ a { color: inherit; }
 .marco::after { content: ''; position: fixed; inset: 0 0 0 var(--bt-nav-w); z-index: -1; pointer-events: none; background: var(--bt-degradado), var(--bt-panel); }
 .pantalla { outline: none; padding-bottom: calc(var(--bt-nav-h) + var(--bt-nav-margen) + env(safe-area-inset-bottom) + var(--space-8)); }
 .pantalla--asistente { padding-bottom: 0; }
+.pantalla.pantalla--sola { margin-left: 0; padding-bottom: env(safe-area-inset-bottom); }
+html { background: var(--bt-panel); }
 .contenido { width: min(100% - 2 * var(--space-6), 760px); margin-inline: auto; display: grid; gap: var(--space-6); padding-top: var(--space-6); }
 .contenido--pagina { padding-top: var(--space-12); }
 
@@ -583,12 +585,13 @@ input[type="range"] { width: 100%; accent-color: var(--bt-acento); height: 32px;
 .chip--boton:disabled { opacity: .5; cursor: default; }
 
 /* ── Inicio (CP-04a · Inicio.dc.html) ────────────────────── */
-.inicio-cabeza { min-height: 0; padding-top: calc(var(--space-16) + env(safe-area-inset-top)); padding-bottom: var(--space-6); }
+/* «Invitar a mi hogar» con aire antes de la tira de días (antes quedaba pegado). */
+.inicio-cabeza { min-height: 0; padding-top: calc(var(--space-16) + env(safe-area-inset-top)); padding-bottom: var(--space-8); }
 .inicio-cabeza .titulo--hero { font-size: clamp(40px, 10vw, 72px); margin-bottom: var(--space-4); }
 .inicio-cabeza .orbita { inset: -30% -40% -10% 30%; opacity: .7; }
 .inicio-cabeza__fila { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 .boton--chico { min-height: 44px; padding-inline: 16px; font-size: 15px; }
-.inicio { grid-template-columns: minmax(0, 1fr); grid-template-areas: "semana" "energia" "comidas" "habitos" "lateral"; gap: var(--space-4); padding-top: var(--space-2); }
+.inicio { grid-template-columns: minmax(0, 1fr); grid-template-areas: "semana" "energia" "comidas" "habitos" "lateral"; gap: var(--space-4); padding-top: var(--space-4); }
 .semana-dias { grid-area: semana; } .inicio__energia { grid-area: energia; } .inicio__comidas { grid-area: comidas; }
 .inicio__habitos { grid-area: habitos; } .inicio__lateral { grid-area: lateral; display: grid; gap: var(--space-4); align-content: start; }
 
@@ -670,6 +673,10 @@ input[type="range"] { width: 100%; accent-color: var(--bt-acento); height: 32px;
 .perfil-cabeza__numeros[aria-pressed="true"] { background: var(--bt-invertido); color: var(--bt-sobre-invertido); border-color: transparent; }
 .datos__ancho { grid-column: 1 / -1; }
 .datos__ancho dd { font-size: 17px; font-weight: 600; }
+/* Mis datos: el botón «Editar» separado de las tarjetas y un ícono por dato. */
+.tarjeta__titulo-fila:has(+ .datos) { margin-bottom: var(--space-3); }
+.datos--con-icono dt { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+.datos--con-icono dt svg { color: var(--bt-acento); flex: none; }
 .boton--oscuro { background: var(--ink); color: #fff; }
 .cambio-meta .subtitulo em { color: var(--accent); }
 .cambio-meta__cifras { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-6); margin: var(--space-4) 0; }
@@ -793,6 +800,9 @@ input[type="range"] { width: 100%; accent-color: var(--bt-acento); height: 32px;
 @media (max-width: 419px) { .asistente__pie .boton { padding-inline: 20px; } .asistente__pie { gap: var(--space-2); } }
 @media (max-width: 767px) {
   .solo-ancho { display: none; }
+  /* «Nuestro bienestar, a nuestro ritmo»: sobre las partículas no se leía. Pastilla de vidrio oscuro, letra más clara y con más peso. */
+  .bienvenida .eyebrow--claro { display: inline-flex; width: fit-content; padding: 7px 14px; border-radius: var(--radius-pill); color: #fff; font-weight: 600; letter-spacing: .08em; font-size: 11.5px; white-space: nowrap;
+    background: #101010c7; border: 1px solid #ffffff1f; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
   /* Bienvenida: el texto sobre un velo que lo separa de las partículas */
   .bienvenida::after { inset: 18% 0 0; background: linear-gradient(180deg, transparent, #101010ee 38%, #101010 70%); }
   .bienvenida__contenido::before { content: ''; position: absolute; inset: calc(-1 * var(--space-6)) calc(-1 * var(--space-6)) calc(-1 * var(--space-12)); z-index: -1; pointer-events: none;
@@ -836,3 +846,48 @@ input[type="range"] { width: 100%; accent-color: var(--bt-acento); height: 32px;
 .lab__pie { margin-top: 0; }
 .lab__creditos { margin: 0; }
 @media (min-width: 768px) { .lab__lienzo--registro { height: 380px; } }
+
+/* ── Laboratorio 3D · CP-04a.2: comparador, imagen fija si falla ── */
+.lab__lienzo--comparar { height: 340px; }
+@media (min-width: 768px) { .lab__lienzo--comparar { height: 460px; } }
+.lab__leyenda { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); counter-reset: modelo; }
+@media (min-width: 768px) { .lab__leyenda { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.lab__leyenda li { display: grid; gap: 2px; counter-increment: modelo; }
+.lab__leyenda strong::before { content: counter(modelo) " · "; color: var(--bt-texto-suave); font-weight: 500; }
+.lab__leyenda small { color: var(--bt-texto-suave); font-size: 13px; line-height: 1.35; }
+.lab__fija { display: grid; gap: var(--space-3); }
+.lab__fija img { width: 100%; height: auto; border-radius: var(--bt-radio-md); display: block; background: #151317; }
+.lab__aviso { display: grid; gap: var(--space-2); justify-items: start; padding: var(--space-4); border-radius: var(--bt-radio-md); border: 1px solid var(--bt-borde-fuerte); }
+.lab__aviso p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.lab__diag { color: var(--bt-texto-tenue); font-size: 12px; }
+.lab__cuerpo .lab__fija { flex: 1; }
+.si-falla { display: grid; gap: var(--space-3); justify-items: start; max-width: 560px; margin: var(--space-8) auto; }
+.si-falla p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+
+/* ── Inicio · selector temporal «Anillos: plano / 3D» (se quita al decidir) ── */
+.anillos-estilo { align-items: center; justify-content: center; gap: 6px; }
+.anillos-estilo__nombre { font-size: 13px; color: var(--bt-texto-suave); }
+.chip--chico span { min-height: 32px; min-width: 48px; justify-content: center; padding: 0 12px; font-size: 13px; }
+/* El área táctil sigue siendo de 44 px aunque el chip se vea chico. */
+.chip--chico { display: inline-flex; align-items: center; min-height: 44px; margin: -6px 0; }
+.anillos3d { width: 100%; max-width: 360px; aspect-ratio: 4 / 3; border-radius: var(--bt-radio-md); overflow: hidden; }
+.anillos3d canvas { display: block; width: 100% !important; height: 100% !important; }
+.energia--sola .anillos3d { max-width: 180px; aspect-ratio: 1; }
+.anillos3d__cifras { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2) var(--space-4); font-size: 14px; color: var(--bt-texto-suave); }
+.anillos3d__cifras li { display: inline-flex; align-items: center; gap: 6px; }
+.anillos3d__cifras strong { color: var(--bt-texto); font-variant-numeric: tabular-nums; }
+.lab__pie { position: static; }
+
+/* ── Perfil · foto: vista previa, carga y error ── */
+.foto { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3) var(--space-4); align-items: center; }
+.foto__previa { position: relative; width: 72px; height: 72px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: var(--bt-superficie-2); color: var(--bt-texto-suave); border: 1px solid var(--bt-borde); }
+.foto__previa img { width: 100%; height: 100%; object-fit: cover; }
+.foto__previa.is-cargando img { opacity: .45; }
+.foto__girando { position: absolute; inset: 0; display: grid; place-items: center; color: var(--bt-texto); }
+.foto__girando svg { animation: girar 900ms linear infinite; }
+@keyframes girar { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .foto__girando svg { animation: none; } }
+.foto .acciones { margin: 0; }
+.foto__estado { grid-column: 1 / -1; margin: 0; display: flex; align-items: center; gap: 6px; }
+.foto__estado--error { color: var(--bt-error, #ffb4a8); }
+.boton.is-ocupado { opacity: .7; pointer-events: none; }

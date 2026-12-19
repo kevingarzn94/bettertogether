@@ -16,6 +16,7 @@ import { CambiarDeHogar, ElegirPerfil, HogarOcupado, PreparandoHogar, YaEnEsteHo
 import { primerPaso, vistaSinSesion } from '@core/nube.ts';
 
 // Laboratorio 3D (#/lab-3d, sin enlace en el menú): se carga aparte, con Three.js, solo si se abre.
+import { SiFalla } from './components/SiFalla';
 const Lab3D = lazy(() => import('./screens/Lab3D'));
 
 const TITULOS: Record<Ruta, string> = {
@@ -30,7 +31,8 @@ const PANTALLAS_DE_CUENTA: Partial<Record<Ruta, () => React.JSX.Element>> = {
 };
 
 function Pantalla({ children, asistente = false }: { children: React.ReactNode; asistente?: boolean }) {
-  return <main id="principal" tabIndex={-1} className={`pantalla${asistente ? ' pantalla--asistente' : ''}`}>{children}</main>;
+  // Pantallas sin menú (bienvenida, cuenta, registro, laboratorio): sin el margen del menú lateral ni el espacio de la barra flotante.
+  return <main id="principal" tabIndex={-1} className={`pantalla pantalla--sola${asistente ? ' pantalla--asistente' : ''}`}>{children}</main>;
 }
 
 function Aviso() {
@@ -64,7 +66,7 @@ export function App() {
     return <Pantalla><section className="cuenta" aria-busy="true"><p className="cuenta__cargando">Cargando…</p></section></Pantalla>;
   }
 
-  if (ruta === '/lab-3d') return <Pantalla><Suspense fallback={<p className="cuenta__cargando">Cargando el laboratorio…</p>}><Lab3D /></Suspense></Pantalla>;
+  if (ruta === '/lab-3d') return <Pantalla><SiFalla que="el laboratorio 3D"><Suspense fallback={<p className="cuenta__cargando">Cargando el laboratorio…</p>}><Lab3D /></Suspense></SiFalla></Pantalla>;
 
   // ───── Pantallas de cuenta (sin menú) ─────
   if (ruta === '/nueva-clave' || (conSesion && sesion.recuperando)) {

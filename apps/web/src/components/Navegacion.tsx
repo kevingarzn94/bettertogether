@@ -1,8 +1,8 @@
 import type { Ruta } from '../lib/router';
-import { Icono } from './Icono';
+import { Icono, type NombreIcono } from './Icono';
 import { salir, useSesion } from '../data/sesion';
 
-export const SECCIONES: { ruta: Ruta; nombre: string; icono: string }[] = [
+export const SECCIONES: { ruta: Ruta; nombre: string; icono: NombreIcono }[] = [
   { ruta: '/', nombre: 'Inicio', icono: 'inicio' },
   { ruta: '/comida', nombre: 'Comida', icono: 'comida' },
   { ruta: '/mercado', nombre: 'Mercado', icono: 'mercado' },

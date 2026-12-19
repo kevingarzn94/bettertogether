@@ -389,7 +389,8 @@ export async function subirFoto(imagen: Blob): Promise<string | null> {
     const yo = s.usuario?.id;
     if (!yo) throw new Error('Sin sesión');
     const ruta = rutaAvatar(yo);
-    const { error } = await sb.storage.from('avatars').upload(ruta, imagen, { upsert: true, contentType: 'image/webp', cacheControl: '3600' });
+    // La ruta se llama avatar.webp siempre (la usa profiles.avatar_path), pero el archivo puede ser JPEG: Storage lo sirve con su tipo real.
+    const { error } = await sb.storage.from('avatars').upload(ruta, imagen, { upsert: true, contentType: imagen.type || 'image/jpeg', cacheControl: '3600' });
     if (error) throw error;
     sinError(await sb.from('profiles').update({ avatar_path: ruta }).eq('user_id', yo));
     await cargarFotos([...Object.keys(s.fotos), yo]);

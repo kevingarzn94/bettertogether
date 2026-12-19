@@ -1,14 +1,18 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { clone as clonarEsqueleto } from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { cargarModelo, crearMotor, luces, type Medida, type Motor } from '../lab3d/motor';
+import { crearMotor, diagnostico, hayWebGL, luces, type Medida, type Motor } from '../lab3d/motor';
+import { aplicarPeso, cargarModelo, modelo, MODELOS, prepararManiqui, type IdModelo, type Maniqui, type Sexo } from '../lab3d/modelos';
+import { Anillos3D } from '../components/Anillos3D';
 import { Regla } from '../components/Regla';
 import { Icono } from '../components/Icono';
 
 /**
  * Laboratorio 3D (#/lab-3d, sin enlace en el menú): pruebas antes de integrar personajes.
- * Maniquí de Universal Base Characters y animaciones de Universal Animation Library, de Quaternius (CC0): docs/creditos-3d.md.
+ * Fuentes y licencias de los maniquíes: docs/creditos-3d.md.
+ *
+ * Para que el celular no se quede sin memoria, cada escena crea su WebGL solo cuando está cerca de la pantalla
+ * y lo suelta cuando se aleja (máximo dos a la vez). Si algo falla, se ve una imagen fija con lo que pasó.
  */
 export default function Lab3D() {
   return (
@@ -17,22 +21,26 @@ export default function Lab3D() {
         <a className="boton boton--borde boton--chico" href="#/"><Icono nombre="atras" tam={18} /> Inicio</a>
         <p className="eyebrow">Página de pruebas · no está en el menú</p>
         <h1 className="titulo">Laboratorio <em>3D</em></h1>
-        <p className="lead">Tres pruebas antes de llevar personajes a la app. Cada escena se pausa cuando no está en pantalla.</p>
+        <p className="lead">Pruebas antes de llevar personajes a la app. Cada escena se pausa cuando no está en pantalla.</p>
       </header>
+      <PruebaComparar />
       <PruebaRegistro />
       <PruebaMovimiento />
       <PruebaAnillos />
-      <p className="nota lab__creditos">Maniquí y animaciones: Quaternius (Universal Base Characters y Universal Animation Library), licencia CC0.</p>
+      <p className="nota lab__creditos">Maniquíes: MakeHuman (MPFB 2), Blender Studio (Human Base Meshes) y Quaternius (Universal Base Characters, Universal Animation Library), todos CC0. Animaciones: Quaternius, CC0.</p>
     </div>
   );
 }
 
-function Prueba({ id, titulo, texto, medida, children }: { id: string; titulo: ReactNode; texto: string; medida: Medida | null; children: ReactNode }) {
+// ─────────────────────────────── Piezas comunes ───────────────────────────────
+function Prueba({ id, titulo, texto, medida, children }: { id: string; titulo: ReactNode; texto: string; medida: Medida | null | 'fallo'; children: ReactNode }) {
   return (
     <section className="tarjeta lab__prueba" aria-labelledby={id}>
       <div className="tarjeta__titulo-fila">
         <h2 id={id} className="subtitulo">{titulo}</h2>
-        <output className="lab__fps" aria-live="off">{medida ? (medida.segundos ? `${medida.prom} fps · mín ${medida.min}` : 'imagen fija') : 'cargando…'}</output>
+        <output className="lab__fps" aria-live="off">
+          {medida === 'fallo' ? 'sin 3D' : medida ? (medida.segundos ? `${medida.prom} fps · mín ${medida.min}` : 'imagen fija') : 'cargando…'}
+        </output>
       </div>
       <p className="texto-suave">{texto}</p>
       {children}
@@ -40,8 +48,21 @@ function Prueba({ id, titulo, texto, medida, children }: { id: string; titulo: R
   );
 }
 
+/** ¿Está la escena cerca de la pantalla? Así solo viven los WebGL que se ven (o están por verse). */
+function useCerca(ref: RefObject<HTMLElement | null>, margen = '200px 0px') {
+  const [cerca, setCerca] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setCerca(e.isIntersecting), { rootMargin: margen });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ref, margen]);
+  return cerca;
+}
+
 /** Lee la medida del motor una vez por segundo para mostrarla. */
-function useMedida(motor: React.RefObject<Motor | null>, listo: boolean) {
+function useMedida(motor: RefObject<Motor | null>, listo: boolean) {
   const [m, setM] = useState<Medida | null>(null);
   useEffect(() => {
     if (!listo) return;
@@ -53,75 +74,213 @@ function useMedida(motor: React.RefObject<Motor | null>, listo: boolean) {
   return m;
 }
 
-/** Prepara una copia del maniquí: sombras y su alto en reposo (metros). */
-function maniqui(escena: THREE.Object3D) {
-  const modelo = clonarEsqueleto(escena);
-  modelo.traverse(o => { if ((o as THREE.Mesh).isMesh) { o.castShadow = true; o.frustumCulled = false; } });
-  const caja = new THREE.Box3().setFromObject(modelo, true);
-  return { modelo, alto: caja.max.y - caja.min.y, base: caja.min.y };
+/** Lo que se ve si el 3D no puede mostrarse: la imagen fija de la escena y qué pasó, nunca un recuadro vacío. */
+function Fija({ imagen, alt, detalle, reintentar }: { imagen: string; alt: string; detalle: string; reintentar: () => void }) {
+  return (
+    <div className="lab__fija" role="group" aria-label="Vista sin 3D">
+      <img src={`${import.meta.env.BASE_URL}3d/fijas/${imagen}`} alt={alt} loading="lazy" />
+      <div className="lab__aviso" role="status">
+        <p><Icono nombre="alerta" tam={18} /> <strong>No se pudo mostrar en 3D.</strong> Esta es una imagen fija de la escena.</p>
+        <p className="texto-suave">Qué pasó: {detalle}. <span className="lab__diag">({diagnostico()})</span></p>
+        <button type="button" className="boton boton--borde boton--chico" onClick={reintentar}>Intentar de nuevo</button>
+      </div>
+    </div>
+  );
+}
+
+/** El error en palabras: los mensajes del navegador («Load failed», «Failed to fetch»…) no le dicen nada a nadie. */
+function textoError(e: unknown): string {
+  const t = (e instanceof Error ? e.message : String(e)).slice(0, 160);
+  if (/load failed|failed to fetch|networkerror|network error|fetch for/i.test(t)) return 'no llegó el modelo 3D (sin conexión o la conexión se cortó)';
+  if (/out of memory|memoria/i.test(t)) return 'el celular se quedó sin memoria para el 3D';
+  if (/meshopt|webassembly|wasm/i.test(t)) return `no se pudo descomprimir el modelo (${t})`;
+  return t;
+}
+
+/**
+ * Crea el motor cuando la escena está cerca y lo suelta cuando se aleja. `montar` arma la escena y devuelve su limpieza.
+ * Errores de WebGL, de la carga o del contexto terminan en `fallo` (imagen fija).
+ */
+function useEscena(
+  lienzo: RefObject<HTMLDivElement | null>, id: string,
+  montar: (m: Motor, avisar: (e: unknown) => void, listo: () => void) => (() => void) | void,
+  deps: unknown[], opciones: Parameters<typeof crearMotor>[3] = {},
+) {
+  const motor = useRef<Motor | null>(null);
+  const cerca = useCerca(lienzo);
+  const [listo, setListo] = useState(false);
+  const [fallo, setFallo] = useState<string | null>(null);
+  const [intento, setIntento] = useState(0);
+  useEffect(() => {
+    if (!cerca || fallo) return;
+    const el = lienzo.current!;
+    if (!hayWebGL()) { setFallo('este navegador no tiene WebGL activado'); return; }
+    let vivo = true, limpiar: (() => void) | void, m: Motor;
+    const avisar = (e: unknown) => { if (vivo) setFallo(textoError(e)); };
+    try {
+      m = crearMotor(el, id, (dt, t) => cuadro.current(dt, t), { ...opciones, alFallar: avisar });
+    } catch (e) { setFallo(`no se pudo crear el lienzo 3D: ${textoError(e)}`); return; }
+    motor.current = m;
+    try { limpiar = montar(m, avisar, () => vivo && setListo(true)); } catch (e) { avisar(e); }
+    return () => { vivo = false; limpiar?.(); m.detener(); motor.current = null; setListo(false); cuadro.current = () => {}; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cerca, fallo, intento, ...deps]);
+  const cuadro = useRef<(dt: number, t: number) => void>(() => {});
+  const medida = useMedida(motor, listo);
+  return {
+    motor, cuadro, listo, fallo,
+    medida: fallo ? ('fallo' as const) : medida,
+    reintentar: () => { setFallo(null); setIntento(i => i + 1); },
+  };
+}
+
+type Cuerpo = { maniqui: Maniqui; grupo: THREE.Group; mezclador: THREE.AnimationMixer | null; acciones: Map<string, THREE.AnimationAction> };
+
+/** Pone un maniquí en la escena, de pie sobre el piso y centrado, con su mezclador de animaciones. */
+async function ponerCuerpo(escena: THREE.Scene, archivo: string, x = 0): Promise<Cuerpo> {
+  const gltf = await cargarModelo(archivo);
+  const maniqui = prepararManiqui(gltf);
+  const grupo = new THREE.Group();
+  grupo.add(maniqui.modelo);
+  maniqui.modelo.position.set(-maniqui.centro.x, -maniqui.base, -maniqui.centro.z);
+  grupo.position.x = x;
+  escena.add(grupo);
+  const acciones = new Map<string, THREE.AnimationAction>();
+  const mezclador = gltf.animations.length ? new THREE.AnimationMixer(maniqui.modelo) : null;
+  if (mezclador) for (const a of gltf.animations) acciones.set(a.name, mezclador.clipAction(a));
+  return { maniqui, grupo, mezclador, acciones };
+}
+
+function Chips<T extends string>({ nombre, valor, opciones, alCambiar }: { nombre: string; valor: T; opciones: [T, string][]; alCambiar: (v: T) => void }) {
+  return (
+    <div className="chips" role="radiogroup" aria-label={nombre}>
+      {opciones.map(([v, t]) => (
+        <label key={v} className="chip"><input type="radio" name={`lab-${nombre}`} checked={valor === v} onChange={() => alCambiar(v)} /><span>{t}</span></label>
+      ))}
+    </div>
+  );
+}
+
+const SEXOS: [Sexo, string][] = [['female', 'Mujer'], ['male', 'Hombre']];
+const ANIMADOS: [IdModelo, string][] = MODELOS.filter(m => m.anima).map(m => [m.id, m.nombre.replace(' (actual)', '')]);
+
+// ─────────────────────────────── 0 · Comparar maniquíes ───────────────────────────────
+const CUERPOS = { bajo: { cm: 158, kg: 50, t: '158 cm · 50 kg' }, medio: { cm: 170, kg: 68, t: '170 cm · 68 kg' }, alto: { cm: 184, kg: 112, t: '184 cm · 112 kg' } };
+type IdCuerpo = keyof typeof CUERPOS;
+
+function PruebaComparar() {
+  const [sexo, setSexo] = useState<Sexo>('female');
+  const [cuerpo, setCuerpo] = useState<IdCuerpo>('medio');
+  const [clip, setClip] = useState<'Reposo' | 'Caminar'>('Reposo');
+  const lienzo = useRef<HTMLDivElement>(null);
+  const cuerpos = useRef<Cuerpo[]>([]);
+  const valores = useRef({ cuerpo, clip });
+  valores.current = { cuerpo, clip };
+
+  const aplicar = () => {
+    const { cm, kg } = CUERPOS[valores.current.cuerpo];
+    for (const c of cuerpos.current) {
+      aplicarPeso(c.maniqui, c.grupo, cm, kg);
+      const nueva = c.acciones.get(valores.current.clip);
+      c.acciones.forEach(a => a !== nueva && a.stop());
+      nueva?.play();
+    }
+  };
+
+  const e = useEscena(lienzo, 'comparar', (m, avisar, listo) => {
+    m.camara.position.set(0, 1.25, 9.2);
+    m.camara.lookAt(0, 1.0, 0);
+    luces(m.escena, { alcance: 4.2 });
+    let vivo = true;
+    // Uno al lado del otro, separados 1,1 m: MakeHuman, Blender Studio, Mannequin y Superhero.
+    Promise.all(MODELOS.map((mo, i) => ponerCuerpo(m.escena, mo.archivo[sexo], (i - 1.5) * 1.1))).then(lista => {
+      if (!vivo) return;
+      cuerpos.current = lista;
+      e.cuadro.current = dt => lista.forEach(c => c.mezclador?.update(dt));
+      aplicar();
+      lista.forEach(c => c.mezclador?.update(0.3));
+      m.pedirCuadro();
+      listo();
+    }, avisar);
+    return () => { vivo = false; cuerpos.current = []; };
+  }, [sexo], {
+    fov: 26,
+    // En pantallas angostas la cámara se aleja para que quepan los cuatro.
+    alAjustar: aspecto => {
+      const t = Math.tan(THREE.MathUtils.degToRad(13));
+      const z = Math.max(7.4, 2.6 / (t * aspecto));
+      e.motor.current?.camara.position.set(0, 1.1 + z * 0.02, z);
+      e.motor.current?.camara.lookAt(0, 0.95, 0);
+    },
+  });
+
+  useEffect(() => { aplicar(); e.motor.current?.pedirCuadro(); }, [cuerpo, clip]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  return (
+    <Prueba id="lab-comparar" titulo={<>Elige el <em>maniquí</em></>} medida={e.medida}
+      texto="Cuatro cuerpos con licencia libre, uno al lado del otro, con la misma estatura y el mismo peso. Blender Studio no tiene esqueleto: se queda quieto.">
+      <div className="lab__controles">
+        <Chips nombre="Sexo del maniquí" valor={sexo} opciones={SEXOS} alCambiar={setSexo} />
+        <Chips nombre="Cuerpo" valor={cuerpo} opciones={Object.entries(CUERPOS).map(([k, v]) => [k as IdCuerpo, v.t])} alCambiar={setCuerpo} />
+        <Chips nombre="Movimiento" valor={clip} opciones={[['Reposo', 'Reposo'], ['Caminar', 'Caminar']]} alCambiar={setClip} />
+      </div>
+      {e.fallo
+        ? <Fija imagen="comparar.webp" alt="Los cuatro maniquíes de pie, lado a lado" detalle={e.fallo} reintentar={e.reintentar} />
+        : <div ref={lienzo} className="lab__lienzo lab__lienzo--comparar" role="img" aria-label={`Cuatro maniquíes de ${CUERPOS[cuerpo].t}, ${clip.toLowerCase()}`} />}
+      <ol className="lab__leyenda">
+        {MODELOS.map(mo => (
+          <li key={mo.id}>
+            <strong>{mo.nombre}</strong>
+            <small>{mo.fuente} · {mo.licencia} · {mo.kb} KB · {mo.anima ? 'con esqueleto' : 'sin esqueleto'}{mo.formas ? ' · formas de peso' : ''}</small>
+          </li>
+        ))}
+      </ol>
+    </Prueba>
+  );
 }
 
 // ─────────────────────────────── 1 · Registro ───────────────────────────────
-type Sexo = 'female' | 'male';
-const ARCHIVO: Record<Sexo, string> = { female: 'maniqui-f.glb', male: 'maniqui-m.glb' };
-
 function PruebaRegistro() {
+  const [id, setId] = useState<IdModelo>('makehuman');
   const [sexo, setSexo] = useState<Sexo>('female');
   const [cm, setCm] = useState(165);
   const [kg, setKg] = useState(65);
   const lienzo = useRef<HTMLDivElement>(null);
-  const motor = useRef<Motor | null>(null);
   const fijar = useRef<(cm: number, kg: number) => void>(() => {});
-  const [listo, setListo] = useState(false);
-  const medida = useMedida(motor, listo);
   const valores = useRef({ cm, kg });
   valores.current = { cm, kg };
 
-  useEffect(() => {
-    const el = lienzo.current!;
-    let vivo = true, mezclador: THREE.AnimationMixer | null = null;
-    const m = crearMotor(el, 'registro', dt => mezclador?.update(dt));
-    motor.current = m;
+  const e = useEscena(lienzo, 'registro', (m, avisar, listo) => {
     // Cámara fija con espacio hasta 230 cm: al cambiar la estatura, el maniquí crece dentro del cuadro.
     m.camara.position.set(0, 1.2, 4.7);
     m.camara.lookAt(0, 1.15, 0);
     luces(m.escena, { alcance: 1.6 });
-    cargarModelo(ARCHIVO[sexo]).then(gltf => {
+    let vivo = true;
+    ponerCuerpo(m.escena, modelo(id).archivo[sexo]).then(c => {
       if (!vivo) return;
-      const { modelo, alto, base } = maniqui(gltf.scene);
-      const grupo = new THREE.Group();
-      grupo.add(modelo);
-      modelo.position.y = -base;
-      m.escena.add(grupo);
-      mezclador = new THREE.AnimationMixer(modelo);
-      const reposo = gltf.animations.find(a => a.name === 'Reposo');
-      if (reposo) mezclador.clipAction(reposo).play();
-      // Estatura: escala del cuerpo entero. Peso: un ensanche suave y uniforme del contorno, con tope (sin exagerar ni juzgar).
-      fijar.current = (estatura, peso) => {
-        const s = estatura / 100 / alto;
-        const imc = peso / (estatura / 100) ** 2;
-        const contorno = THREE.MathUtils.clamp(1 + (imc - 22) * 0.016, 0.9, 1.18);
-        grupo.scale.set(s * contorno, s, s * contorno);
-        m.pedirCuadro();
-      };
+      c.acciones.get('Reposo')?.play();
+      e.cuadro.current = dt => c.mezclador?.update(dt);
+      // Estatura: escala del cuerpo entero. Peso: forma del cuerpo o contorno, con suavidad y topes (sin juzgar).
+      fijar.current = (estatura, peso) => { aplicarPeso(c.maniqui, c.grupo, estatura, peso); m.pedirCuadro(); };
       fijar.current(valores.current.cm, valores.current.kg);
-      setListo(true);
-    });
-    return () => { vivo = false; m.detener(); motor.current = null; setListo(false); };
-  }, [sexo]);
+      listo();
+    }, avisar);
+    return () => { vivo = false; fijar.current = () => {}; };
+  }, [id, sexo]);
 
   useEffect(() => { fijar.current(cm, kg); }, [cm, kg]);
 
   return (
-    <Prueba id="lab-registro" titulo={<>Registro: <em>tu cuerpo</em></>} medida={medida}
-      texto="El maniquí acompaña a las reglas: la estatura cambia su alto y el peso, con suavidad, su contorno.">
-      <div className="chips" role="radiogroup" aria-label="Maniquí">
-        {(['female', 'male'] as Sexo[]).map(s => (
-          <label key={s} className="chip"><input type="radio" name="lab-sexo" checked={sexo === s} onChange={() => setSexo(s)} /><span>{s === 'female' ? 'Mujer' : 'Hombre'}</span></label>
-        ))}
+    <Prueba id="lab-registro" titulo={<>Registro: <em>tu cuerpo</em></>} medida={e.medida}
+      texto="El maniquí acompaña a las reglas: la estatura cambia su alto y el peso, con suavidad, su forma.">
+      <div className="lab__controles">
+        <Chips nombre="Modelo del registro" valor={id} opciones={ANIMADOS} alCambiar={setId} />
+        {id !== 'mannequin' && <Chips nombre="Maniquí del registro" valor={sexo} opciones={SEXOS} alCambiar={setSexo} />}
       </div>
       <div className="cuerpo lab__cuerpo">
-        <div ref={lienzo} className="lab__lienzo lab__lienzo--registro" role="img" aria-label={`Maniquí de ${cm} cm y ${kg} kg`} />
+        {e.fallo
+          ? <Fija imagen="registro.webp" alt="Maniquí de pie junto a la regla de estatura" detalle={e.fallo} reintentar={e.reintentar} />
+          : <div ref={lienzo} className="lab__lienzo lab__lienzo--registro" role="img" aria-label={`Maniquí de ${cm} cm y ${kg} kg`} />}
         <div className="cuerpo__estatura">
           <span className="campo__etiqueta">Estatura</span>
           <Regla vertical valor={cm} min={100} max={230} paso={1} cadaEtiqueta={10} unidad="cm" etiqueta="Estatura" alCambiar={setCm} />
@@ -143,64 +302,64 @@ function PruebaRegistro() {
 const CLIPS = ['Reposo', 'Caminar', 'Celebrar'] as const;
 
 function PruebaMovimiento() {
-  const lienzo = useRef<HTMLDivElement>(null);
-  const motor = useRef<Motor | null>(null);
+  const [id, setId] = useState<IdModelo>('makehuman');
   const [clip, setClip] = useState<(typeof CLIPS)[number]>('Reposo');
   const [pausa, setPausa] = useState(false);
   const [lento, setLento] = useState(false);
-  const [listo, setListo] = useState(false);
-  const medida = useMedida(motor, listo);
-  const acciones = useRef<Map<string, THREE.AnimationAction>>(new Map());
-  const mezclador = useRef<THREE.AnimationMixer | null>(null);
+  const lienzo = useRef<HTMLDivElement>(null);
+  const cuerpo = useRef<Cuerpo | null>(null);
   const actual = useRef<string>('Reposo');
+  const valores = useRef({ clip, pausa, lento });
+  valores.current = { clip, pausa, lento };
 
-  useEffect(() => {
-    const el = lienzo.current!;
-    let vivo = true, controles: OrbitControls | null = null;
-    const m = crearMotor(el, 'movimiento', dt => { mezclador.current?.update(dt); controles?.update(); });
-    motor.current = m;
+  const e = useEscena(lienzo, 'movimiento', (m, avisar, listo) => {
     m.camara.position.set(0, 1.25, 4.6);
     luces(m.escena, { alcance: 1.8 });
     // Girar con el dedo o el mouse: solo alrededor del maniquí, sin zoom ni desplazamiento (skill threejs-interaction).
-    controles = new OrbitControls(m.camara, m.renderer.domElement);
+    const controles = new OrbitControls(m.camara, m.renderer.domElement);
     controles.target.set(0, 0.95, 0);
     controles.enableZoom = false; controles.enablePan = false; controles.enableDamping = !m.estatico;
     controles.minPolarAngle = controles.maxPolarAngle = 1.38;
     controles.addEventListener('change', () => m.pedirCuadro());
     controles.update();
-    cargarModelo('maniqui-f.glb').then(gltf => {
+    let vivo = true;
+    ponerCuerpo(m.escena, modelo(id).archivo.female).then(c => {
       if (!vivo) return;
-      const { modelo, base } = maniqui(gltf.scene);
-      modelo.position.y = -base;
-      m.escena.add(modelo);
-      const mx = new THREE.AnimationMixer(modelo);
-      mezclador.current = mx;
-      for (const a of gltf.animations) acciones.current.set(a.name, mx.clipAction(a));
-      acciones.current.get('Reposo')?.play();
-      mx.update(0.4);
+      cuerpo.current = c;
+      actual.current = valores.current.clip;
+      c.acciones.get(actual.current)?.play();
+      if (c.mezclador) c.mezclador.timeScale = valores.current.pausa ? 0 : valores.current.lento ? 0.5 : 1;
+      e.cuadro.current = dt => { c.mezclador?.update(dt); controles.update(); };
+      c.mezclador?.update(0.4);
       m.pedirCuadro();
-      setListo(true);
-    });
-    return () => { vivo = false; controles?.dispose(); m.detener(); motor.current = null; acciones.current.clear(); mezclador.current = null; setListo(false); };
-  }, []);
+      listo();
+    }, avisar);
+    return () => { vivo = false; controles.dispose(); cuerpo.current = null; };
+  }, [id]);
 
   // Cambio de animación con fundido corto (skill threejs-animation).
   useEffect(() => {
-    if (!listo || actual.current === clip) return;
-    const de = acciones.current.get(actual.current), a = acciones.current.get(clip);
+    const c = cuerpo.current;
+    if (!e.listo || !c || actual.current === clip) return;
+    const de = c.acciones.get(actual.current), a = c.acciones.get(clip);
     if (!a) return;
     a.reset().play();
-    if (de) a.crossFadeFrom(de, motor.current?.estatico ? 0 : 0.35, false);
+    if (de) a.crossFadeFrom(de, e.motor.current?.estatico ? 0 : 0.35, false);
     actual.current = clip;
-    if (motor.current?.estatico) { mezclador.current?.update(0.5); motor.current.pedirCuadro(); }
-  }, [clip, listo]);
+    if (e.motor.current?.estatico) { c.mezclador?.update(0.5); e.motor.current.pedirCuadro(); }
+  }, [clip, e.listo]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => { if (mezclador.current) mezclador.current.timeScale = pausa ? 0 : lento ? 0.5 : 1; }, [pausa, lento, listo]);
+  useEffect(() => { const mx = cuerpo.current?.mezclador; if (mx) mx.timeScale = pausa ? 0 : lento ? 0.5 : 1; }, [pausa, lento, e.listo]);
 
   return (
-    <Prueba id="lab-movimiento" titulo={<>Movimiento: <em>a tu ritmo</em></>} medida={medida}
+    <Prueba id="lab-movimiento" titulo={<>Movimiento: <em>a tu ritmo</em></>} medida={e.medida}
       texto="Gíralo con el dedo. Pausa y cámara lenta para mirar el movimiento con calma.">
-      <div ref={lienzo} className="lab__lienzo lab__lienzo--movimiento" role="img" aria-label={`Maniquí: ${clip.toLowerCase()}${pausa ? ', en pausa' : lento ? ', a media velocidad' : ''}`} />
+      <div className="lab__controles">
+        <Chips nombre="Modelo del movimiento" valor={id} opciones={ANIMADOS} alCambiar={setId} />
+      </div>
+      {e.fallo
+        ? <Fija imagen="movimiento.webp" alt="Maniquí a mitad de un paso de baile" detalle={e.fallo} reintentar={e.reintentar} />
+        : <div ref={lienzo} className="lab__lienzo lab__lienzo--movimiento" role="img" aria-label={`Maniquí: ${clip.toLowerCase()}${pausa ? ', en pausa' : lento ? ', a media velocidad' : ''}`} />}
       <div className="lab__controles">
         <div className="chips" role="group" aria-label="Animación">
           {CLIPS.map(c => <button key={c} type="button" className="chip chip--boton" aria-pressed={clip === c} onClick={() => setClip(c)}>{c}</button>)}
@@ -216,57 +375,11 @@ function PruebaMovimiento() {
 
 // ─────────────────────────────── 3 · Anillos de Inicio ───────────────────────────────
 function PruebaAnillos() {
-  const lienzo = useRef<HTMLDivElement>(null);
-  const motor = useRef<Motor | null>(null);
-  const [listo, setListo] = useState(false);
-  const medida = useMedida(motor, listo);
-
-  useEffect(() => {
-    const el = lienzo.current!;
-    const grupo = new THREE.Group();
-    const m = crearMotor(el, 'anillos', (_dt, t) => {
-      grupo.rotation.y = Math.sin(t * 0.5) * 0.35;
-      grupo.rotation.x = -0.25 + Math.sin(t * 0.37) * 0.06;
-      grupo.position.y = 1.15 + Math.sin(t * 0.8) * 0.04;
-    }, {
-      fov: 30,
-      // Que los dos anillos (≈ 4 de ancho) quepan también en un lienzo angosto: la cámara se aleja según el aspecto.
-      alAjustar: aspecto => {
-        const t = Math.tan(THREE.MathUtils.degToRad(15));
-        const z = Math.max(6.4, 2.15 / (t * aspecto));
-        m.camara.position.set(0, 1.1 + z * 0.06, z);
-        m.camara.lookAt(0, 1.1, 0);
-        m.escena.fog = new THREE.Fog(0x141216, z - 0.4, z + 4.6);
-      },
-    });
-    motor.current = m;
-    luces(m.escena, { alcance: 2.6 });
-    // Cada anillo: la pista completa tenue y el arco de lo que lleva hoy, encima (como en Inicio).
-    const anillo = (color: number, avance: number, x: number, giro: number) => {
-      const g = new THREE.Group();
-      const pista = new THREE.Mesh(new THREE.TorusGeometry(1, 0.11, 24, 120), new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.05, transparent: true, opacity: 0.28 }));
-      const arco = new THREE.Mesh(new THREE.TorusGeometry(1, 0.15, 32, 160, Math.PI * 2 * avance), new THREE.MeshStandardMaterial({ color, roughness: 0.32, metalness: 0.1, emissive: color, emissiveIntensity: 0.12 }));
-      arco.rotation.z = Math.PI / 2;
-      arco.scale.x = -1;
-      for (const o of [pista, arco]) { o.castShadow = true; g.add(o); }
-      g.position.x = x;
-      g.rotation.x = giro;
-      return g;
-    };
-    // Entrelazados como eslabones: centros a 1,24 de distancia (menos que dos radios) y el segundo inclinado sobre X,
-    // así cruza el plano del primero una vez por dentro del aro y otra por fuera.
-    grupo.add(anillo(0xff9aa8, 0.68, -0.62, 0), anillo(0xf2f0ee, 0.42, 0.62, 1.15));
-    grupo.position.y = 1.15;
-    m.escena.add(grupo);
-    m.pedirCuadro();
-    setListo(true);
-    return () => { m.detener(); motor.current = null; setListo(false); };
-  }, []);
-
   return (
-    <Prueba id="lab-anillos" titulo={<>Inicio: anillos <em>entrelazados</em></>} medida={medida}
-      texto="La energía de cada quien como un anillo con luz, sombra y profundidad. Lo hecho hoy brilla; lo que falta queda tenue.">
-      <div ref={lienzo} className="lab__lienzo lab__lienzo--anillos" role="img" aria-label="Dos anillos entrelazados: 68 % y 42 % de la energía del día" />
-    </Prueba>
+    <section className="tarjeta lab__prueba" aria-labelledby="lab-anillos">
+      <h2 id="lab-anillos" className="subtitulo">Inicio: anillos <em>entrelazados</em></h2>
+      <p className="texto-suave">La energía de cada quien como un anillo con luz, sombra y profundidad. Lo hecho hoy brilla; lo que falta queda tenue. Es el mismo componente del selector «Anillos: plano / 3D» de Inicio.</p>
+      <Anillos3D personas={[{ color: '#ff9aa8', avance: 0.68 }, { color: '#f2f0ee', avance: 0.42 }]} etiqueta="Dos anillos entrelazados: 68 % y 42 % de la energía del día" className="lab__lienzo lab__lienzo--anillos" />
+    </section>
   );
 }

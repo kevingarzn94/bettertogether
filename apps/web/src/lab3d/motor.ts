@@ -1,6 +1,4 @@
 import * as THREE from 'three';
-import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { reducirMovimiento } from '../lib/motion';
 
 /** Cuadros por segundo de cada escena del laboratorio (también en window.__fps para medirlos desde las pruebas). */
@@ -23,10 +21,20 @@ export interface Motor {
  * resolución máxima 2×, pausa fuera de pantalla (IntersectionObserver) y con la pestaña oculta,
  * imagen fija con «reducir movimiento» y medidor de cuadros por segundo.
  */
+/** ¿Hay WebGL? Si no, la escena muestra su imagen fija con un aviso en vez de quedar en blanco. */
+export function hayWebGL(): boolean {
+  try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; }
+}
+
 export function crearMotor(contenedor: HTMLElement, id: string, cuadro: (dt: number, t: number) => void,
-  { sombras = true, fov = 32, alAjustar }: { sombras?: boolean; fov?: number; alAjustar?: (aspecto: number) => void } = {}): Motor {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  { sombras = true, fov = 32, alAjustar, alFallar }: { sombras?: boolean; fov?: number; alAjustar?: (aspecto: number) => void; alFallar?: (detalle: string) => void } = {}): Motor {
+  // En pantallas 3× (iPhone) se dibuja a 1,5×: el GPU del celular y la memoria lo agradecen y a esa densidad casi no se nota.
+  const densa = devicePixelRatio >= 2.5;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'default' });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, densa ? 1.5 : 2));
+  // Si el sistema le quita el contexto WebGL (memoria, pestaña en segundo plano en iOS), se avisa en vez de quedar en blanco.
+  let cerrando = false;
+  renderer.domElement.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!cerrando) alFallar?.('el navegador cerró el contexto WebGL (suele ser falta de memoria)'); });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.shadowMap.enabled = sombras;
@@ -92,13 +100,13 @@ export function crearMotor(contenedor: HTMLElement, id: string, cuadro: (dt: num
     // (p. ej. OrbitControls avisa «change» al actualizarse), para no entrar en un ciclo.
     pedirCuadro: () => { if (raf || dibujando) return; dibujando = true; cuadro(0, reloj.getElapsed()); dibujando = false; dibujar(); },
     detener: () => {
-      cancelAnimationFrame(raf); reloj.dispose(); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', alPestana);
+      cerrando = true; cancelAnimationFrame(raf); reloj.dispose(); io.disconnect(); ro.disconnect(); document.removeEventListener('visibilitychange', alPestana);
       escena.traverse(o => {
         const m = o as THREE.Mesh;
         m.geometry?.dispose();
         (Array.isArray(m.material) ? m.material : m.material ? [m.material] : []).forEach(x => x.dispose());
       });
-      renderer.dispose(); renderer.domElement.remove();
+      renderer.dispose(); renderer.forceContextLoss(); renderer.domElement.remove();
       if (window.__fps) delete window.__fps[id];
     },
   };
@@ -126,12 +134,10 @@ export function luces(escena: THREE.Scene, { alcance = 2.5 } = {}) {
   return { sol, piso };
 }
 
-const cache = new Map<string, Promise<GLTF>>();
-/** glTF comprimido con meshopt (skill threejs-loaders). Se clona por escena con SkeletonUtils. */
-export function cargarModelo(archivo: string): Promise<GLTF> {
-  if (!cache.has(archivo)) {
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-    cache.set(archivo, loader.loadAsync(`${import.meta.env.BASE_URL}3d/${archivo}`));
-  }
-  return cache.get(archivo)!;
+/** Lo que el navegador ofrece, para el mensaje de error (sin datos personales). */
+export function diagnostico(): string {
+  let webgl = 'sin WebGL 2';
+  try { if (document.createElement('canvas').getContext('webgl2')) webgl = 'WebGL 2'; } catch { /* sin WebGL */ }
+  const wasm = typeof WebAssembly === 'object' ? 'WebAssembly' : 'sin WebAssembly';
+  return `${webgl} · ${wasm} · pantalla ${devicePixelRatio}×`;
 }

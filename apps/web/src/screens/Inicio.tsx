@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { useMemo } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import {
   HABITOS, alternarHabito, elegirPerfil, enNube, evitarDelHogar, hoyISO, marcarComida, metaParaPorcion, metasDe, useEstado, yo,
   type ComidaId, type Perfil,
@@ -80,7 +80,7 @@ export function Inicio({ perfil }: { perfil: Perfil }) {
               ))}
             </div>
             <a className="boton boton--borde boton--chico" href={nube ? '#/perfil' : '#/nuevo'}>
-              <Icono nombre="mas" tam={18} /> {nube ? 'Invitar a mi hogar' : 'Agregar a alguien'}
+              <Icono nombre={nube ? 'invitar' : 'mas'} tam={18} /> {nube ? 'Invitar a mi hogar' : 'Agregar a alguien'}
             </a>
           </div>
         </div>
@@ -173,7 +173,7 @@ function Energia({ personas, hoy }: { personas: Perfil[]; hoy: string }) {
       <h2 id="energia" className="subtitulo">{personas.length > 1 ? 'Nuestra' : 'Tu'} energía de <em>hoy</em></h2>
       <div className={`energia${personas.length === 1 ? ' energia--sola' : ''}`}>
         <figure className="energia__anillos">
-          <AnillosEnergia personas={anillos} etiqueta={aria} />
+          <AnillosConSelector personas={anillos} etiqueta={aria} />
           <figcaption className="nota">Lo que le queda a cada quien para hoy. Se descuenta al marcar «Lo comí».</figcaption>
         </figure>
         <div className="energia__personas">
@@ -198,6 +198,50 @@ function Energia({ personas, hoy }: { personas: Perfil[]; hoy: string }) {
         </div>
       </div>
     </Tarjeta>
+  );
+}
+
+// SELECTOR TEMPORAL «Anillos: plano / 3D» (CP-04a.2): para comparar en vivo. Se quita cuando Kevin decida (ver HOJA_DE_RUTA.md).
+const Anillos3D = lazy(() => import('../components/Anillos3D').then(m => ({ default: m.Anillos3D })));
+const CLAVE_ANILLOS = 'bt.anillos';
+function leerEstilo(): 'plano' | '3d' {
+  try { return localStorage.getItem(CLAVE_ANILLOS) === '3d' ? '3d' : 'plano'; } catch { return 'plano'; }
+}
+
+function AnillosConSelector({ personas, etiqueta }: { personas: AnilloPersona[]; etiqueta: string }) {
+  const [estilo, setEstilo] = useState(leerEstilo);
+  const [fallo, setFallo] = useState<string | null>(null);
+  const elegir = (e: 'plano' | '3d') => {
+    setEstilo(e); setFallo(null);
+    try { localStorage.setItem(CLAVE_ANILLOS, e); } catch { /* sin almacenamiento: vale solo por esta visita */ }
+  };
+  const plano = <AnillosEnergia personas={personas} etiqueta={etiqueta} />;
+  return (
+    <>
+      <div className="anillos-estilo chips" role="radiogroup" aria-label="Anillos (prueba temporal)">
+        <span className="anillos-estilo__nombre" aria-hidden="true">Anillos:</span>
+        {(['plano', '3d'] as const).map(e => (
+          <label key={e} className="chip chip--chico"><input type="radio" name="anillos-estilo" checked={estilo === e} onChange={() => elegir(e)} /><span>{e === 'plano' ? 'plano' : '3D'}</span></label>
+        ))}
+      </div>
+      {estilo === 'plano' || fallo ? (
+        <>
+          {plano}
+          {fallo && <p className="nota" role="status">El 3D no está disponible en este navegador ({fallo}). Se ven los anillos planos.</p>}
+        </>
+      ) : (
+        <>
+          <Suspense fallback={plano}>
+            <Anillos3D personas={personas.map(p => ({ color: p.color, avance: p.avance }))} etiqueta={etiqueta} className="anillos3d" alFallar={setFallo} />
+          </Suspense>
+          <ul className="anillos3d__cifras">
+            {personas.map(p => (
+              <li key={p.id}><span className="punto-color" style={{ background: p.color }} aria-hidden="true" /><strong>{p.cifra ?? p.nombre}</strong> {p.pie}</li>
+            ))}
+          </ul>
+        </>
+      )}
+    </>
   );
 }
 
