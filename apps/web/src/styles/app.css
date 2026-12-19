@@ -816,3 +816,23 @@ input[type="range"] { width: 100%; accent-color: var(--bt-acento); height: 32px;
   .energia--sola .macro__pista { grid-column: 1; grid-row: 2; }
   .energia--sola .macro__faltan { grid-column: 2; grid-row: 2; font-size: 13px; }
 }
+
+/* ── Laboratorio 3D (#/lab-3d) ─────────────────────────────── */
+.lab { width: min(100% - 2 * var(--space-6), 960px); margin-inline: auto; padding: calc(var(--space-6) + env(safe-area-inset-top)) 0 var(--space-16); display: grid; gap: var(--space-6); }
+.lab__cabeza { display: grid; gap: var(--space-2); justify-items: start; }
+.lab__cabeza .eyebrow { margin: var(--space-4) 0 0; }
+.lab__cabeza .titulo, .lab__cabeza .lead { margin: 0; }
+.lab__prueba { display: grid; gap: var(--space-4); }
+.lab__prueba .texto-suave { margin: 0; }
+.lab__fps { font-size: 13px; font-variant-numeric: tabular-nums; color: var(--bt-texto-suave); padding: 6px 12px; border-radius: var(--radius-pill); background: var(--bt-superficie-2); white-space: nowrap; }
+.lab__lienzo { position: relative; width: 100%; border-radius: var(--bt-radio-md); overflow: hidden; touch-action: pan-y;
+  background: radial-gradient(90% 70% at 50% 35%, #2b2027 0%, #151317 70%); }
+.lab__lienzo canvas { display: block; width: 100% !important; height: 100% !important; }
+.lab__lienzo--registro { height: 300px; }
+.lab__lienzo--movimiento { height: min(70vh, 440px); cursor: grab; }
+.lab__lienzo--anillos { height: min(60vh, 380px); }
+.lab__cuerpo { align-items: stretch; }
+.lab__controles { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-3); }
+.lab__pie { margin-top: 0; }
+.lab__creditos { margin: 0; }
+@media (min-width: 768px) { .lab__lienzo--registro { height: 380px; } }

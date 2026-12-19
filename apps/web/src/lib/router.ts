@@ -4,8 +4,8 @@ import { reducirMovimiento } from './motion';
 
 // Rutas por hash: GitHub Pages no reescribe rutas de una SPA.
 export type Ruta = '/' | '/comida' | '/mercado' | '/movimiento' | '/progreso' | '/perfil' | '/nuevo'
-  | '/entrar' | '/crear-cuenta' | '/codigo' | '/olvide' | '/nueva-clave' | '/unirme';
-const RUTAS: Ruta[] = ['/', '/comida', '/mercado', '/movimiento', '/progreso', '/perfil', '/nuevo', '/entrar', '/crear-cuenta', '/codigo', '/olvide', '/nueva-clave', '/unirme'];
+  | '/entrar' | '/crear-cuenta' | '/codigo' | '/olvide' | '/nueva-clave' | '/unirme' | '/lab-3d';
+const RUTAS: Ruta[] = ['/', '/comida', '/mercado', '/movimiento', '/progreso', '/perfil', '/nuevo', '/entrar', '/crear-cuenta', '/codigo', '/olvide', '/nueva-clave', '/unirme', '/lab-3d'];
 /** Pantallas de cuenta: no llevan menú. */
 export const RUTAS_DE_CUENTA: Ruta[] = ['/entrar', '/crear-cuenta', '/codigo', '/olvide', '/nueva-clave', '/unirme'];
 // «#/unirme?codigo=…»: la ruta es lo de antes del «?» (data/invitacion.ts lee y quita el código).

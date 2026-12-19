@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { crearPerfil, estadoLocal, useEstado } from './data/store';
 import { avisar, datosDeLaCuenta, recargar, salir, useSesion } from './data/sesion';
 import { ir, useRuta, RUTAS_DE_CUENTA, type Ruta } from './lib/router';
@@ -15,10 +15,14 @@ import { Codigo, CrearCuenta, Entrar, NuevaClave, Olvide, Unirme } from './scree
 import { CambiarDeHogar, ElegirPerfil, HogarOcupado, PreparandoHogar, YaEnEsteHogar } from './screens/PrimerInicio';
 import { primerPaso, vistaSinSesion } from '@core/nube.ts';
 
+// Laboratorio 3D (#/lab-3d, sin enlace en el menú): se carga aparte, con Three.js, solo si se abre.
+const Lab3D = lazy(() => import('./screens/Lab3D'));
+
 const TITULOS: Record<Ruta, string> = {
   '/': 'Inicio', '/comida': 'Comida', '/mercado': 'Mercado', '/movimiento': 'Movimiento',
   '/progreso': 'Progreso', '/perfil': 'Perfil', '/nuevo': 'Crear perfil',
   '/entrar': 'Iniciar sesión', '/crear-cuenta': 'Crear cuenta', '/codigo': 'Código', '/olvide': 'Recuperar acceso', '/nueva-clave': 'Contraseña nueva', '/unirme': 'Te invitaron a un hogar',
+  '/lab-3d': 'Laboratorio 3D',
 };
 
 const PANTALLAS_DE_CUENTA: Partial<Record<Ruta, () => React.JSX.Element>> = {
@@ -59,6 +63,8 @@ export function App() {
   if (sesion.fase === 'cargando') {
     return <Pantalla><section className="cuenta" aria-busy="true"><p className="cuenta__cargando">Cargando…</p></section></Pantalla>;
   }
+
+  if (ruta === '/lab-3d') return <Pantalla><Suspense fallback={<p className="cuenta__cargando">Cargando el laboratorio…</p>}><Lab3D /></Suspense></Pantalla>;
 
   // ───── Pantallas de cuenta (sin menú) ─────
   if (ruta === '/nueva-clave' || (conSesion && sesion.recuperando)) {

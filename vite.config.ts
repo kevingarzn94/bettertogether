@@ -23,5 +23,13 @@ export default defineConfig({
     emptyOutDir: true,
     // Three.js se carga aparte con import() dinámico (ver components/Orbita.tsx).
     chunkSizeWarningLimit: 700,
+    rollupOptions: {
+      output: {
+        // Three.js aparte: el núcleo (lo usa la órbita de Inicio) y los extras del laboratorio 3D (cargador glTF,
+        // meshopt, controles), para que la órbita no baje lo que solo usa #/lab-3d.
+        manualChunks: (id: string) => id.includes('/node_modules/three/build/') ? 'three'
+          : id.includes('/node_modules/three/examples/') ? 'three-extras' : undefined,
+      },
+    },
   },
 });
