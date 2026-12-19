@@ -14,7 +14,8 @@
     "test": "node --test libs/core/*.test.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "check": "node scripts/check.mjs",
-    "nutrientes": "node scripts/nutrientes.mjs"
+    "nutrientes": "node scripts/nutrientes.mjs",
+    "iconos": "node scripts/iconos.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.1",

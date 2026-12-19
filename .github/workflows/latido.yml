@@ -1,0 +1,27 @@
+# Latido de Supabase: el plan gratis pausa el proyecto tras unos días sin actividad.
+# Cada 3 días hace una consulta mínima de solo lectura con la llave publicable (la misma que va en el navegador).
+# Como visitante sin sesión no tiene permiso sobre las tablas: Postgres responde «permission denied» (42501),
+# y esa respuesta ya prueba que la base está despierta. No lee ni escribe ningún dato.
+name: Latido de Supabase
+
+on:
+  schedule:
+    - cron: '17 12 */3 * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  latido:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consulta mínima
+        env:
+          URL: ${{ vars.VITE_SUPABASE_URL }}
+          LLAVE: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$LLAVE" ]; then echo "::error::Faltan las variables de Supabase."; exit 1; fi
+          codigo=$(curl -sS -o respuesta.json -w '%{http_code}' --max-time 30 \
+            -H "apikey: $LLAVE" "$URL/rest/v1/meal_plans?select=id&limit=1")
+          echo "HTTP $codigo"
+          if [ "$codigo" = "200" ] || grep -q '"42501"' respuesta.json; then echo "Supabase responde."; else cat respuesta.json; exit 1; fi
