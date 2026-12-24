@@ -14,7 +14,7 @@
 - **CP-04b 🟡 (19/12)** Ciclos de 7, 15 o 30 días, mercado del ciclo, despensa, faltantes, 47 recetas y unidades aproximadas USDA. Migración 0006 aprobada en el chat y aplicada por Kevin. Detalle en «Dónde quedamos» y en la bitácora.
 - **Dirección visual v2** definida en `docs/direccion-visual.md` con 16 referentes en `private/referentes/`.
 
-**Siguiente paso:** Kevin elige entre anillos planos y 3D (comparador en Inicio). Después, los maniquíes.
+**Siguiente paso:** Kevin prueba los anillos en el iPhone y confirma en qué momentos va cada estilo. Después, los maniquíes.
 
 ## 📌 Dónde quedamos (19/12, 2:30 a. m.)
 **Publicado:** CP-04a.2, en https://kevingarzon.com/bettertogether/. Incluye el laboratorio con 4 maniquíes para elegir, el selector temporal de anillos plano/3D en Inicio, los arreglos visuales, la foto de perfil en JPEG para Safari y los íconos Tabler. Se comprobó que kevingarzon.com quedó igual antes y después (200 · 46.944 bytes · sha256 431b14dcf7e8719a…).
@@ -52,7 +52,7 @@
 
 **Decisiones pendientes de Kevin** (en el iPhone):
 - Maniquí (Kevin lo probó el 19/12, 2:40 a. m.): le gusta **MakeHuman**, pero **la ropa pintada se ve mal**; también le sirve **Blender Studio**. **Descartados**: el Mannequin «robot» de Quaternius y el «Superhero», porque no se ven reales. Siguiente paso: mejorar la ropa de MakeHuman (o probarlo sin ropa pintada, con un material neutro de cuerpo completo) y comparar contra Blender Studio con esqueleto. Opciones y licencias en `docs/creditos-3d.md`; no se compró nada.
-- Anillos: **comparador listo (24/12, commit local, sin publicar)**. Inicio muestra a la vez los planos y los 3D, con «Ver cómo se llenan» (llegan al 100 % y vuelven al valor real). Los 3D ahora son una vuelta completa y sólida, con puntas redondeadas y llenado animado. Falta que Kevin elija; después se quita `ComparadorAnillos` de `Inicio.tsx` (y `.anillos-par` y `.energia--compara` de `app.css`) y queda un solo estilo con sus cifras.
+- Anillos: a Kevin le gustan **los dos, para momentos distintos (24/12)**. Propuesta por confirmar: planos en el día a día de Inicio y 3D para celebrar (día completo, ciclo terminado, metas). Mientras tanto, **comparador publicado (24/12)**. Inicio muestra a la vez los planos y los 3D, con «Ver cómo se llenan» (llegan al 100 % y vuelven al valor real). Los 3D ahora son una vuelta completa y sólida, con puntas redondeadas y llenado animado. Al confirmar los momentos se quita `ComparadorAnillos` de `Inicio.tsx` (y `.anillos-par` y `.energia--compara` de `app.css`) y los planos recuperan sus cifras adentro.
 - Si la foto de perfil sube bien en el iPhone.
 
 **Pendientes de Kevin, sin apuro:**
