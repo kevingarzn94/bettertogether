@@ -41,7 +41,8 @@
    - Se descartaron 8 de las 31 candidatas porque no eran el plato (camarón, chorizo, jamón, pescado entero…). Se sumaron 4 de Wikimedia Commons.
    - La búsqueda de Commons estaba saturada y varios platos quedaron sin buscar. Se puede reintentar sin bloquear la publicación.
    - **Envato no se usa aquí**: el conector es de la cuenta de trabajo y el repo es público (las fotos quedarían como archivos sueltos).
-2. **Prueba con sesión real contra Supabase**: dos cuentas del mismo hogar marcando a la vez, y un invitado que solo lee. Antes de aplicar la 0006, el modo nube mostraba el aviso «falta la migración».
+2. **⚠️ Bloqueo (24/12)**: `rtwtsihfknjlgxmbzrkd.supabase.co` no existe en ningún DNS (NXDOMAIN), aunque el latido respondió bien el 22/12. Probablemente el proyecto está pausado; sin confirmar. Mientras siga así, nadie puede entrar con su cuenta en el sitio publicado. Kevin debe revisarlo en el panel de su cuenta personal. La prueba ya está escrita: `node private/pruebas-nube/ciclos-real.mjs <carpeta temporal>` (crea 4 cuentas `bt.prueba.*`; no se alcanzó a crear ninguna).
+   **Prueba con sesión real contra Supabase**: dos cuentas del mismo hogar marcando a la vez, y un invitado que solo lee. Antes de aplicar la 0006, el modo nube mostraba el aviso «falta la migración».
 3. **Capturas con fotos ✅ (24/12)**: Comida a 390 px (WebKit) y 1440 px (Chromium), sin errores ni desbordes, en `private/capturas-04b/`. Falta que Kevin autorice la publicación.
 - Pendiente no urgente (tanto en SQL como en local): si se cocina un plato, luego se desmarca la compra de un ingrediente y después se deshace el plato, ese ingrediente puede volver a la despensa sin estar comprado.
 - No hecho, a propósito: subir a una cuenta un ciclo armado en modo local. El menú semanal anterior sí puede sembrar el primer ciclo.
@@ -131,7 +132,7 @@
   - Cada ejercicio muestra series y repeticiones, se marca como hecho y pasa al siguiente. Se pueden cambiar ejercicios.
   - **Rutina inicial por persona** (Kevin, 24/12): parte de su nivel, sus logros y su meta.
   - **Variación cada 4 semanas** (Kevin, 24/12): cambios pequeños, no totales. Propuesta: conservar los ejercicios principales para poder medir el progreso y alternar algunos accesorios, agarres o rangos de repeticiones. Documentar la fuente en `docs/` antes de implementarlo.
-  - **Condiciones médicas (por definir)**: Kevin quiere que se tengan en cuenta. Hoy `AGENTS.md` no permite generar rutinas específicas para condiciones de salud. Propuesta: usarlas solo para excluir ejercicios o pedir el visto bueno de un profesional, nunca para prescribir.
+  - **Condiciones médicas** (Kevin, 24/12): se tienen en cuenta solo para excluir ejercicios o pedir el visto bueno de un profesional, nunca para prescribir.
   - Las metas de habilidad (como la primera dominada) dejan de verse para todos: son opcionales y cada persona las activa.
   - Seguridad: rutinas generales basadas en guías públicas, con las fuentes citadas en `docs/`. Se respetan los ejercicios marcados como restringidos o no tolerados. Si aparece dolor irradiado, hormigueo o debilidad, se detiene la sesión. No se adaptan rutinas a condiciones de salud.
 - 🟡 **CP-05** ~~Repo en GitHub y publicación en `kevingarzon.com/bettertogether/`~~ hecho el 18/12 (con PWA básica y latido de Supabase) · correo propio con Resend (dominio comprado en Porkbun: registros DNS) para usar las plantillas con marca ya listas en `supabase/templates/` (confirmar cuenta y recuperar clave, con código de 6 dígitos) y reactivar «Confirm email» · cintura y medidas con tendencia (el peso con historia llega en CP-03a) · check-in semanal · PWA con modo sin conexión
