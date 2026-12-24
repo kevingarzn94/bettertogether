@@ -1,4 +1,4 @@
-// Recetario: 8 cocinas × (desayuno, almuerzo, cena) y, desde CP-04b, más opciones por comida para armar ciclos de hasta 30 días.
+// Recetario: 8 cocinas × (desayuno, almuerzo, cena) y, desde CP-04b, más opciones por comida (20 de cada una) para armar ciclos de hasta 30 días.
 // Platos reales, máximo 20 minutos, ingredientes fáciles de conseguir en Colombia.
 // Porción base para 1 persona; gramos crudos de la parte que se come. «Sal y pimienta al gusto» no se cuenta.
 import type { Receta } from './recetas.ts';
@@ -89,7 +89,7 @@ export const RECETAS: Receta[] = [
     etiquetas: ['sin gluten'] },
 
   // Mediterránea
-  { id: 'tostada-hummus', nombre: 'Tostadas con hummus, tomate y huevo', cocina: 'mediterranea', comida: 'desayuno', minutos: 10,
+  { id: 'tostada-hummus', nombre: 'Tostadas con hummus, pepino y huevo', cocina: 'mediterranea', comida: 'desayuno', minutos: 10,
     ingredientes: [{ id: 'pan-integral', gramos: 60 }, { id: 'hummus', gramos: 30 }, { id: 'pepino', gramos: 50 }, { id: 'huevo', gramos: 100 }, { id: 'espinaca', gramos: 20 }],
     pasos: ['Tuesta el pan y úntalo con hummus.', 'Haz los huevos a la plancha.', 'Arma con espinaca, pepino en rodajas y huevo.'],
     etiquetas: ['vegetariana'] },
@@ -214,4 +214,63 @@ export const RECETAS: Receta[] = [
     ingredientes: [{ id: 'tilapia', gramos: 140 }, { id: 'calabacin', gramos: 120 }, { id: 'tomate', gramos: 60 }, { id: 'limon', gramos: 10 }, { id: 'ajo', gramos: 3 }, { id: 'aceite-oliva', gramos: 4.5 }, { id: 'pan-integral', gramos: 30 }],
     pasos: ['Pon el calabacín y el tomate en rodajas sobre papel de horno; encima el pescado con ajo, limón, aceite y sal.', 'Cierra el paquete y hornea a 200 °C 12–14 minutos.', 'Sirve con el pan.'],
     etiquetas: [] },
+
+  // ───────────── 24/12/2026: hasta 20 opciones por comida ─────────────
+  // Desayunos
+  { id: 'avena-fruta', nombre: 'Avena caliente con banano y fresa', cocina: 'colombiana', comida: 'desayuno', minutos: 10,
+    ingredientes: [{ id: 'avena', gramos: 45 }, { id: 'leche', gramos: 240 }, { id: 'banano', gramos: 50 }, { id: 'fresa', gramos: 60 }],
+    pasos: ['Cocina la avena con la leche, una pizca de sal y canela a fuego bajo 6 minutos, revolviendo.', 'Déjala reposar 1 minuto para que espese.', 'Sirve con el banano en rodajas y la fresa picada.'],
+    etiquetas: ['vegetariana'] },
+  { id: 'huevos-rancheros', nombre: 'Huevos rancheros con fríjol', cocina: 'mexicana', comida: 'desayuno', minutos: 15,
+    ingredientes: [{ id: 'tortilla', gramos: 50 }, { id: 'huevo', gramos: 100 }, { id: 'tomate', gramos: 120 }, { id: 'cebolla', gramos: 30 }, { id: 'ajo', gramos: 3 }, { id: 'frijol-negro', gramos: 60 }, { id: 'cilantro', gramos: 4 }, { id: 'aceite', gramos: 4.5 }],
+    pasos: ['Licúa tomate, cebolla y ajo; cocina la salsa 6 minutos con la mitad del aceite.', 'Calienta el fríjol escurrido y las tortillas.', 'Haz los huevos fritos con el resto del aceite.', 'Pon los huevos sobre las tortillas, báñalos con la salsa y sirve con el fríjol y cilantro.'],
+    etiquetas: ['vegetariana', 'sin gluten'] },
+  { id: 'quinua-leche', nombre: 'Quinua con leche, banano y fresa', cocina: 'peruana', comida: 'desayuno', minutos: 20,
+    ingredientes: [{ id: 'quinua', gramos: 40 }, { id: 'leche', gramos: 240 }, { id: 'banano', gramos: 50 }, { id: 'fresa', gramos: 60 }],
+    pasos: ['Lava la quinua y cocínala en agua con canela 12 minutos; escúrrela.', 'Agrega la leche y cocina a fuego bajo 5 minutos, revolviendo.', 'Sirve con el banano en rodajas y la fresa picada.'],
+    etiquetas: ['vegetariana', 'sin gluten'] },
+  { id: 'cilbir', nombre: 'Çılbır: huevos turcos con yogur', cocina: 'mediterranea', comida: 'desayuno', minutos: 12,
+    ingredientes: [{ id: 'huevo', gramos: 100 }, { id: 'yogur-griego', gramos: 120 }, { id: 'ajo', gramos: 1.5 }, { id: 'aceite-oliva', gramos: 4.5 }, { id: 'pan-integral', gramos: 30 }],
+    pasos: ['Mezcla el yogur a temperatura ambiente con el ajo rallado y sal; extiéndelo en el plato.', 'Cocina los huevos sin cáscara en agua que apenas hierva, 3 a 4 minutos.', 'Entibia el aceite con paprika 30 segundos.', 'Pon los huevos sobre el yogur, rocía el aceite y sirve con el pan tostado.'],
+    etiquetas: ['vegetariana'] },
+
+  // Almuerzos
+  { id: 'pasta-champinon', nombre: 'Pasta con champiñones y espinaca', cocina: 'italiana', comida: 'almuerzo', minutos: 20,
+    ingredientes: [{ id: 'pasta', gramos: 75 }, { id: 'champinon', gramos: 120 }, { id: 'espinaca', gramos: 40 }, { id: 'mozzarella', gramos: 40 }, { id: 'ajo', gramos: 3 }, { id: 'aceite-oliva', gramos: 9 }],
+    pasos: ['Cocina la pasta según el empaque; guarda media taza del agua.', 'Dora los champiñones en láminas con el aceite 6 minutos; agrega el ajo.', 'Suma la espinaca hasta que se marchite.', 'Mezcla con la pasta, el queso y un poco del agua de cocción.'],
+    etiquetas: ['vegetariana'] },
+  { id: 'bibimbap', nombre: 'Bibimbap de res y huevo', cocina: 'oriental', comida: 'almuerzo', minutos: 20,
+    ingredientes: [{ id: 'arroz', gramos: 60 }, { id: 'res', gramos: 90 }, { id: 'huevo', gramos: 50 }, { id: 'zanahoria', gramos: 40 }, { id: 'espinaca', gramos: 40 }, { id: 'champinon', gramos: 40 }, { id: 'pepino', gramos: 40 }, { id: 'ajo', gramos: 3 }, { id: 'soya', gramos: 16 }, { id: 'aceite', gramos: 4.5 }],
+    pasos: ['Cocina el arroz.', 'Saltea la carne en tiras finas con ajo y soya 3 minutos; resérvala.', 'Saltea por separado la zanahoria en tiras, los champiñones y la espinaca, 1 a 2 minutos cada uno.', 'Haz el huevo frito.', 'Sirve el arroz en un tazón con todo encima por grupos y el pepino en tiras; mezcla al comer.'],
+    etiquetas: [] },
+  { id: 'tallarin-saltado', nombre: 'Tallarín saltado de pollo', cocina: 'peruana', comida: 'almuerzo', minutos: 20,
+    ingredientes: [{ id: 'pasta', gramos: 75 }, { id: 'pechuga', gramos: 120 }, { id: 'cebolla', gramos: 60 }, { id: 'tomate', gramos: 60 }, { id: 'pimenton', gramos: 40 }, { id: 'ajo', gramos: 3 }, { id: 'soya', gramos: 16 }, { id: 'cilantro', gramos: 4 }, { id: 'aceite', gramos: 4.5 }],
+    pasos: ['Cocina la pasta según el empaque.', 'Saltea el pollo en tiras a fuego alto 5 minutos.', 'Agrega ajo, cebolla, pimentón y tomate en tiras; saltea 3 minutos.', 'Suma la pasta y la salsa de soya; mezcla 1 minuto y termina con cilantro.'],
+    etiquetas: [] },
+  { id: 'ensalada-nizarda', nombre: 'Ensalada nizarda de atún', cocina: 'mediterranea', comida: 'almuerzo', minutos: 20,
+    ingredientes: [{ id: 'atun', gramos: 100 }, { id: 'papa', gramos: 150 }, { id: 'huevo', gramos: 50 }, { id: 'tomate', gramos: 80 }, { id: 'lechuga', gramos: 50 }, { id: 'cebolla', gramos: 15 }, { id: 'limon', gramos: 10 }, { id: 'aceite-oliva', gramos: 9 }],
+    pasos: ['Cocina la papa en cubos en agua con sal 12 minutos.', 'En otra olla, cocina el huevo 9 minutos y pélalo.', 'Mezcla limón, aceite y sal.', 'Sirve la lechuga con papa, tomate en cascos, cebolla, atún y huevo; rocía el aderezo.'],
+    etiquetas: ['sin gluten'] },
+
+  // Cenas
+  { id: 'minestrone', nombre: 'Minestrone con garbanzo y pasta', cocina: 'italiana', comida: 'cena', minutos: 20,
+    ingredientes: [{ id: 'garbanzo', gramos: 100 }, { id: 'pasta', gramos: 30 }, { id: 'zanahoria', gramos: 50 }, { id: 'calabacin', gramos: 80 }, { id: 'tomate', gramos: 100 }, { id: 'cebolla', gramos: 40 }, { id: 'ajo', gramos: 3 }, { id: 'espinaca', gramos: 30 }, { id: 'aceite-oliva', gramos: 4.5 }],
+    pasos: ['Sofríe cebolla, ajo y zanahoria en cubos pequeños 4 minutos.', 'Agrega tomate picado, garbanzo escurrido y 2 tazas de agua; hierve 3 minutos.', 'Suma la pasta corta y el calabacín; cocina 9 minutos.', 'Apaga, agrega la espinaca y ajusta la sal.'],
+    etiquetas: ['vegetariana'] },
+  { id: 'fakes', nombre: 'Fakés: sopa griega de lentejas', cocina: 'griega', comida: 'cena', minutos: 20,
+    ingredientes: [{ id: 'lenteja', gramos: 70 }, { id: 'zanahoria', gramos: 50 }, { id: 'cebolla', gramos: 40 }, { id: 'tomate', gramos: 60 }, { id: 'ajo', gramos: 3 }, { id: 'feta', gramos: 20 }, { id: 'aceite-oliva', gramos: 4.5 }],
+    pasos: ['Sofríe cebolla, zanahoria y ajo picados 4 minutos.', 'Agrega el tomate, la lenteja roja, orégano, laurel y 2 tazas y media de agua.', 'Cocina 14 minutos, hasta que la lenteja esté blanda.', 'Sirve con el feta desmoronado.'],
+    etiquetas: ['vegetariana', 'sin gluten'] },
+  { id: 'quinoto-champinon', nombre: 'Quinoto de champiñones', cocina: 'peruana', comida: 'cena', minutos: 20,
+    ingredientes: [{ id: 'quinua', gramos: 60 }, { id: 'champinon', gramos: 120 }, { id: 'cebolla', gramos: 30 }, { id: 'ajo', gramos: 3 }, { id: 'leche', gramos: 60 }, { id: 'mozzarella', gramos: 30 }, { id: 'aceite-oliva', gramos: 4.5 }],
+    pasos: ['Lava la quinua y cocínala 14 minutos; escúrrela.', 'Dora los champiñones con cebolla y ajo 6 minutos.', 'Agrega la quinua y la leche; revuelve 2 minutos.', 'Apaga y mezcla el queso hasta que quede cremoso.'],
+    etiquetas: ['vegetariana', 'sin gluten'] },
+  { id: 'tortilla-papa', nombre: 'Tortilla española de papa con ensalada', cocina: 'mediterranea', comida: 'cena', minutos: 20,
+    ingredientes: [{ id: 'huevo', gramos: 100 }, { id: 'papa', gramos: 150 }, { id: 'cebolla', gramos: 40 }, { id: 'lechuga', gramos: 40 }, { id: 'tomate', gramos: 50 }, { id: 'aceite-oliva', gramos: 9 }],
+    pasos: ['Corta la papa en láminas muy finas y cocínala con la cebolla y el aceite en sartén tapado 10 minutos.', 'Mézclalas con los huevos batidos y sal.', 'Cuaja a fuego medio 4 minutos, voltea con un plato y cocina 2 más.', 'Sirve con la lechuga y el tomate.'],
+    etiquetas: ['vegetariana', 'sin gluten'] },
+  { id: 'curry-huevo', nombre: 'Curry de huevo con arroz', cocina: 'india', comida: 'cena', minutos: 20,
+    ingredientes: [{ id: 'huevo', gramos: 100 }, { id: 'arroz', gramos: 45 }, { id: 'tomate', gramos: 100 }, { id: 'cebolla', gramos: 50 }, { id: 'ajo', gramos: 3 }, { id: 'jengibre', gramos: 2 }, { id: 'curry', gramos: 3 }, { id: 'yogur', gramos: 30 }, { id: 'cilantro', gramos: 4 }, { id: 'aceite', gramos: 4.5 }],
+    pasos: ['Cocina el arroz.', 'En otra olla, cocina los huevos 9 minutos y pélalos.', 'Sofríe cebolla, ajo y jengibre 4 minutos; agrega curry y tomate y cocina 6 minutos con un poco de agua.', 'Apaga, mezcla el yogur, suma los huevos partidos y termina con cilantro.'],
+    etiquetas: ['vegetariana', 'sin gluten'] },
 ];

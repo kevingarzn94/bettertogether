@@ -33,26 +33,39 @@ Un plato sin foto adecuada muestra su ícono.
 | Frittata de espinaca y mozzarella | [Dedda 71](https://commons.wikimedia.org/wiki/File:Frittata2.jpg) | Wikimedia Commons | [CC BY 3.0 (recortada)](https://creativecommons.org/licenses/by/3.0) |
 | Egg bhurji (revuelto indio) con pan | [Surya3944](https://commons.wikimedia.org/wiki/File:Home_made_Egg_Bhurji.jpg) | Wikimedia Commons | [CC BY-SA 4.0 (recortada)](https://creativecommons.org/licenses/by-sa/4.0) |
 | Tilapia sudada con arroz | [MiguelAlanCS](https://commons.wikimedia.org/wiki/File:Sudado_de_pescado_Madrid.jpg) | Wikimedia Commons | [CC BY-SA 4.0 (recortada)](https://creativecommons.org/licenses/by-sa/4.0) |
+| Bibimbap de res y huevo | [Nikolay Smeh](https://unsplash.com/photos/egg-on-white-ceramic-plate-gPpbFaEkl00) | Unsplash | [Licencia Unsplash](https://unsplash.com/license) |
+| Huevos rancheros con fríjol | [Paul Hanaoka](https://unsplash.com/photos/egg-and-vegetable-dish-on-white-ceramic-plate-mkOpQDcFrx0) | Unsplash | [Licencia Unsplash](https://unsplash.com/license) |
+| Çılbır: huevos turcos con yogur | [Andy Li](https://commons.wikimedia.org/wiki/File:%C3%87%C4%B1lb%C4%B1r_-_Cafe_Rust_2025-03-31.jpg) | Wikimedia Commons | [CC0 (recortada)](https://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| Avena caliente con banano y fresa | [Ellie Ellien](https://unsplash.com/photos/person-holding-stainless-steel-spoon-and-round-brown-bowl-with-food-EOeTbsroT_I) | Unsplash | [Licencia Unsplash](https://unsplash.com/license) |
+| Tortilla española de papa con ensalada | [Manuel Torres Garcia](https://unsplash.com/photos/a-table-topped-with-bowls-of-food-and-a-pie-zKYPfn7j8eU) | Unsplash | [Licencia Unsplash](https://unsplash.com/license) |
+| Curry de huevo con arroz | [Kalindu Waranga](https://unsplash.com/photos/three-eggs-in-a-rich-spicy-indian-curry-h51fYRG2p30) | Unsplash | [Licencia Unsplash](https://unsplash.com/license) |
+| Chilaquiles rojos con huevo | [Jason Leung](https://unsplash.com/photos/a-plate-of-nachos-with-a-fried-egg-on-top-Pd88r3aLRtY) | Unsplash | [Licencia Unsplash](https://unsplash.com/license) |
+| Tallarín saltado de pollo | [Frank Ta](https://unsplash.com/photos/chicken-stir-fry-noodles-on-white-plate-jsL4jiHgL6M) | Unsplash | [Licencia Unsplash](https://unsplash.com/license) |
+| Fakés: sopa griega de lentejas | [Andy Li](https://commons.wikimedia.org/wiki/File:Fakes_-_Kouzina_2025-06-02.jpg) | Wikimedia Commons | [CC0 (recortada)](https://creativecommons.org/publicdomain/zero/1.0/deed.en) |
+| Omelette masala con pan | [Sutapa Pal](https://commons.wikimedia.org/wiki/File:Bread_Omellete-Noida-UP-SP007.jpg) | Wikimedia Commons | [CC BY-SA 4.0 (recortada)](https://creativecommons.org/licenses/by-sa/4.0) |
+| Pollo souvlaki con ensalada griega y pan árabe | [Orderinchaos](https://commons.wikimedia.org/wiki/File:Chicken_souvlaki_at_Hellenic_2.jpg) | Wikimedia Commons | [CC BY-SA 4.0 (recortada)](https://creativecommons.org/licenses/by-sa/4.0) |
 
 ## Platos sin foto
 
-- Pollo guisado con arroz y ensalada
-- Arepa con queso campesino, huevo y aguacate
-- Tacos de pollo con pico de gallo
-- Bowl de fríjol negro, arroz y maíz
-- Ensalada caprese con huevo y pan
-- Pollo souvlaki con ensalada griega y pan árabe
-- Ensalada tibia de quinua con pollo
-- Tostadas con hummus, tomate y huevo
-- Tilapia a la plancha con papa y ensalada (candidata descartada: es un pescado entero, no filete de tilapia)
-- Omelette masala con pan
+- Pollo guisado con arroz y ensalada (sin candidata: lo encontrado era pollo asado o ensaladas)
+- Arepa con queso campesino, huevo y aguacate (sin candidata con arepa, queso, huevo y aguacate a la vez)
+- Tacos de pollo con pico de gallo (candidata descartada: tacos de pollo con cebolla y cilantro, sin el tomate del pico de gallo)
+- Bowl de fríjol negro, arroz y maíz (candidatas descartadas: llevan carne, plátano u otros granos)
+- Ensalada caprese con huevo y pan (las caprese encontradas no llevan huevo)
+- Ensalada tibia de quinua con pollo (candidatas descartadas: el grano no es quinua o no llevan pollo)
+- Tostadas con hummus, pepino y huevo (candidata descartada: tostada con pepino y huevo donde no se reconoce el hummus)
+- Tilapia a la plancha con papa y ensalada (candidatas descartadas: pescados enteros u otras guarniciones)
 - Calentado de fríjol con huevo y arepa (candidata descartada: trae carne de cerdo y no huevo)
-- Chilaquiles rojos con huevo (candidata descartada: lleva chorizo)
-- Molletes de fríjol y queso con pico de gallo (candidata descartada: lleva jamón)
-- Lomo de cerdo a la plancha con arroz, maduro y ensalada
-- Pasta al tonno (atún y tomate)
-- Quesadillas de champiñón y espinaca
-- Pollo a la pizzaiola con calabacín
-- Causa limeña de atún (candidata descartada: lleva pescado apanado, no atún)
-- Salmón a la plancha con ensalada de pepino y yogur (candidata descartada: lleva aguacate y no pepino)
-- Tilapia en papillote con calabacín y tomate (candidata descartada: es un pescado entero con papa, sin tomate ni calabacín claros)
+- Molletes de fríjol y queso con pico de gallo (candidatas descartadas: una lleva jamón y otra no trae pico de gallo)
+- Lomo de cerdo a la plancha con arroz, maduro y ensalada (sin candidata con cerdo, arroz y maduro)
+- Pasta al tonno (atún y tomate) (candidatas descartadas: no se puede confirmar que sea atún)
+- Quesadillas de champiñón y espinaca (candidatas descartadas: el relleno es carne o no se ve)
+- Pollo a la pizzaiola con calabacín (sin candidata con pollo, tomate, queso y calabacín)
+- Salmón a la plancha con ensalada de pepino y yogur (candidatas descartadas: llevan aguacate u otras guarniciones, sin pepino ni yogur)
+- Tilapia en papillote con calabacín y tomate (candidatas descartadas: pescado entero, o en papillote con otras verduras)
+- Quinua con leche, banano y fresa (candidatas descartadas: son de avena o chía, o llevan otras frutas)
+- Pasta con champiñones y espinaca (candidatas descartadas: una lleva salvia y no espinaca; otra trae trozos que pueden ser tocineta)
+- Ensalada nizarda de atún (candidata descartada: atún con huevo y tomate, pero sin papa)
+- Quinoto de champiñones (candidata descartada: su página la describe como risotto)
+- Minestrone con garbanzo y pasta (candidata descartada: lleva arvejas y repollo, sin garbanzo)
+- Causa limeña de atún (candidata descartada: en forma de bola, sin aguacate ni huevo)
