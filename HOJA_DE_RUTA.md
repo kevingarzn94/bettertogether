@@ -146,7 +146,7 @@
 **Fase 3 · Coach y motivación**: retos y XP sin culpa · notificaciones · recalibración por tendencias con aprobación · coach con IA (con consentimiento) · exportar/importar · evaluar app Android/iOS o marca propia
 
 ## Bitácora (últimas 5)
-- **24/12/2026 · 60 recetas y 38 fotos**: 13 recetas y 11 fotos nuevas, revisadas una por una; prompts para el resto en `docs/prompts-fotos.md`. Ideas para el menú: favoritos y «no repetir», platos nuevos cada mes, recetas propias y filtros.
+- **24/12/2026 · 60 recetas y 38 fotos** (publicado): 13 recetas y 11 fotos nuevas, revisadas una por una; prompts para el resto en `docs/prompts-fotos.md`. Preferencias al armar el ciclo (rápidos, vegetarianos y cocinas; local, sin publicar): ordenan primero, no esconden. Ideas: favoritos (requiere tabla), platos nuevos cada mes, recetas propias; faltan almuerzos vegetarianos (hay 2) y desayunos sin huevo (hay 4 vegetarianos).
 - **24/12/2026 · CP-04c, Movimiento** (publicado):
   - Ejercicios en 3D con el maniquí de MakeHuman y movimientos propios: girar, pausar, lento, recorrer a mano y músculos en lima. Usa sexo, estatura y peso del perfil.
   - Rutina por persona: días, lugar, tiempo, experiencia, logros, zonas por cuidar y meta de habilidad opcional. Cambio pequeño cada 4 semanas.

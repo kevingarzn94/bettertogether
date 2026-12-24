@@ -15,7 +15,7 @@ import { formatoPeso } from '@core/mercado.ts';
 import {
   DIAS_CICLO, claveCocinado, cicloCompleto, despensaVisible, diaListo, diasListos, fechaDelDia, indiceDeHoy, opciones,
   pedidoDePlato, primerDiaPendiente, receta as recetaDe, textoFecha, unidadesAprox,
-  type CicloHogar, type DiasCiclo, type MotivoFaltante,
+  MINUTOS_RAPIDO, esVegetariana, type CicloHogar, type DiasCiclo, type Filtros, type MotivoFaltante,
 } from '@core/ciclo.ts';
 
 const nombreCocina = (c: Cocina) => COCINAS.find(x => x.id === c)?.nombre ?? c;
@@ -120,7 +120,10 @@ function ArmarCiclo({ ciclo, perfiles, lectura }: { ciclo: CicloHogar; perfiles:
   const [ajustes, setAjustes] = useState(false);
   const listos = diasListos(ciclo);
   const completo = cicloCompleto(ciclo);
-  const filtros = { evitar, cocinas };
+  const [rapidos, setRapidos] = useState(false);
+  const [vegetarianos, setVegetarianos] = useState(false);
+  const filtros = { evitar, cocinas, rapidos, vegetarianos };
+  const conGustos = cocinas.length > 0 || rapidos || vegetarianos;
   const d = Math.min(dia, ciclo.dias - 1);
 
   const generar = () => {
@@ -179,13 +182,17 @@ function ArmarCiclo({ ciclo, perfiles, lectura }: { ciclo: CicloHogar; perfiles:
 
       <Tarjeta ancha className="revela" style={{ '--i': 2 } as CSSProperties} aria-labelledby="cocinas-filtro">
         <h2 id="cocinas-filtro" className="subtitulo subtitulo--seccion">¿Qué les <em>provoca</em>?</h2>
+        <div className="chips chips--gustos" role="group" aria-label="Tipo de plato">
+          <button type="button" className="chip chip--boton chip--chico" aria-pressed={rapidos} onClick={() => setRapidos(!rapidos)}>Rápidos: {MINUTOS_RAPIDO} min o menos</button>
+          <button type="button" className="chip chip--boton chip--chico" aria-pressed={vegetarianos} onClick={() => setVegetarianos(!vegetarianos)}>Vegetarianos</button>
+        </div>
         <div className="chips" role="group" aria-label="Cocinas de las opciones">
           {COCINAS.map(c => (
             <button key={c.id} type="button" className="chip chip--boton chip--chico" aria-pressed={cocinas.includes(c.id)}
               onClick={() => setCocinas(l => (l.includes(c.id) ? l.filter(x => x !== c.id) : [...l, c.id]))}>{c.nombre}</button>
           ))}
         </div>
-        <p className="nota">{cocinas.length ? 'Las opciones muestran primero estas cocinas.' : 'Sin filtro: opciones de todas las cocinas.'}
+        <p className="nota">{conGustos ? 'Lo que les provoca sale primero; si hay pocos platos así, se completa con otros para no repetir tanto.' : 'Sin preferencias: opciones de todas las cocinas.'}
           {evitar.length > 0 && <> Se evitan recetas con {evitar.map(id => ingrediente(id).nombre.toLowerCase()).join(', ')}.</>}</p>
       </Tarjeta>
 
@@ -237,7 +244,7 @@ function TiraDias({ ciclo, dia, alElegir, marca }: { ciclo: CicloHogar; dia: num
 
 /** Una comida del día: el plato elegido o las opciones para elegir. */
 function ElegirComida({ ciclo, d, comida, nombre, filtros, lectura }: {
-  ciclo: CicloHogar; d: number; comida: TComida; nombre: string; filtros: { evitar: string[]; cocinas: Cocina[] }; lectura: boolean;
+  ciclo: CicloHogar; d: number; comida: TComida; nombre: string; filtros: Filtros; lectura: boolean;
 }) {
   const elegida = recetaDe(ciclo.menu[d]?.[comida]);
   const [abierta, setAbierta] = useState(!elegida);
@@ -271,7 +278,7 @@ function ElegirComida({ ciclo, d, comida, nombre, filtros, lectura }: {
                 <button type="button" className="opcion-plato" aria-pressed={elegida?.id === r.id} disabled={lectura}
                   onClick={() => { enfocar.current = true; elegirPlatoCiclo(d, comida, r.id); setAbierta(false); setTodas(false); }}>
                   <FotoPlato receta={r} tam="mini" />
-                  <span className="opcion-plato__texto"><strong>{r.nombre}</strong><small>{nombreCocina(r.cocina)} · {r.minutos} min</small></span>
+                  <span className="opcion-plato__texto"><strong>{r.nombre}</strong><small>{nombreCocina(r.cocina)} · {r.minutos} min{esVegetariana(r) && ' · vegetariano'}</small></span>
                 </button>
               </li>
             ))}

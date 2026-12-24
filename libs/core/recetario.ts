@@ -8,7 +8,7 @@ export const RECETAS: Receta[] = [
   { id: 'pericos-arepa', nombre: 'Huevos pericos con arepa', cocina: 'colombiana', comida: 'desayuno', minutos: 12,
     ingredientes: [{ id: 'huevo', gramos: 100 }, { id: 'tomate', gramos: 40 }, { id: 'cebolla-larga', gramos: 15 }, { id: 'arepa', gramos: 80 }, { id: 'aceite', gramos: 4.5 }],
     pasos: ['Pica el tomate y la cebolla larga.', 'Sofríe 3 minutos en el aceite.', 'Agrega los huevos batidos y revuelve a fuego bajo.', 'Asa la arepa y sirve.'],
-    etiquetas: ['sin gluten'] },
+    etiquetas: ['vegetariana', 'sin gluten'] },
   { id: 'pollo-guisado', nombre: 'Pollo guisado con arroz y ensalada', cocina: 'colombiana', comida: 'almuerzo', minutos: 20,
     ingredientes: [{ id: 'pechuga', gramos: 130 }, { id: 'arroz', gramos: 60 }, { id: 'tomate', gramos: 40 }, { id: 'cebolla', gramos: 40 }, { id: 'zanahoria', gramos: 40 }, { id: 'lechuga', gramos: 50 }, { id: 'aceite', gramos: 4.5 }],
     pasos: ['Pon el arroz a cocinar.', 'Dora el pollo en cubos con el aceite.', 'Agrega tomate, cebolla y zanahoria rallada; tapa 10 minutos.', 'Sirve con arroz y lechuga.'],

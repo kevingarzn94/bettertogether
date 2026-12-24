@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   ajustarDias, cicloCompleto, cicloDesdeMenu, cocinar, comprar, completar, conFaltante, deshacerCocinado, diasListos, elegirPlato,
   fechaDelDia, generarMercado, gramosAlComprar, indiceDeHoy, itemsDelMercado, limpiarCiclo, limpiarFaltantes, marcarTenidos,
-  nuevoCiclo, opciones, pedidoDePlato, primerDiaPendiente, receta, unidadesAprox, type CicloHogar, type Faltante,
+  coincide, esVegetariana, nuevoCiclo, opciones, pedidoDePlato, primerDiaPendiente, receta, unidadesAprox, type CicloHogar, type Faltante,
 } from './ciclo.ts';
 import { generarMenu } from './menu.ts';
 import { INGREDIENTES, contiene } from './recetas.ts';
@@ -198,4 +198,38 @@ test('datos guardados: limpia ciclos y faltantes rotos sin perder lo válido', (
 test('todas las recetas usan ingredientes del catálogo (para que el mercado y la despensa las entiendan)', () => {
   for (const r of RECETAS) for (const i of r.ingredientes) assert.ok(INGREDIENTES[i.id], `${r.id}: ${i.id}`);
   assert.equal(gramosAlComprar({ gramosCompra: null, gramos: 12.34 } as never), 12.3);
+});
+
+test('gustos: lo que coincide sale primero y nada se esconde', () => {
+  const c = nuevoCiclo('g', 7, '2026-12-21');
+  for (const f of [{ evitar: [], rapidos: true }, { evitar: [], vegetarianos: true }, { evitar: [], cocinas: ['italiana' as const], vegetarianos: true }]) {
+    const lista = opciones(c, 0, 'cena', f);
+    assert.equal(lista.length, opciones(c, 0, 'cena', { evitar: [] }).length);
+    const primeraQueNo = lista.findIndex(r => !coincide(r, f));
+    assert.ok(primeraQueNo > 0);
+    assert.ok(lista.slice(primeraQueNo).every(r => !coincide(r, f)));
+  }
+});
+
+test('gustos con pocos platos: el ciclo se completa sin llenarse de los mismos y respeta lo que no comen', () => {
+  const f = { evitar: ['huevo'], vegetarianos: true };
+  const c = completar(nuevoCiclo('g', 30, '2026-12-21'), f);
+  assert.ok(cicloCompleto(c));
+  const usos = new Map<string, number>();
+  c.menu.forEach((d, i) => Object.entries(d).forEach(([comida, id]) => {
+    usos.set(id!, (usos.get(id!) ?? 0) + 1);
+    assert.notEqual(id, c.menu[i + 1]?.[comida as 'cena']);
+    assert.ok(!contiene(receta(id)!, ['huevo']));
+  }));
+  for (const comida of ['desayuno', 'almuerzo', 'cena'] as const) {
+    const posibles = opciones(c, 0, comida, f).length;
+    const mayor = Math.max(...[...usos].filter(([id]) => receta(id)!.comida === comida).map(([, n]) => n));
+    assert.ok(mayor <= Math.max(5, Math.ceil(30 / posibles)), `${comida}: ${mayor} veces con ${posibles} posibles`);
+  }
+});
+
+test('la etiqueta «vegetariana» corresponde a los ingredientes', () => {
+  const carnes = ['pechuga', 'contramuslo', 'muslo', 'res', 'cerdo', 'tilapia', 'salmon', 'atun'];
+  carnes.forEach(id => assert.ok(RECETAS.some(r => contiene(r, [id])), id));
+  for (const r of RECETAS) assert.equal(esVegetariana(r), !contiene(r, carnes), r.id);
 });

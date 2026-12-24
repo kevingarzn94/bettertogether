@@ -141,7 +141,13 @@ export function elegirPlato(c: CicloHogar, d: number, comida: Comida, receta: st
   return { ...c, menu };
 }
 
-export interface Filtros { evitar: readonly string[]; cocinas?: readonly Cocina[] }
+/** `evitar` es estricto. Los demás son gustos: ponen primero lo que coincide, sin esconder el resto. */
+export interface Filtros { evitar: readonly string[]; cocinas?: readonly Cocina[]; rapidos?: boolean; vegetarianos?: boolean }
+
+export const MINUTOS_RAPIDO = 15;
+export const esVegetariana = (r: Receta) => r.etiquetas.includes('vegetariana');
+export const coincide = (r: Receta, f: Filtros) =>
+  (!f.cocinas?.length || f.cocinas.includes(r.cocina)) && (!f.rapidos || r.minutos <= MINUTOS_RAPIDO) && (!f.vegetarianos || esVegetariana(r));
 
 /** Hash pequeño y estable: desempata sin que la lista cambie de orden en cada render. */
 function hash(s: string): number {
@@ -153,20 +159,19 @@ function hash(s: string): number {
 /**
  * Opciones para un día y una comida, de la más recomendable a la menos: primero lo que no se comió el día antes
  * ni el después, lo que menos se repite en el ciclo y lo que no repite cocina en el mismo día.
+ * Lo que coincide con los gustos va antes, hasta que se haya usado unas 3 veces en el ciclo: así pocos platos no llenan el mes.
  * Nunca incluye recetas con ingredientes que alguien del hogar no come.
  */
 export function opciones(c: CicloHogar, d: number, comida: Comida, f: Filtros, recetas: Receta[] = RECETAS): Receta[] {
   const permitidas = recetas.filter(r => r.comida === comida && !contiene(r, f.evitar));
-  const conCocina = f.cocinas?.length ? permitidas.filter(r => f.cocinas!.includes(r.cocina)) : permitidas;
-  const pool = conCocina.length ? conCocina : permitidas;
   const usos = new Map<string, number>();
   c.menu.forEach((dia, i) => { if (i !== d) Object.values(dia).forEach(id => id && usos.set(id, (usos.get(id) ?? 0) + 1)); });
   const vecinos = [c.menu[d - 1]?.[comida], c.menu[d + 1]?.[comida]];
   const porId = new Map(recetas.map(r => [r.id, r]));
   const cocinasDelDia = COMIDAS.filter(x => x.id !== comida).map(x => c.menu[d]?.[x.id]).map(id => (id ? porId.get(id)?.cocina : undefined));
   const puntaje = (r: Receta) =>
-    (vecinos.includes(r.id) ? 1000 : 0) + (usos.get(r.id) ?? 0) * 10 + (cocinasDelDia.includes(r.cocina) ? 5 : 0);
-  return [...pool].sort((a, b) => puntaje(a) - puntaje(b) || hash(`${c.id}:${d}:${comida}:${a.id}`) - hash(`${c.id}:${d}:${comida}:${b.id}`));
+    (vecinos.includes(r.id) ? 1000 : 0) + (usos.get(r.id) ?? 0) * 10 + (cocinasDelDia.includes(r.cocina) ? 5 : 0) + (coincide(r, f) ? 0 : 28);
+  return permitidas.sort((a, b) => puntaje(a) - puntaje(b) || hash(`${c.id}:${d}:${comida}:${a.id}`) - hash(`${c.id}:${d}:${comida}:${b.id}`));
 }
 
 /** Completa con la primera opción todo lo que falte (no cambia lo ya elegido). */
