@@ -444,7 +444,7 @@ function Despensa({ lectura }: { lectura: boolean }) {
             ))}
           </ul>
         )}
-        <p className="nota">Es un cálculo: sale de lo comprado menos lo cocinado. Si algo se acabó antes, anótenlo y el siguiente mercado lo tiene en cuenta.</p>
+        <p className="nota">Es un cálculo: sale de lo comprado menos lo cocinado. Si algo se acabó antes, {lectura ? 'avísale a alguien del hogar para que lo anote' : 'anótenlo'} y el siguiente mercado lo tiene en cuenta.</p>
       </Tarjeta>
       <Tarjeta className="revela" aria-labelledby="faltantes">
         <h2 id="faltantes" className="subtitulo">¿Se acabó o <em>faltó</em> algo?</h2>

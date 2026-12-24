@@ -3,7 +3,7 @@
 > Documento vivo y único de continuidad. Mantenerlo corto: estado, decisiones, fases y las últimas 5 entradas de bitácora.
 
 ## 📍 Checkpoint actual
-**24/12/2026 · CP-04b (comida y mercado por ciclos) con fotos en 27 de 47 platos, sin publicar. Faltan la prueba con sesión real contra Supabase y la autorización de Kevin.** CP-04a.2 publicado el 19/12. Último commit: ver `git log`. Para retomar, leer primero «Dónde quedamos» aquí abajo.
+**24/12/2026 · CP-04b (comida y mercado por ciclos) con fotos en 27 de 47 platos, sin publicar. Prueba real contra Supabase ✅. Solo falta la autorización de Kevin para publicar.** CP-04a.2 publicado el 19/12. Último commit: ver `git log`. Para retomar, leer primero «Dónde quedamos» aquí abajo.
 - **CP-01 ✅** Base de la app.
 - **CP-02 ✅** Recetario, porciones, menú del hogar y mercado con datos USDA: 41 de 44 ingredientes con fuente (arepa y queso campesino quedan por verificar a propósito: producto local sin equivalente fiel).
 - **CP-03a ✅** (código) `npm run check` en verde (75 pruebas). Migraciones 0001 a 0004 aplicadas por Kevin (0004 probada en un Postgres local). La prueba de punta a punta en el navegador la hace Kevin al usarla.
@@ -14,7 +14,7 @@
 - **CP-04b 🟡 (19/12)** Ciclos de 7, 15 o 30 días, mercado del ciclo, despensa, faltantes, 47 recetas y unidades aproximadas USDA. Migración 0006 aprobada en el chat y aplicada por Kevin. Detalle en «Dónde quedamos» y en la bitácora.
 - **Dirección visual v2** definida en `docs/direccion-visual.md` con 16 referentes en `private/referentes/`.
 
-**Siguiente paso:** probar CP-04b con sesión real contra Supabase y pedir a Kevin autorización para publicar. En paralelo, corregir los anillos 3D y ponerlos lado a lado con los planos.
+**Siguiente paso:** pedir a Kevin autorización para publicar CP-04b y decidir el ajuste del latido. Después, corregir los anillos 3D y ponerlos lado a lado con los planos.
 
 ## 📌 Dónde quedamos (19/12, 2:30 a. m.)
 **Publicado:** CP-04a.2, en https://kevingarzon.com/bettertogether/. Incluye el laboratorio con 4 maniquíes para elegir, el selector temporal de anillos plano/3D en Inicio, los arreglos visuales, la foto de perfil en JPEG para Safari y los íconos Tabler. Se comprobó que kevingarzon.com quedó igual antes y después (200 · 46.944 bytes · sha256 431b14dcf7e8719a…).
@@ -41,8 +41,11 @@
    - Se descartaron 8 de las 31 candidatas porque no eran el plato (camarón, chorizo, jamón, pescado entero…). Se sumaron 4 de Wikimedia Commons.
    - La búsqueda de Commons estaba saturada y varios platos quedaron sin buscar. Se puede reintentar sin bloquear la publicación.
    - **Envato no se usa aquí**: el conector es de la cuenta de trabajo y el repo es público (las fotos quedarían como archivos sueltos).
-2. **⚠️ Bloqueo (24/12)**: `rtwtsihfknjlgxmbzrkd.supabase.co` no existe en ningún DNS (NXDOMAIN), aunque el latido respondió bien el 22/12. Probablemente el proyecto está pausado; sin confirmar. Mientras siga así, nadie puede entrar con su cuenta en el sitio publicado. Kevin debe revisarlo en el panel de su cuenta personal. La prueba ya está escrita: `node private/pruebas-nube/ciclos-real.mjs <carpeta temporal>` (crea 4 cuentas `bt.prueba.*`; no se alcanzó a crear ninguna).
-   **Prueba con sesión real contra Supabase**: dos cuentas del mismo hogar marcando a la vez, y un invitado que solo lee. Antes de aplicar la 0006, el modo nube mostraba el aviso «falta la migración».
+2. **Prueba con sesión real contra Supabase ✅ (24/12)**, con 4 cuentas inventadas:
+   - Base: 18 de 18. Compras, cocinado y deshacer a la vez cuentan una sola vez; la despensa no baja de cero; el invitado solo lee; una persona ajena y alguien sin sesión no leen ni escriben.
+   - Pantallas: 9 de 9, con tres sesiones (WebKit 390 px y Chromium 1440 px). Se corrigió el texto «Anótenlo» que veía el invitado sin poder anotar.
+   - Guiones en `private/pruebas-nube/`. Los hogares de prueba se borraron; las cuentas `bt.prueba.*` las borra Kevin.
+   - **Pausa de Supabase**: el proyecto estaba pausado por poca actividad y Kevin lo restauró. Su documentación dice que suele bastar con unas pocas consultas al día durante la semana; `latido.yml` hace una cada 3 días. Propuesta: latido diario con varias consultas (no garantiza nada; solo Pro lo garantiza). Tampoco hay copias de seguridad en el panel.
 3. **Capturas con fotos ✅ (24/12)**: Comida a 390 px (WebKit) y 1440 px (Chromium), sin errores ni desbordes, en `private/capturas-04b/`. Falta que Kevin autorice la publicación.
 - Pendiente no urgente (tanto en SQL como en local): si se cocina un plato, luego se desmarca la compra de un ingrediente y después se deshace el plato, ese ingrediente puede volver a la despensa sin estar comprado.
 - No hecho, a propósito: subir a una cuenta un ciclo armado en modo local. El menú semanal anterior sí puede sembrar el primer ciclo.
@@ -142,7 +145,7 @@
 **Fase 3 · Coach y motivación**: retos y XP sin culpa · notificaciones · recalibración por tendencias con aprobación · coach con IA (con consentimiento) · exportar/importar · evaluar app Android/iOS o marca propia
 
 ## Bitácora (últimas 5)
-- **24/12/2026 · fotos de CP-04b**: 27 platos con foto y crédito (`fotos-platos.ts`, `docs/creditos-fotos.md`), revisadas en 390 y 1440 px. Ideas de Kevin para las rutinas anotadas en CP-04c.
+- **24/12/2026 · fotos de CP-04b**: 27 platos con foto y crédito (`fotos-platos.ts`, `docs/creditos-fotos.md`), revisadas en 390 y 1440 px. Supabase restaurado tras una pausa y prueba real superada (18/18 en la base, 9/9 en pantallas). Ideas de Kevin para las rutinas anotadas en CP-04c.
 - **19/12/2026 · CP-04b** (commit, sin publicar):
   - Migración 0006 de ciclos, aprobada en el chat y aplicada por Kevin. Escenarios en `supabase/pruebas/`.
   - Núcleo `ciclo.ts` y almacén v4.

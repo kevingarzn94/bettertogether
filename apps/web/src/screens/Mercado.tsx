@@ -70,7 +70,7 @@ export function Mercado() {
 
           <Tarjeta className="revela" style={{ '--i': 2 } as CSSProperties} aria-labelledby="faltas">
             <h2 id="faltas" className="subtitulo subtitulo--seccion">¿Se acabó o faltó <em>algo</em>?</h2>
-            <p className="texto-suave">Anótenlo: el próximo mercado lo suma y queda la nota para los siguientes ciclos.</p>
+            <p className="texto-suave">{lectura ? 'Avísale a alguien del hogar para que lo anote: el próximo mercado lo suma.' : 'Anótenlo: el próximo mercado lo suma y queda la nota para los siguientes ciclos.'}</p>
             {cambioElMenu && (
               <div className="aviso-linea" role="status">
                 <Icono nombre="info" tam={18} />
