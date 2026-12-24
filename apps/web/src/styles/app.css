@@ -125,15 +125,16 @@ a.marca, a.marca:visited, a.marca:hover { color: var(--marca-texto); text-decora
 .orbita { position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 1.6s var(--ease-out); }
 .orbita.is-lista { opacity: 1; }
 .orbita canvas { width: 100% !important; height: 100% !important; }
-.hero .orbita { inset: -10% -30% 10% 10%; }
 
-.bienvenida { min-height: 100dvh; display: grid; align-items: end; padding: var(--space-16) var(--space-6) calc(var(--space-12) + env(safe-area-inset-bottom)); }
-.bienvenida__escena { position: absolute; inset: -6% -20% 30% -20%; z-index: -1; }
-.bienvenida__escena .orbita { inset: 0; z-index: 0; }
+/* Los aros tienen su propio espacio y nunca pasan por detrás del texto: arriba en pantallas angostas, al lado en las anchas. */
+.bienvenida { min-height: 100dvh; display: grid; grid-template-rows: minmax(clamp(150px, 27svh, 420px), 1fr) auto; gap: var(--space-6);
+  padding: calc(var(--space-6) + env(safe-area-inset-top)) var(--space-6) calc(var(--space-12) + env(safe-area-inset-bottom)); }
+.bienvenida__escena { position: relative; min-width: 0; min-height: 0; }
+.orbita { -webkit-mask-image: radial-gradient(closest-side, #000 86%, transparent); mask-image: radial-gradient(closest-side, #000 86%, transparent); }
+.bienvenida__escena .orbita { z-index: 0; }
 .adelanto { display: none; }
 .bienvenida__contenido { width: min(100%, 760px); margin-inline: auto; position: relative; }
-.bienvenida::after, .hero::after { content: ''; position: absolute; inset: 35% 0 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, transparent, #101010d9 55%); }
-.hero::after { inset: 45% 0 0; }
+.hero::after { content: ''; position: absolute; inset: 45% 0 0; z-index: -1; pointer-events: none; background: linear-gradient(180deg, transparent, #101010d9 55%); }
 .bienvenida__contenido > * { animation: subir var(--duration-enter) var(--ease-out) both; }
 .bienvenida__contenido > :nth-child(2) { animation-delay: 120ms; }
 .bienvenida__contenido > :nth-child(3) { animation-delay: 240ms; }
@@ -527,7 +528,6 @@ input[type="range"] { width: 100%; accent-color: var(--bt-acento); height: 32px;
   .contenido { width: min(100% - 2 * var(--space-8), 1120px); }
   .hero { padding-inline: var(--space-8); min-height: 40vh; }
   .hero__contenido { width: min(100%, 1120px); }
-  .hero .orbita { inset: -20% -6% -10% 38%; }
   .titulo--hero { font-size: clamp(56px, 7vw, 112px); }
 
   .rejilla-accesos { grid-template-columns: repeat(4, 1fr); }
@@ -548,17 +548,32 @@ input[type="range"] { width: 100%; accent-color: var(--bt-acento); height: 32px;
   .contenido, .pie { width: min(100% - 2 * var(--space-12), 1120px); }
   .hero { padding-inline: var(--space-12); }
 }
+/* Dos columnas: escritorio, iPad horizontal y celular acostado */
+@media (min-width: 900px), (min-width: 560px) and (orientation: landscape) and (max-height: 540px) {
+  .bienvenida { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); align-items: center; }
+  .bienvenida__contenido { grid-column: 1; grid-row: 1; width: 100%; margin: 0; }
+  .bienvenida__escena { grid-column: 2; grid-row: 1; width: 100%; height: min(100%, 86svh); min-height: 220px; align-self: center; }
+}
+@media (min-width: 900px) { .bienvenida { padding: var(--space-12) clamp(48px, 6vw, 112px); gap: var(--space-12); } }
+/* Celular acostado: todo más compacto y los aros a la altura de lo que se ve, no de la página completa. */
+@media (min-width: 560px) and (orientation: landscape) and (max-height: 540px) {
+  .bienvenida { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; gap: var(--space-6);
+    padding: calc(var(--space-6) + env(safe-area-inset-top)) calc(var(--space-6) + env(safe-area-inset-right)) var(--space-8) calc(var(--space-6) + env(safe-area-inset-left)); }
+  .bienvenida__escena { align-self: start; height: calc(100svh - 2 * var(--space-6)); min-height: 0; }
+  .bienvenida .titulo--hero { font-size: clamp(38px, 6vw, 52px); }
+  .bienvenida .lead { font-size: 16px; }
+  .bienvenida__acciones .boton { min-height: 48px; padding-inline: 20px; font-size: 16px; }
+  .bienvenida .solo-ancho { display: none; }
+}
 @media (min-width: 900px) {
   /* Bienvenida: texto a la izquierda, escena a la derecha con adelantos flotando */
-  .bienvenida { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; padding: var(--space-16) clamp(48px, 6vw, 112px); }
-  .bienvenida__contenido { grid-column: 1; width: 100%; max-width: 620px; margin: 0; }
-  .bienvenida__escena { inset: 0 0 0 40%; }
-  .bienvenida::after { inset: 0 50% 0 0; background: linear-gradient(90deg, #101010e6 30%, transparent); }
+  .bienvenida__contenido { max-width: 620px; }
   .adelanto { display: grid; gap: 2px; position: absolute; padding: 14px 18px; border-radius: 16px; color: #fff;
-    background: #ffffff14; border: 1px solid #ffffff26; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: #1b161ce6; border: 1px solid #ffffff26; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); z-index: 1;
     animation: flotar 7s ease-in-out infinite; box-shadow: 0 20px 50px -20px #000a; }
   .adelanto span { font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #ffffff99; }
   .adelanto strong { font-weight: 600; }
+  @media (max-height: 540px) { .bienvenida .adelanto { display: none; } }
   .adelanto--uno { top: 22%; left: 12%; }
   .adelanto--dos { top: 48%; right: 8%; animation-delay: -2.3s; }
   .adelanto--tres { bottom: 18%; left: 22%; animation-delay: -4.6s; }
@@ -690,7 +705,13 @@ input[type="range"] { width: 100%; accent-color: var(--bt-acento); height: 32px;
 /* «Invitar a mi hogar» con aire antes de la tira de días (antes quedaba pegado). */
 .inicio-cabeza { min-height: 0; padding-top: calc(var(--space-16) + env(safe-area-inset-top)); padding-bottom: var(--space-8); }
 .inicio-cabeza .titulo--hero { font-size: clamp(40px, 10vw, 72px); margin-bottom: var(--space-4); }
-.inicio-cabeza .orbita { inset: -30% -40% -10% 30%; opacity: .7; }
+/* Saludo: en el celular el texto ocupa todo el ancho, así que va sin aros; desde iPad tienen su columna a la derecha. */
+.inicio-cabeza .orbita { display: none; }
+@media (min-width: 768px) {
+  .inicio-cabeza .hero__contenido { padding-right: clamp(240px, 32%, 380px); }
+  .inicio-cabeza .titulo--hero { font-size: clamp(44px, 6.2vw, 72px); min-width: 0; overflow-wrap: anywhere; }
+  .inicio-cabeza .orbita { display: block; inset: var(--space-4) max(var(--space-8), calc((100% - 1120px) / 2)) var(--space-4) auto; width: clamp(220px, 30%, 360px); }
+}
 .inicio-cabeza__fila { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; }
 .boton--chico { min-height: 44px; padding-inline: 16px; font-size: 15px; }
 .inicio { grid-template-columns: minmax(0, 1fr); grid-template-areas: "semana" "energia" "comidas" "habitos" "lateral"; gap: var(--space-4); padding-top: var(--space-4); }
@@ -902,13 +923,7 @@ input[type="range"] { width: 100%; accent-color: var(--bt-acento); height: 32px;
 @media (max-width: 419px) { .asistente__pie .boton { padding-inline: 20px; } .asistente__pie { gap: var(--space-2); } }
 @media (max-width: 767px) {
   .solo-ancho { display: none; }
-  /* «Nuestro bienestar, a nuestro ritmo»: sobre las partículas no se leía. Pastilla de vidrio oscuro, letra más clara y con más peso. */
-  .bienvenida .eyebrow--claro { display: inline-flex; width: fit-content; padding: 7px 14px; border-radius: var(--radius-pill); color: #fff; font-weight: 600; letter-spacing: .08em; font-size: 11.5px; white-space: nowrap;
-    background: #101010c7; border: 1px solid #ffffff1f; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-  /* Bienvenida: el texto sobre un velo que lo separa de las partículas */
-  .bienvenida::after { inset: 18% 0 0; background: linear-gradient(180deg, transparent, #101010ee 38%, #101010 70%); }
-  .bienvenida__contenido::before { content: ''; position: absolute; inset: calc(-1 * var(--space-6)) calc(-1 * var(--space-6)) calc(-1 * var(--space-12)); z-index: -1; pointer-events: none;
-    background: radial-gradient(120% 70% at 50% 60%, #101010e6 40%, transparent 85%); }
+  .bienvenida .eyebrow--claro { letter-spacing: .1em; font-size: 12px; }
 }
 /* Una sola persona: anillo pequeño al lado de las barras (con dos, como estaba) */
 .energia--sola { grid-template-columns: minmax(96px, 128px) minmax(0, 1fr); gap: var(--space-4); align-items: center; }

@@ -80,7 +80,9 @@ export function Orbita({ intensidad = 1, juntar = false }: { intensidad?: number
         if (!width || !height) return;
         renderer.setSize(width, height, false);
         camara.aspect = width / height;
-        camara.position.z = width < 640 ? 8.6 : 7.2;
+        // Los dos anillos caben completos en su espacio, sea alto o ancho: nunca se cortan ni invaden el texto.
+        const t = Math.tan((42 / 2) * (Math.PI / 180));
+        camara.position.z = Math.max(2.15 / t, 2.75 / (t * camara.aspect));
         camara.updateProjectionMatrix();
       };
       const ro = new ResizeObserver(ajustar);
