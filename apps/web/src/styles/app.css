@@ -981,15 +981,6 @@ input[type="range"] { width: 100%; accent-color: var(--bt-acento); height: 32px;
 .si-falla { display: grid; gap: var(--space-3); justify-items: start; max-width: 560px; margin: var(--space-8) auto; }
 .si-falla p { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 
-/* ── Inicio · comparador temporal de anillos planos y 3D (se quita al decidir) ── */
-.energia.energia--compara { grid-template-columns: minmax(0, 1fr); }
-.energia--compara .energia__anillos .nota { display: block; }
-.anillos-par { width: 100%; max-width: 640px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
-.anillos-par__lado { min-width: 0; display: grid; grid-template-rows: auto 1fr; gap: var(--space-2); justify-items: center; }
-.anillos-par__nombre { margin: 0; font-size: 13px; font-weight: 700; color: var(--bt-texto-suave); }
-.anillos-par__dibujo { width: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center; }
-.energia--compara .anillos-par .anillos { max-width: 82%; max-height: 100%; }
-.energia--compara .anillos-par .anillos3d { max-width: none; aspect-ratio: 4 / 3; }
 .chip--chico span { min-height: 32px; min-width: 48px; justify-content: center; padding: 0 12px; font-size: 13px; }
 /* El área táctil sigue siendo de 44 px aunque el chip se vea chico. */
 .chip--chico { display: inline-flex; align-items: center; min-height: 44px; margin: -6px 0; }
@@ -1014,3 +1005,22 @@ input[type="range"] { width: 100%; accent-color: var(--bt-acento); height: 32px;
 .foto__estado { grid-column: 1 / -1; margin: 0; display: flex; align-items: center; gap: 6px; }
 .foto__estado--error { color: var(--bt-error, #ffb4a8); }
 .boton.is-ocupado { opacity: .7; pointer-events: none; }
+
+/* ── Celebraciones con anillos 3D (día completo, ciclo, hito) ── */
+.celebracion { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: var(--space-6); border: 0; background: radial-gradient(120% 80% at 50% 25%, #2a1a1f 0%, #101010 65%); color: var(--bt-texto); overflow-y: auto; }
+.celebracion[open] { display: grid; animation: celebracion-entra 400ms var(--ease-out); }
+.celebracion::backdrop { background: transparent; }
+.celebracion__caja { margin: auto; width: min(100%, 520px); display: grid; justify-items: center; gap: var(--space-4); text-align: center; }
+.celebracion__anillos { width: 100%; height: min(46svh, 380px); display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; overflow: hidden; }
+.celebracion__lienzo { width: 100%; height: 100%; -webkit-mask-image: radial-gradient(closest-side, #000 70%, transparent); mask-image: radial-gradient(closest-side, #000 70%, transparent); }
+.celebracion__lienzo canvas { display: block; width: 100% !important; height: 100% !important; }
+.celebracion__titulo { margin: 0; font-size: clamp(34px, 8vw, 52px); }
+.celebracion__texto { margin: 0; max-width: 36ch; color: var(--bt-texto-suave); }
+@media (min-width: 560px) and (max-height: 540px) {
+  .celebracion__caja { width: min(100%, 760px); grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto auto 1fr; column-gap: var(--space-8); }
+  .celebracion__anillos { grid-row: 1 / -1; height: calc(100svh - 2 * var(--space-6)); }
+  .celebracion__titulo { font-size: 34px; align-self: end; }
+  .celebracion__caja .boton { align-self: start; }
+}
+@keyframes celebracion-entra { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .celebracion[open] { animation: none; } }

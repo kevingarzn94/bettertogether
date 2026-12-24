@@ -14,7 +14,7 @@
 - **CP-04b 🟡 (19/12)** Ciclos de 7, 15 o 30 días, mercado del ciclo, despensa, faltantes, 47 recetas y unidades aproximadas USDA. Migración 0006 aprobada en el chat y aplicada por Kevin. Detalle en «Dónde quedamos» y en la bitácora.
 - **Dirección visual v2** definida en `docs/direccion-visual.md` con 16 referentes en `private/referentes/`.
 
-**Siguiente paso:** Kevin prueba los anillos en el iPhone y confirma en qué momentos va cada estilo. Después, los maniquíes.
+**Siguiente paso:** publicar los aros sin tapar texto y las celebraciones 3D (en local, falta autorización de Kevin). Después, los maniquíes.
 
 ## 📌 Dónde quedamos (19/12, 2:30 a. m.)
 **Publicado:** CP-04a.2, en https://kevingarzon.com/bettertogether/. Incluye el laboratorio con 4 maniquíes para elegir, el selector temporal de anillos plano/3D en Inicio, los arreglos visuales, la foto de perfil en JPEG para Safari y los íconos Tabler. Se comprobó que kevingarzon.com quedó igual antes y después (200 · 46.944 bytes · sha256 431b14dcf7e8719a…).
@@ -52,7 +52,7 @@
 
 **Decisiones pendientes de Kevin** (en el iPhone):
 - Maniquí (Kevin lo probó el 19/12, 2:40 a. m.): le gusta **MakeHuman**, pero **la ropa pintada se ve mal**; también le sirve **Blender Studio**. **Descartados**: el Mannequin «robot» de Quaternius y el «Superhero», porque no se ven reales. Siguiente paso: mejorar la ropa de MakeHuman (o probarlo sin ropa pintada, con un material neutro de cuerpo completo) y comparar contra Blender Studio con esqueleto. Opciones y licencias en `docs/creditos-3d.md`; no se compró nada.
-- Anillos: a Kevin le gustan **los dos, para momentos distintos (24/12)**. Propuesta por confirmar: planos en el día a día de Inicio y 3D para celebrar (día completo, ciclo terminado, metas). Mientras tanto, **comparador publicado (24/12)**. Inicio muestra a la vez los planos y los 3D, con «Ver cómo se llenan» (llegan al 100 % y vuelven al valor real). Los 3D ahora son una vuelta completa y sólida, con puntas redondeadas y llenado animado. Al confirmar los momentos se quita `ComparadorAnillos` de `Inicio.tsx` (y `.anillos-par` y `.energia--compara` de `app.css`) y los planos recuperan sus cifras adentro.
+- Anillos (decidido por Kevin el 24/12): **planos** en Inicio todos los días, con la cifra adentro; **3D para celebrar** tres momentos: día completo (todas las personas que se ven marcaron sus 3 comidas), ciclo terminado (cerrado desde su último día) e hito propio de «Mi camino». Una sola vez por logro y dispositivo (`libs/core/celebraciones.ts`, `Celebraciones.tsx`). Se celebra completar comidas, nunca calorías. El comparador ya no está.
 - Si la foto de perfil sube bien en el iPhone.
 
 **Pendientes de Kevin, sin apuro:**
@@ -144,6 +144,7 @@
 **Fase 3 · Coach y motivación**: retos y XP sin culpa · notificaciones · recalibración por tendencias con aprobación · coach con IA (con consentimiento) · exportar/importar · evaluar app Android/iOS o marca propia
 
 ## Bitácora (últimas 5)
+- **24/12/2026 · aros y celebraciones** (local, sin publicar): los aros de partículas tienen espacio propio y nunca pasan por detrás del texto (13 tamaños, de 320 a 1920 px, también acostado); en Inicio van sin aros en el celular. Celebraciones 3D en los tres momentos.
 - **24/12/2026 · fotos de CP-04b**: 27 platos con foto y crédito (`fotos-platos.ts`, `docs/creditos-fotos.md`), revisadas en 390 y 1440 px. Supabase restaurado tras una pausa y prueba real superada (18/18 en la base, 9/9 en pantallas). Ideas de Kevin para las rutinas anotadas en CP-04c.
 - **19/12/2026 · CP-04b** (publicado el 24/12):
   - Migración 0006 de ciclos, aprobada en el chat y aplicada por Kevin. Escenarios en `supabase/pruebas/`.

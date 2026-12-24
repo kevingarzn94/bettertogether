@@ -15,6 +15,7 @@ import { primerPaso, vistaSinSesion } from '@core/nube.ts';
 
 // Laboratorio 3D (#/lab-3d, sin enlace en el menú): se carga aparte, con Three.js, solo si se abre.
 import { SiFalla } from './components/SiFalla';
+import { Celebraciones } from './components/Celebraciones';
 const Lab3D = lazy(() => import('./screens/Lab3D'));
 // Comida y Mercado (ciclos, CP-04b) se cargan al abrirlos: Inicio no los necesita.
 const Comida = lazy(() => import('./screens/Comida').then(m => ({ default: m.Comida })));
@@ -165,6 +166,7 @@ function Marco({ ruta, perfil, mio }: { ruta: Ruta; perfil: Parameters<typeof In
         </footer>
       </main>
       <Aviso />
+      <Celebraciones key={mio.id} mio={mio} />
     </div>
   );
 }
