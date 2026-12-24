@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { lazy, Suspense, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import {
   HABITOS, alternarHabito, elegirPerfil, enNube, evitarDelHogar, hoyISO, marcarComida, metaParaPorcion, metasDe, useEstado, yo,
   type ComidaId, type Perfil,
@@ -185,9 +185,9 @@ function Energia({ personas, hoy }: { personas: Perfil[]; hoy: string }) {
   return (
     <Tarjeta className="inicio__energia revela" aria-labelledby="energia" style={{ '--i': 1 } as CSSProperties}>
       <h2 id="energia" className="subtitulo">{personas.length > 1 ? 'Nuestra' : 'Tu'} energía de <em>hoy</em></h2>
-      <div className={`energia${personas.length === 1 ? ' energia--sola' : ''}`}>
+      <div className={`energia${personas.length === 1 ? ' energia--sola' : ''} energia--compara`}>
         <figure className="energia__anillos">
-          <AnillosConSelector personas={anillos} etiqueta={aria} />
+          <ComparadorAnillos personas={anillos} etiqueta={aria} />
           <figcaption className="nota">Lo que le queda a cada quien para hoy. Se descuenta al marcar «Lo comí».</figcaption>
         </figure>
         <div className="energia__personas">
@@ -215,46 +215,39 @@ function Energia({ personas, hoy }: { personas: Perfil[]; hoy: string }) {
   );
 }
 
-// SELECTOR TEMPORAL «Anillos: plano / 3D» (CP-04a.2): para comparar en vivo. Se quita cuando Kevin decida (ver HOJA_DE_RUTA.md).
+// COMPARADOR TEMPORAL de anillos planos y 3D, a la vez (pedido de Kevin). Al decidir queda uno solo (ver HOJA_DE_RUTA.md).
 const Anillos3D = lazy(() => import('../components/Anillos3D').then(m => ({ default: m.Anillos3D })));
-const CLAVE_ANILLOS = 'bt.anillos';
-function leerEstilo(): 'plano' | '3d' {
-  try { return localStorage.getItem(CLAVE_ANILLOS) === '3d' ? '3d' : 'plano'; } catch { return 'plano'; }
-}
 
-function AnillosConSelector({ personas, etiqueta }: { personas: AnilloPersona[]; etiqueta: string }) {
-  const [estilo, setEstilo] = useState(leerEstilo);
+function ComparadorAnillos({ personas, etiqueta }: { personas: AnilloPersona[]; etiqueta: string }) {
   const [fallo, setFallo] = useState<string | null>(null);
-  const elegir = (e: 'plano' | '3d') => {
-    setEstilo(e); setFallo(null);
-    try { localStorage.setItem(CLAVE_ANILLOS, e); } catch { /* sin almacenamiento: vale solo por esta visita */ }
-  };
-  const plano = <AnillosEnergia personas={personas} etiqueta={etiqueta} />;
+  const [muestra, setMuestra] = useState(false);
+  // La muestra llena los dos hasta el 100 % y vuelve al valor real.
+  useEffect(() => { if (!muestra) return; const id = setTimeout(() => setMuestra(false), 2400); return () => clearTimeout(id); }, [muestra]);
+  const vistas = muestra ? personas.map(p => ({ ...p, avance: p.avance === null ? null : 1 })) : personas;
   return (
     <>
-      <div className="anillos-estilo chips" role="radiogroup" aria-label="Anillos (prueba temporal)">
-        <span className="anillos-estilo__nombre" aria-hidden="true">Anillos:</span>
-        {(['plano', '3d'] as const).map(e => (
-          <label key={e} className="chip chip--chico"><input type="radio" name="anillos-estilo" checked={estilo === e} onChange={() => elegir(e)} /><span>{e === 'plano' ? 'plano' : '3D'}</span></label>
-        ))}
+      <div className="anillos-par">
+        <div className="anillos-par__lado">
+          <p className="anillos-par__nombre">Planos</p>
+          <div className="anillos-par__dibujo"><AnillosEnergia personas={vistas.map(p => ({ ...p, cifra: '', pie: '' }))} etiqueta={etiqueta} /></div>
+        </div>
+        <div className="anillos-par__lado">
+          <p className="anillos-par__nombre">3D</p>
+          {fallo
+            ? <p className="nota" role="status">El 3D no está disponible en este navegador ({fallo}).</p>
+            : (
+              <Suspense fallback={<div className="anillos3d" />}>
+                <Anillos3D personas={vistas.map(p => ({ color: p.color, avance: p.avance }))} etiqueta={etiqueta} className="anillos3d" alFallar={setFallo} />
+              </Suspense>
+            )}
+        </div>
       </div>
-      {estilo === 'plano' || fallo ? (
-        <>
-          {plano}
-          {fallo && <p className="nota" role="status">El 3D no está disponible en este navegador ({fallo}). Se ven los anillos planos.</p>}
-        </>
-      ) : (
-        <>
-          <Suspense fallback={plano}>
-            <Anillos3D personas={personas.map(p => ({ color: p.color, avance: p.avance }))} etiqueta={etiqueta} className="anillos3d" alFallar={setFallo} />
-          </Suspense>
-          <ul className="anillos3d__cifras">
-            {personas.map(p => (
-              <li key={p.id}><span className="punto-color" style={{ background: p.color }} aria-hidden="true" /><strong>{p.cifra ?? p.nombre}</strong> {p.pie}</li>
-            ))}
-          </ul>
-        </>
-      )}
+      <ul className="anillos3d__cifras">
+        {personas.map(p => (
+          <li key={p.id}><span className="punto-color" style={{ background: p.color }} aria-hidden="true" /><strong>{p.cifra ?? p.nombre}</strong> {p.pie}</li>
+        ))}
+      </ul>
+      <button type="button" className="boton boton--fantasma" onClick={() => setMuestra(true)} disabled={muestra}>Ver cómo se llenan</button>
     </>
   );
 }

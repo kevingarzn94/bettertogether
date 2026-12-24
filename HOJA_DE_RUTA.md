@@ -14,7 +14,7 @@
 - **CP-04b 🟡 (19/12)** Ciclos de 7, 15 o 30 días, mercado del ciclo, despensa, faltantes, 47 recetas y unidades aproximadas USDA. Migración 0006 aprobada en el chat y aplicada por Kevin. Detalle en «Dónde quedamos» y en la bitácora.
 - **Dirección visual v2** definida en `docs/direccion-visual.md` con 16 referentes en `private/referentes/`.
 
-**Siguiente paso:** corregir los anillos 3D y ponerlos lado a lado con los planos.
+**Siguiente paso:** Kevin elige entre anillos planos y 3D (comparador en Inicio). Después, los maniquíes.
 
 ## 📌 Dónde quedamos (19/12, 2:30 a. m.)
 **Publicado:** CP-04a.2, en https://kevingarzon.com/bettertogether/. Incluye el laboratorio con 4 maniquíes para elegir, el selector temporal de anillos plano/3D en Inicio, los arreglos visuales, la foto de perfil en JPEG para Safari y los íconos Tabler. Se comprobó que kevingarzon.com quedó igual antes y después (200 · 46.944 bytes · sha256 431b14dcf7e8719a…).
@@ -44,7 +44,7 @@
 2. **Prueba con sesión real contra Supabase ✅ (24/12)**, con 4 cuentas inventadas:
    - Base: 18 de 18. Compras, cocinado y deshacer a la vez cuentan una sola vez; la despensa no baja de cero; el invitado solo lee; una persona ajena y alguien sin sesión no leen ni escriben.
    - Pantallas: 9 de 9, con tres sesiones (WebKit 390 px y Chromium 1440 px). Se corrigió el texto «Anótenlo» que veía el invitado sin poder anotar.
-   - Guiones en `private/pruebas-nube/`. Los hogares de prueba se borraron; las cuentas `bt.prueba.*` las borra Kevin.
+   - Guiones en `private/pruebas-nube/`. Los hogares de prueba se borraron; Kevin borró las cuentas `bt.prueba.*`.
    - **Pausa de Supabase**: el proyecto estaba pausado por poca actividad y Kevin lo restauró. Su documentación dice que suele bastar con unas pocas consultas al día durante la semana; `latido.yml` hacía una cada 3 días y ahora hace 3 consultas dos veces al día (baja el riesgo; solo Pro garantiza que no se pause). Tampoco hay copias de seguridad en el panel.
 3. **Capturas con fotos ✅ (24/12)**: Comida a 390 px (WebKit) y 1440 px (Chromium), sin errores ni desbordes, en `private/capturas-04b/`. Publicación autorizada por Kevin.
 - Pendiente no urgente (tanto en SQL como en local): si se cocina un plato, luego se desmarca la compra de un ingrediente y después se deshace el plato, ese ingrediente puede volver a la despensa sin estar comprado.
@@ -52,11 +52,10 @@
 
 **Decisiones pendientes de Kevin** (en el iPhone):
 - Maniquí (Kevin lo probó el 19/12, 2:40 a. m.): le gusta **MakeHuman**, pero **la ropa pintada se ve mal**; también le sirve **Blender Studio**. **Descartados**: el Mannequin «robot» de Quaternius y el «Superhero», porque no se ven reales. Siguiente paso: mejorar la ropa de MakeHuman (o probarlo sin ropa pintada, con un material neutro de cuerpo completo) y comparar contra Blender Studio con esqueleto. Opciones y licencias en `docs/creditos-3d.md`; no se compró nada.
-- Anillos (Kevin lo probó el 19/12): todavía no decide. Quiere verlos **lado a lado, los planos animados y los 3D animados a la vez**, para comparar. Los 3D le salen con una animación muy sutil e **incompletos, con una sección abierta**, y eso no le gusta: hay que corregirlo (anillo cerrado cuando corresponde, animación de llenado visible) antes de comparar. Después de decidir se **quita el selector** (`AnillosConSelector` en `Inicio.tsx`, clave `bt.anillos`).
+- Anillos: **comparador listo (24/12, commit local, sin publicar)**. Inicio muestra a la vez los planos y los 3D, con «Ver cómo se llenan» (llegan al 100 % y vuelven al valor real). Los 3D ahora son una vuelta completa y sólida, con puntas redondeadas y llenado animado. Falta que Kevin elija; después se quita `ComparadorAnillos` de `Inicio.tsx` (y `.anillos-par` y `.energia--compara` de `app.css`) y queda un solo estilo con sus cifras.
 - Si la foto de perfil sube bien en el iPhone.
 
 **Pendientes de Kevin, sin apuro:**
-- Borrar las cuentas de prueba `bt.prueba.*@example.com` en Supabase → Authentication → Users.
 - Probar «Olvidé mi contraseña».
 - Invitar a la pareja de Kevin (al final).
 

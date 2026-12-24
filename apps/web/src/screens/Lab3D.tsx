@@ -378,7 +378,7 @@ function PruebaAnillos() {
   return (
     <section className="tarjeta lab__prueba" aria-labelledby="lab-anillos">
       <h2 id="lab-anillos" className="subtitulo">Inicio: anillos <em>entrelazados</em></h2>
-      <p className="texto-suave">La energía de cada quien como un anillo con luz, sombra y profundidad. Lo hecho hoy brilla; lo que falta queda tenue. Es el mismo componente del selector «Anillos: plano / 3D» de Inicio.</p>
+      <p className="texto-suave">La energía de cada quien como un anillo con luz, sombra y profundidad. Lo hecho hoy brilla; lo que falta queda tenue. Es el mismo componente que se compara con los planos en Inicio.</p>
       <Anillos3D personas={[{ color: '#ff9aa8', avance: 0.68 }, { color: '#f2f0ee', avance: 0.42 }]} etiqueta="Dos anillos entrelazados: 68 % y 42 % de la energía del día" className="lab__lienzo lab__lienzo--anillos" />
     </section>
   );

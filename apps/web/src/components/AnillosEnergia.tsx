@@ -30,8 +30,8 @@ export function AnillosEnergia({ personas, etiqueta }: { personas: AnilloPersona
       {lista.map((p, i) => (
         <circle key={`f${p.id}`} cx={cx(i)} cy={R + G / 2} r={R} className="anillos__fondo" strokeDasharray={p.avance === null ? '2 10' : undefined} />
       ))}
-      {lista.map((p, i) => p.avance !== null && p.avance > 0.005 && (
-        <circle key={p.id} cx={cx(i)} cy={R + G / 2} r={R} className="anillos__valor" stroke={p.color}
+      {lista.map((p, i) => p.avance !== null && (
+        <circle key={p.id} cx={cx(i)} cy={R + G / 2} r={R} className="anillos__valor" stroke={p.color} opacity={p.avance > 0.005 ? 1 : 0}
           strokeDasharray={`${(listo ? Math.min(1, p.avance) : 0) * c} ${c}`} transform={`rotate(-90 ${cx(i)} ${R + G / 2})`} />
       ))}
       {dentro && lista.map((p, i) => (
