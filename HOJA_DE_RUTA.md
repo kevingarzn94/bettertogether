@@ -15,9 +15,25 @@
 - **CP-04c 🟡 (24/12)** Movimiento con rutinas y ejercicios en 3D, publicado el 24/12 con autorización de Kevin. Migración 0007 aplicada por Kevin el 24/12; sin sesión, las dos tablas niegan la lectura. Reglas y fuentes en `docs/rutinas.md`.
 - **Dirección visual v2** definida en `docs/direccion-visual.md` con 16 referentes en `private/referentes/`.
 
-**Siguiente paso:** comprobar con la sesión de Kevin que la rutina guardada en su dispositivo sube a la cuenta, y probar Movimiento en un iPhone real.
+**Siguiente paso:** Kevin y su pareja empiezan a usar la app; Kevin irá dando comentarios. Retomar desde ellos.
 
-## 📌 Dónde quedamos (19/12, 2:30 a. m.)
+## 📌 Dónde quedamos (24/12, cierre del día)
+**Publicado con autorización de Kevin:** 90 recetas (29 desayunos, 32 almuerzos, 29 cenas; 9 cocinas), 38 con foto, preferencias del menú, Movimiento con 48 ejercicios en 3D y maniquí con cabello, tenis y mejor luz. Migraciones 0001 a 0007 aplicadas.
+
+**Falta comprobar:**
+- Que la rutina y los entrenos de una sesión real se vean en dos dispositivos.
+- Movimiento en un iPhone real, y la mirada de un profesional a los ejercicios.
+
+**Cuando Kevin tenga tiempo:** fotos con IA de los 52 platos que faltan. Prompts en `docs/prompts-fotos.md`; las deja en `private/fotos-ia/<id>.png` y avisa. Antes de publicarlas, confirmar que la licencia permita un repo público; llevan la etiqueta «imagen ilustrativa».
+
+**Ideas para después:**
+- 3D: ojos y cara, y ropa con volumen (hoy va pintada sobre el cuerpo).
+- Comida: favoritos (requiere cambio en Supabase; explicarlo antes), platos nuevos cada mes y recetas propias.
+- Cuenta: «Olvidé mi contraseña» y copia de seguridad de Supabase.
+
+Herramientas de revisión (fuera de Git): `private/pruebas-3d/` (galería, medición de apoyos y recorridos) y `private/pruebas-nube/`.
+
+## Detalle anterior (19/12, CP-04a.2 y CP-04b)
 **Publicado:** CP-04a.2, en https://kevingarzon.com/bettertogether/. Incluye el laboratorio con 4 maniquíes para elegir, el selector temporal de anillos plano/3D en Inicio, los arreglos visuales, la foto de perfil en JPEG para Safari y los íconos Tabler. Se comprobó que kevingarzon.com quedó igual antes y después (200 · 46.944 bytes · sha256 431b14dcf7e8719a…).
 
 **CP-04b: lo que incluye.** `npm run check` en verde, con 108 pruebas.
@@ -146,7 +162,7 @@
 **Fase 3 · Coach y motivación**: retos y XP sin culpa · notificaciones · recalibración por tendencias con aprobación · coach con IA (con consentimiento) · exportar/importar · evaluar app Android/iOS o marca propia
 
 ## Bitácora (últimas 5)
-- **24/12/2026 · 90 recetas y maniquí con tenis y cabello** (local, sin publicar): 30 recetas nuevas (21 vegetarianas; 10 almuerzos vegetarianos en total), cocina Americana, 12 ingredientes con cifra USDA; «no como res» también evita la molida. Maniquí: cabello, tenis, piel, luz y piso propios; palmas de la copa y la zancada corregidas.
+- **24/12/2026 · 90 recetas y maniquí con tenis y cabello** (publicado): 30 recetas nuevas (21 vegetarianas; 10 almuerzos vegetarianos en total), cocina Americana, 12 ingredientes con cifra USDA; «no como res» también evita la molida. Maniquí: cabello, tenis, piel, luz y piso propios; palmas de la copa y la zancada corregidas.
 - **24/12/2026 · 60 recetas y 38 fotos** (publicado): 13 recetas y 11 fotos nuevas, revisadas una por una; prompts para el resto en `docs/prompts-fotos.md`. Preferencias al armar el ciclo (rápidos, vegetarianos y cocinas; publicado): ordenan primero, no esconden. Ideas: favoritos (requiere tabla), platos nuevos cada mes, recetas propias.
 - **24/12/2026 · CP-04c, Movimiento** (publicado):
   - Ejercicios en 3D con el maniquí de MakeHuman y movimientos propios: girar, pausar, lento, recorrer a mano y músculos en lima. Usa sexo, estatura y peso del perfil.
