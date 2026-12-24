@@ -3,23 +3,23 @@
 > Documento vivo y único de continuidad. Mantenerlo corto: estado, decisiones, fases y las últimas 5 entradas de bitácora.
 
 ## 📍 Checkpoint actual
-**24/12/2026 · CP-04b (comida y mercado por ciclos) con fotos en 27 de 47 platos, sin publicar. Prueba real contra Supabase ✅. Solo falta la autorización de Kevin para publicar.** CP-04a.2 publicado el 19/12. Último commit: ver `git log`. Para retomar, leer primero «Dónde quedamos» aquí abajo.
+**24/12/2026 · CP-04b (comida y mercado por ciclos) con fotos en 27 de 47 platos, prueba real contra Supabase ✅ y publicación autorizada por Kevin el 24/12.** CP-04a.2 publicado el 19/12. Último commit: ver `git log`. Para retomar, leer primero «Dónde quedamos» aquí abajo.
 - **CP-01 ✅** Base de la app.
 - **CP-02 ✅** Recetario, porciones, menú del hogar y mercado con datos USDA: 41 de 44 ingredientes con fuente (arepa y queso campesino quedan por verificar a propósito: producto local sin equivalente fiel).
 - **CP-03a ✅** (código) `npm run check` en verde (75 pruebas). Migraciones 0001 a 0004 aplicadas por Kevin (0004 probada en un Postgres local). La prueba de punta a punta en el navegador la hace Kevin al usarla.
 - **Supabase creado** (cuenta personal de Kevin, organización «Kevin Garzón · Personal», plan gratis): proyecto `better-together`, región São Paulo (sa-east-1), URL `https://rtwtsihfknjlgxmbzrkd.supabase.co`. Configurado con Data API activa, **sin** acceso automático a tablas nuevas y **con** RLS automática. Sin GitHub conectado. La secreta y la contraseña de la base nunca van al chat ni al repo.
-- **Publicación ✅ (18/12)**: repo público `kevingarzn94/bettertogether` (solo `main`; la historia anterior vive en la rama local `historial-privado`, que nunca se sube). GitHub Pages con Actions (`.github/workflows/publicar.yml`: `npm ci`, `npm run check`, build y despliegue en cada push a `main`), sin CNAME ni dominio propio: la dirección sale del dominio de la web personal, que no se tocó. HTTPS obligatorio. Variables del repo: `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (la secreta nunca). Latido de Supabase cada 3 días (`latido.yml`). App instalable (manifiesto, íconos PNG, `apple-touch-icon`; `npm run iconos`). Comprobado en el sitio: celular (WebKit 390 px), iPad (834/1024 px en vertical y horizontal) y escritorio (1440 px): crear cuenta, asistente, hogar automático, invitación por enlace, salir e iniciar sesión.
+- **Publicación ✅ (18/12)**: repo público `kevingarzn94/bettertogether` (solo `main`; la historia anterior vive en la rama local `historial-privado`, que nunca se sube). GitHub Pages con Actions (`.github/workflows/publicar.yml`: `npm ci`, `npm run check`, build y despliegue en cada push a `main`), sin CNAME ni dominio propio: la dirección sale del dominio de la web personal, que no se tocó. HTTPS obligatorio. Variables del repo: `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (la secreta nunca). Latido de Supabase dos veces al día (`latido.yml`). App instalable (manifiesto, íconos PNG, `apple-touch-icon`; `npm run iconos`). Comprobado en el sitio: celular (WebKit 390 px), iPad (834/1024 px en vertical y horizontal) y escritorio (1440 px): crear cuenta, asistente, hogar automático, invitación por enlace, salir e iniciar sesión.
 - **CP-04a ✅ (19/12)** Migración 0005 (`meal_checks`, «Lo comí») aplicada por Kevin. `npm run check` en verde (90 pruebas). Revisado en 390, 834 y 1440 px.
 - **CP-04a.2 ✅ publicado (19/12)** Laboratorio que no carga en el iPhone, maniquíes realistas para elegir (4 lado a lado), selector temporal de anillos plano/3D en Inicio, franja del fondo, contraste de la bienvenida, aire en Inicio y Perfil, foto de perfil en Safari (JPEG) e íconos de una sola familia (Tabler). Detalle en la bitácora.
 - **CP-04b 🟡 (19/12)** Ciclos de 7, 15 o 30 días, mercado del ciclo, despensa, faltantes, 47 recetas y unidades aproximadas USDA. Migración 0006 aprobada en el chat y aplicada por Kevin. Detalle en «Dónde quedamos» y en la bitácora.
 - **Dirección visual v2** definida en `docs/direccion-visual.md` con 16 referentes en `private/referentes/`.
 
-**Siguiente paso:** pedir a Kevin autorización para publicar CP-04b y decidir el ajuste del latido. Después, corregir los anillos 3D y ponerlos lado a lado con los planos.
+**Siguiente paso:** corregir los anillos 3D y ponerlos lado a lado con los planos.
 
 ## 📌 Dónde quedamos (19/12, 2:30 a. m.)
 **Publicado:** CP-04a.2, en https://kevingarzon.com/bettertogether/. Incluye el laboratorio con 4 maniquíes para elegir, el selector temporal de anillos plano/3D en Inicio, los arreglos visuales, la foto de perfil en JPEG para Safari y los íconos Tabler. Se comprobó que kevingarzon.com quedó igual antes y después (200 · 46.944 bytes · sha256 431b14dcf7e8719a…).
 
-**CP-04b: lo que está en el commit (no publicado).** `npm run check` en verde, con 108 pruebas.
+**CP-04b: lo que incluye.** `npm run check` en verde, con 108 pruebas.
 - **Supabase**: migración `supabase/migrations/20261219000006_ciclos_comida.sql`, que crea 6 tablas: `meal_cycles`, `cycle_meals`, `cycle_purchases`, `cooked_dishes`, `pantry_items` y `missing_items`. Comprar, cocinar, deshacer, anotar faltantes y empezar ciclo se hacen con funciones (`empezar_ciclo`, `marcar_compra`, `cocinar_plato`, `deshacer_cocinado`, `agregar_faltante`). La RLS es la del hogar: los invitados solo leen y `anon` no tiene permisos. Es aditiva: no toca `meal_plans` ni `meal_checks`. Escenarios con 4 personas en `supabase/pruebas/20261219000006_ciclos.sql` (60 comprobaciones; terminan en ROLLBACK); pasaron en un Postgres local (PGlite, corrido desde una carpeta temporal). **Claude la revisó en el chat y la aprobó; Kevin ya la aplicó en producción (6 tablas con RLS verificadas el 19/12).**
 - **Núcleo**: `libs/core/ciclo.ts`, con sus pruebas: ciclo, opciones por día, completar, mercado del ciclo con despensa y faltantes, unidades aproximadas, cocinar y deshacer. El almacén local pasa a la versión 4 (`ciclo`, `despensa`, `faltantes`) y migra desde la v3. `nube.ts` lee y escribe los ciclos.
 - **Pantallas**:
@@ -36,7 +36,7 @@
   - Fórmulas documentadas en `docs/calculos.md`.
 - **Probado** en modo local, de punta a punta: empezar → armar → completar → mercado → comprar → cocinar → faltante → terminar → ciclo nuevo con el faltante sumado. Se probó en WebKit a 390 px (perfil iPhone 15 Pro) y en Chromium a 1440 px: sin errores de consola ni desbordes. Capturas preliminares en `private/capturas-04b/`.
 
-**CP-04b: lo que falta.**
+**CP-04b: cierre.**
 1. **Fotos de los platos ✅ (24/12)**: 27 de 47, revisadas una por una y con la licencia confirmada en su página. Créditos, descartes y los 20 platos sin foto en `docs/creditos-fotos.md`; esos muestran su ícono.
    - Se descartaron 8 de las 31 candidatas porque no eran el plato (camarón, chorizo, jamón, pescado entero…). Se sumaron 4 de Wikimedia Commons.
    - La búsqueda de Commons estaba saturada y varios platos quedaron sin buscar. Se puede reintentar sin bloquear la publicación.
@@ -45,8 +45,8 @@
    - Base: 18 de 18. Compras, cocinado y deshacer a la vez cuentan una sola vez; la despensa no baja de cero; el invitado solo lee; una persona ajena y alguien sin sesión no leen ni escriben.
    - Pantallas: 9 de 9, con tres sesiones (WebKit 390 px y Chromium 1440 px). Se corrigió el texto «Anótenlo» que veía el invitado sin poder anotar.
    - Guiones en `private/pruebas-nube/`. Los hogares de prueba se borraron; las cuentas `bt.prueba.*` las borra Kevin.
-   - **Pausa de Supabase**: el proyecto estaba pausado por poca actividad y Kevin lo restauró. Su documentación dice que suele bastar con unas pocas consultas al día durante la semana; `latido.yml` hace una cada 3 días. Propuesta: latido diario con varias consultas (no garantiza nada; solo Pro lo garantiza). Tampoco hay copias de seguridad en el panel.
-3. **Capturas con fotos ✅ (24/12)**: Comida a 390 px (WebKit) y 1440 px (Chromium), sin errores ni desbordes, en `private/capturas-04b/`. Falta que Kevin autorice la publicación.
+   - **Pausa de Supabase**: el proyecto estaba pausado por poca actividad y Kevin lo restauró. Su documentación dice que suele bastar con unas pocas consultas al día durante la semana; `latido.yml` hacía una cada 3 días y ahora hace 3 consultas dos veces al día (baja el riesgo; solo Pro garantiza que no se pause). Tampoco hay copias de seguridad en el panel.
+3. **Capturas con fotos ✅ (24/12)**: Comida a 390 px (WebKit) y 1440 px (Chromium), sin errores ni desbordes, en `private/capturas-04b/`. Publicación autorizada por Kevin.
 - Pendiente no urgente (tanto en SQL como en local): si se cocina un plato, luego se desmarca la compra de un ingrediente y después se deshace el plato, ese ingrediente puede volver a la despensa sin estar comprado.
 - No hecho, a propósito: subir a una cuenta un ciclo armado en modo local. El menú semanal anterior sí puede sembrar el primer ciclo.
 
@@ -117,7 +117,7 @@
 - ✅ **CP-03a** Migración 0001 aplicada el 18/12 (9 tablas con RLS). Hecho en código: cliente `@supabase/supabase-js` con PKCE (`apps/web/src/data/supabase.ts`; `envDir` en la raíz), cuentas con enlace y código de 6 dígitos (crear, entrar, olvidé, nueva contraseña, salir), bienvenida con cuenta y «Probar sin cuenta», capa de datos local ↔ nube con la misma interfaz (`store.ts` + `data/nube.ts` + `data/sesion.ts`), primer inicio («¿Cuál de estos perfiles eres tú?» → hogar), compartir por persona, invitaciones, factor de porción (`libs/core/factor.ts`), peso con historial y tendencia (`libs/core/peso.ts`, Estado v3), foto WebP 512 px sin metadatos. Falta: prueba de punta a punta
 - ✅ **CP-03b** (registro visual, hecho dentro de CP-04a el 19/12; la pantalla de hogar ya vive en Perfil) Nuevo registro de `docs/direccion-visual.md` (cuenta, fecha con rueda, silueta y reglas, meta como camino con premio, plan revelado) y pantalla de hogar (invitar, compartir)
 - 🟡 **CP-04** (04a ✅ 19/12) Rediseño según la maqueta aprobada (`private/maqueta/`) y `docs/direccion-visual.md`. Se hace en tres partes: **04a** base visual (menú blanco, contenido oscuro con degradado, tokens y componentes) + Inicio + Perfil + registro visual de CP-03b; **04b** Comida y Mercado con fotos con licencia; **04c** Movimiento. Antes: (lienzo cálido, tarjetas bento, medidor de energía, macros, tira de la semana, navegación flotante, escritorio con riel y columna de comidas), fotos de recetas y bienvenida con datos reales
-- 🟡 **CP-04b · Comida y mercado por ciclos** (decidido por Kevin el 19/12; implementado, sin publicar; 27 platos con foto; ver «Dónde quedamos»):
+- 🟡 **CP-04b · Comida y mercado por ciclos** (decidido por Kevin el 19/12; implementado y publicado el 24/12; 27 platos con foto; ver «Dónde quedamos»):
   - Primero se elige para cuántos días es el ciclo: 7, 15 o 30.
   - Luego, día por día, se eligen las 3 comidas entre varias opciones, hasta completar el ciclo.
   - Con el ciclo completo se genera la lista de mercado de esos días.
@@ -146,7 +146,7 @@
 
 ## Bitácora (últimas 5)
 - **24/12/2026 · fotos de CP-04b**: 27 platos con foto y crédito (`fotos-platos.ts`, `docs/creditos-fotos.md`), revisadas en 390 y 1440 px. Supabase restaurado tras una pausa y prueba real superada (18/18 en la base, 9/9 en pantallas). Ideas de Kevin para las rutinas anotadas en CP-04c.
-- **19/12/2026 · CP-04b** (commit, sin publicar):
+- **19/12/2026 · CP-04b** (publicado el 24/12):
   - Migración 0006 de ciclos, aprobada en el chat y aplicada por Kevin. Escenarios en `supabase/pruebas/`.
   - Núcleo `ciclo.ts` y almacén v4.
   - Pantallas Comida, Mercado e Inicio por ciclos, con modo local igual.
