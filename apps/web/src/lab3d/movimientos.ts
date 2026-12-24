@@ -6,12 +6,12 @@ import { mezclar, type Mano, type Pie, type Pose, type V3 } from './esqueleto';
  */
 export type Equipo =
   | { t: 'mancuernas' } | { t: 'copa' } | { t: 'mochila' }
-  | { t: 'barra'; en: 'manos' | 'espalda' | 'cadera'; corta?: boolean }
+  | { t: 'barra'; en: 'manos' | 'espalda' | 'cadera'; /** Largo sin discos, en metros. */ corta?: number }
   | { t: 'banco'; p: V3; largo: number; ancho?: number; alto: number }
   | { t: 'cajon'; p: V3; alto: number }
   | { t: 'barraFija'; y: number; z?: number }
   | { t: 'polea'; p: V3 } | { t: 'colchoneta'; z?: number; largo?: number; x?: boolean }
-  | { t: 'prensa' } | { t: 'bici' } | { t: 'lazo' };
+  | { t: 'prensa' } | { t: 'apoyaPies' } | { t: 'bici' } | { t: 'lazo' };
 
 export interface Movimiento {
   momentos: [number, Partial<Pose>][];
@@ -58,8 +58,8 @@ const boca_arriba: Pose = {
   mano: { p: [0.27, 0.05, -0.08], codo: [1, 0.2, 0], dedos: FRENTE, nudillos: PRONO }, pie: pie(0.12, 0.42, { rodilla: ARRIBA }),
 };
 const cuadrupedia: Pose = {
-  cadera: [0, 0.43, 0], inclina: 90, columna: 0, cabeza: -5, puno: 0,
-  mano: palmaPiso(0.15, 0.05, 0.47, [0.2, 0, -1]), pie: { p: [0.1, 0.065, -0.35], rodilla: [0, -1, 0.3], punta: 160, giro: 0 },
+  cadera: [0, 0.43, 0], inclina: 82, columna: 0, cabeza: -10, puno: 0,
+  mano: palmaPiso(0.15, 0.05, 0.44, [0.2, 0, -1]), pie: { p: [0.1, 0.065, -0.35], rodilla: [0, -1, 0.3], punta: 160, giro: 0 },
 };
 const enBanco: Pose = {
   cadera: [0, 0.53, 0], inclina: -90, columna: -4, cabeza: 0, puno: 1,
@@ -90,7 +90,7 @@ function andar({ largo, alto, apoyo, inclina, rebote, brazo, codo }: { largo: nu
     // El brazo va al contrario de su pierna.
     const b = -Math.cos((c - apoyo * 0.05) * 2 * Math.PI);
     return { pie: p, mano: { p: [0.02, codo + 0.05 * Math.max(0, b), 0.08 + brazo * b], rel: true, codo: [0.25, -0.2, -1] } };
-  }, c => ({ cadera: [0, 0.795 + rebote * Math.cos((c - apoyo / 2) * 4 * Math.PI) * (alto > 0.2 ? -1 : 1), 0], inclina, columna: 0, cabeza: 0, torsion: 7 * Math.cos(c * 2 * Math.PI), puno: 0.85 }));
+  }, c => ({ cadera: [0, (alto > 0.2 ? 0.755 : 0.795) + rebote * Math.cos((c - apoyo / 2) * 4 * Math.PI) * (alto > 0.2 ? -1 : 1), 0], inclina, columna: 0, cabeza: 0, torsion: 7 * Math.cos(c * 2 * Math.PI), puno: 0.85 }));
 }
 const marchar = () => alternar(20, c => {
   const u = Math.max(0, Math.sin(c * 2 * Math.PI));
@@ -126,7 +126,7 @@ export const MOVIMIENTOS = {
   },
   prensa: {
     modo: 'repite', tiempos: [1.2, 0.3, 1.8, 0.2], camara: { giro: 72, centro: [0, 0.5, -0.2] }, equipo: [{ t: 'prensa' }],
-    momentos: [[0, { cadera: [0, 0.32, -0.3], inclina: -42, columna: 8, cabeza: 14, puno: 0.9, mano: { p: [0.25, 0.3, -0.28], codo: [0.6, 0, -1], dedos: ABAJO, nudillos: FRENTE }, pie: { p: [0.14, 0.64, -0.02], rodilla: [0.35, 1, -1], punta: -132, giro: 0 } }],
+    momentos: [[0, { cadera: [0, 0.32, -0.3], inclina: -42, columna: 8, cabeza: 14, puno: 0.9, mano: { p: [0.25, 0.33, -0.28], codo: [0.6, 0, -1], dedos: ABAJO, nudillos: FRENTE }, pie: { p: [0.14, 0.64, -0.02], rodilla: [0.35, 1, -1], punta: -132, giro: 0 } }],
       [1, { pie: { p: [0.14, 0.82, 0.18], rodilla: [0.2, 1, -1], punta: -132, giro: 0 } }]],
   },
   'zancada-atras': {
@@ -136,7 +136,7 @@ export const MOVIMIENTOS = {
       [1, { cadera: [0, 0.47, -0.16], inclina: 8, pieD: { p: [-0.09, 0.15, -0.6], punta: 62, dedosPlanos: true, rodilla: [0, -0.6, 1] } }]],
   },
   'subida-cajon': {
-    modo: 'repite', tiempos: [1.5, 0.3, 1.5, 0.3], camara: { giro: 62 }, equipo: [{ t: 'cajon', p: [0, 0, 0.32], alto: 0.3 }],
+    modo: 'repite', tiempos: [1.5, 0.3, 1.5, 0.3], camara: { giro: 62, alto: 2.2 }, equipo: [{ t: 'cajon', p: [0, 0, 0.32], alto: 0.3 }],
     momentos: [[0, { ...DE_PIE, cadera: [0, 0.79, 0], inclina: 10, mano: { p: [0, -0.2, 0.2], rel: true, codo: [0.3, -0.4, -1] }, pie: { p: [0.1, 0.37, 0.26] }, pieD: { p: [-0.1, PISO, -0.08], dedosPlanos: true } }],
       [0.45, { cadera: [0, 0.93, 0.16], inclina: 20, pieD: { p: [-0.1, 0.22, -0.1], punta: 40, dedosPlanos: false } }],
       [0.8, { cadera: [0, 1.06, 0.24], inclina: 6, pieD: { p: [-0.1, 0.46, 0.14], punta: 15, dedosPlanos: false } }],
@@ -168,7 +168,7 @@ export const MOVIMIENTOS = {
       [1, { cadera: [0, 0.46, 0], inclina: -90, cabeza: 30, mano: { p: [0.27, 0.55, -0.08], codo: [1, 0, -0.6], dedos: [0, 0.1, 1], nudillos: PRONO } }]],
   },
   'elevacion-talones': {
-    modo: 'repite', tiempos: [0.9, 0.6, 1.3, 0.2], camara: { giro: 62 },
+    modo: 'repite', tiempos: [0.9, 0.6, 1.3, 0.2], camara: { giro: 78, alto: 1.15, centro: [0, 0.5, 0] },
     momentos: [[0, DE_PIE], [1, { cadera: [0, 0.885, 0.03], pie: { p: [0.1, 0.145, 0.03], punta: 38, dedosPlanos: true } }]],
   },
   // ── Empujar ──
@@ -186,7 +186,7 @@ export const MOVIMIENTOS = {
   },
   'press-mancuernas': {
     modo: 'repite', tiempos: [1.1, 0.3, 1.7, 0.2], camara: { giro: 52, centro: [0, 0.55, -0.2], ancho: 1.7 }, equipo: [BANCO_PLANO, { t: 'mancuernas' }],
-    momentos: [[0, enBanco], [1, { mano: { p: [0.0, 0.42, 0.02], rel: true, codo: [0.7, -1, 0.25], dedos: ARRIBA, nudillos: PRONO } }]],
+    momentos: [[0, enBanco], [1, { mano: { p: [0.03, 0.42, 0.02], rel: true, codo: [0.7, -1, 0.25], dedos: ARRIBA, nudillos: PRONO } }]],
   },
   'press-banca': {
     modo: 'repite', tiempos: [1.1, 0.3, 1.8, 0.2], camara: { giro: 48, centro: [0, 0.55, -0.2], ancho: 1.9 }, equipo: [BANCO_PLANO, { t: 'barra', en: 'manos' }],
@@ -194,14 +194,14 @@ export const MOVIMIENTOS = {
   },
   'press-hombro': {
     modo: 'repite', tiempos: [1.1, 0.3, 1.6, 0.2], camara: { giro: 28, alto: 2.15 }, equipo: [{ t: 'mancuernas' }],
-    momentos: [[0, { ...DE_PIE, puno: 1, mano: { p: [0.11, 0.04, 0.06], rel: true, codo: [0.6, -1, 0.15], dedos: ARRIBA, nudillos: PRONO } }], [1, { mano: { p: [-0.02, 0.43, 0.01], rel: true, codo: [1, -0.3, 0.1], dedos: ARRIBA, nudillos: PRONO } }]],
+    momentos: [[0, { ...DE_PIE, puno: 1, mano: { p: [0.11, 0.04, 0.06], rel: true, codo: [0.6, -1, 0.15], dedos: ARRIBA, nudillos: PRONO } }], [1, { mano: { p: [0.03, 0.43, 0.01], rel: true, codo: [1, -0.3, 0.1], dedos: ARRIBA, nudillos: PRONO } }]],
   },
   'elevacion-lateral': {
     modo: 'repite', tiempos: [1.1, 0.2, 1.6, 0.2], camara: { giro: 18, ancho: 1.7 }, equipo: [{ t: 'mancuernas' }],
     momentos: [[0, { ...DE_PIE, puno: 1, mano: { ...colgando, p: [0.09, -0.42, 0.03] } }], [0.5, { mano: { p: [0.31, -0.28, 0.06], rel: true, codo: [0.4, 0.3, -1], dedos: [0.75, -0.65, 0.1], nudillos: FRENTE } }], [1, { mano: { p: [0.42, -0.03, 0.07], rel: true, codo: [0.2, 0.3, -1], dedos: [1, -0.05, 0.1], nudillos: FRENTE } }]],
   },
   'extension-polea': {
-    modo: 'repite', tiempos: [1, 0.4, 1.4, 0.2], camara: { giro: 62, alto: 2.15 }, equipo: [{ t: 'barra', en: 'manos', corta: true }, { t: 'polea', p: [0, 2.05, 0.36] }],
+    modo: 'repite', tiempos: [1, 0.4, 1.4, 0.2], camara: { giro: 62, alto: 2.15 }, equipo: [{ t: 'barra', en: 'manos', corta: 0.52 }, { t: 'polea', p: [0, 2.05, 0.36] }],
     momentos: [[0, { ...DE_PIE, inclina: 10, cabeza: -6, puno: 1, mano: { p: [-0.03, -0.13, 0.2], rel: true, codo: [0.12, -1, -0.45], dedos: [0, 0.35, 1], nudillos: PRONO } }], [1, { mano: { p: [0.0, -0.42, 0.09], rel: true, codo: [0.12, -0.3, -1], dedos: [0, -1, 0.35], nudillos: PRONO } }]],
   },
   'extension-cabeza': {
@@ -210,7 +210,7 @@ export const MOVIMIENTOS = {
   },
   'fondos-banco': {
     modo: 'repite', tiempos: [1.4, 0.2, 1.1, 0.3], camara: { giro: 66, centro: [0, 0.45, 0.1], ancho: 1.6 }, equipo: [{ t: 'banco', p: [0, 0, -0.3], largo: 0.36, ancho: 1, alto: 0.42 }],
-    momentos: [[0, { cadera: [0, 0.47, -0.02], inclina: 0, columna: 0, cabeza: 0, puno: 0.3, mano: { p: [0.19, 0.47, -0.2], codo: [0.1, 0, -1], dedos: [0, -0.35, 1], nudillos: PRONO }, pie: pie(0.12, 0.5, { rodilla: ARRIBA }) }], [1, { cadera: [0, 0.27, 0.02], inclina: 4 }]],
+    momentos: [[0, { cadera: [0, 0.44, -0.02], inclina: 0, columna: 0, cabeza: 0, puno: 0.3, mano: { p: [0.19, 0.47, -0.2], codo: [0.1, 0, -1], dedos: [0, -0.35, 1], nudillos: PRONO }, pie: pie(0.12, 0.5, { rodilla: ARRIBA }) }], [1, { cadera: [0, 0.27, 0.02], inclina: 4 }]],
   },
   // ── Halar ──
   'remo-mancuernas': {
@@ -226,24 +226,24 @@ export const MOVIMIENTOS = {
     momentos: [[0, { ...rectaSupina(0.52, 1.15), columna: 0, cabeza: 10, puno: 1, mano: { p: [0.24, 0.85, 0.3], codo: [0.6, -1, 0.1], dedos: ARRIBA, nudillos: PRONO } }], [1, { ...rectaSupina(0.76, 1.15), cabeza: 14 }]],
   },
   'remo-polea': {
-    modo: 'repite', tiempos: [1, 0.5, 1.5, 0.2], camara: { giro: 68, centro: [0, 0.6, 0.35], ancho: 1.7 }, equipo: [{ t: 'banco', p: [0, 0, 0], largo: 0.5, ancho: 0.4, alto: 0.34 }, { t: 'polea', p: [0, 0.72, 1.15] }, { t: 'barra', en: 'manos', corta: true }],
+    modo: 'repite', tiempos: [1, 0.5, 1.5, 0.2], camara: { giro: 68, centro: [0, 0.6, 0.35], ancho: 1.7 }, equipo: [{ t: 'banco', p: [0, 0, 0], largo: 0.5, ancho: 0.4, alto: 0.34 }, { t: 'polea', p: [0, 0.72, 1.15] }, { t: 'barra', en: 'manos', corta: 0.46 }, { t: 'apoyaPies' }],
     momentos: [[0, { cadera: [0, 0.44, 0], inclina: 14, columna: 4, cabeza: -8, puno: 1, mano: { p: [-0.03, -0.12, 0.41], rel: true, codo: [0.3, -0.6, -1], dedos: FRENTE, nudillos: PRONO }, pie: { p: [0.13, 0.22, 0.62], rodilla: ARRIBA, punta: -35, giro: 0 } }], [1, { inclina: -4, columna: -5, cabeza: 4, mano: { p: [0.0, -0.24, 0.1], rel: true, codo: [0.3, -0.35, -1], dedos: FRENTE, nudillos: PRONO } }]],
   },
   'jalon-pecho': {
-    modo: 'repite', tiempos: [1.1, 0.4, 1.7, 0.2], camara: { giro: 38, alto: 2.2 }, equipo: [{ t: 'banco', p: [0, 0, 0], largo: 0.4, ancho: 0.42, alto: 0.42 }, { t: 'polea', p: [0, 2.1, 0.14] }, { t: 'barra', en: 'manos', corta: true }],
-    momentos: [[0, { ...sentado, inclina: -4, cabeza: -4, puno: 1, mano: { p: [0.17, 0.38, 0.08], rel: true, codo: [0.7, -1, 0], dedos: ARRIBA, nudillos: PRONO } }], [1, { inclina: -16, columna: -6, cabeza: 4, mano: { p: [0.17, 0.05, 0.16], rel: true, codo: [0.5, -1, -0.4], dedos: ARRIBA, nudillos: PRONO } }]],
+    modo: 'repite', tiempos: [1.1, 0.4, 1.7, 0.2], camara: { giro: 38, alto: 2.2 }, equipo: [{ t: 'banco', p: [0, 0, 0], largo: 0.4, ancho: 0.42, alto: 0.42 }, { t: 'polea', p: [0, 2.1, 0.16] }, { t: 'barra', en: 'manos', corta: 0.95 }],
+    momentos: [[0, { ...sentado, inclina: -4, cabeza: -4, puno: 1, mano: { p: [0.17, 0.38, 0.08], rel: true, codo: [0.7, -1, 0], dedos: ARRIBA, nudillos: PRONO } }], [1, { inclina: -16, columna: -6, cabeza: 4, mano: { p: [0.17, -0.02, 0.19], rel: true, codo: [0.5, -1, -0.4], dedos: ARRIBA, nudillos: PRONO } }]],
   },
   dominada: {
     modo: 'repite', tiempos: [1.4, 0.4, 2, 0.3], camara: { giro: 150, alto: 2.4, centro: [0, 1.25, 0] }, equipo: PALANCA,
-    momentos: [[0, colgado(0.985)], [1, { cadera: [0, 1.37, 0.03], inclina: -14, columna: -8, cabeza: 6 }]],
+    momentos: [[0, colgado(1.015)], [1, { cadera: [0, 1.37, 0.03], inclina: -14, columna: -8, cabeza: 6 }]],
   },
   'dominada-negativa': {
     modo: 'repite', tiempos: [0.9, 0.5, 5, 0.4], camara: { giro: 150, alto: 2.4, centro: [0, 1.25, 0] }, equipo: PALANCA,
-    momentos: [[0, colgado(0.985)], [1, { cadera: [0, 1.37, 0.03], inclina: -14, columna: -8, cabeza: 6 }]],
+    momentos: [[0, colgado(1.015)], [1, { cadera: [0, 1.37, 0.03], inclina: -14, columna: -8, cabeza: 6 }]],
   },
   colgarse: {
     modo: 'repite', tiempos: [0.9, 1.4, 1, 0.8], camara: { giro: 160, alto: 2.4, centro: [0, 1.25, 0] }, equipo: PALANCA,
-    momentos: [[0, colgado(0.985)], [1, { cadera: [0, 1.035, 0.01], inclina: -5, columna: -5 }]],
+    momentos: [[0, colgado(1.015)], [1, { cadera: [0, 1.035, 0.01], inclina: -5, columna: -5 }]],
   },
   curl: {
     modo: 'repite', tiempos: [1, 0.3, 1.6, 0.2], camara: { giro: 40 }, equipo: [{ t: 'mancuernas' }],
@@ -277,7 +277,7 @@ export const MOVIMIENTOS = {
   'perro-pajaro': {
     modo: 'ciclo', tiempos: [6, 0, 0, 0], camara: { giro: 72, centro: [0, 0.35, 0.05], ancho: 1.9 }, equipo: [{ t: 'colchoneta', z: 0.05, largo: 1.4 }],
     momentos: (() => {
-      const md = palmaPiso(-0.15, 0.05, 0.47, [-0.2, 0, -1]); md.nudillos = [1, 0, 0];
+      const md = palmaPiso(-0.15, 0.05, 0.44, [-0.2, 0, -1]); md.nudillos = [1, 0, 0];
       const pd: Pie = { ...cuadrupedia.pie, p: [-0.1, 0.065, -0.35] };
       const c: Partial<Pose> = { ...cuadrupedia, manoD: md, pieD: pd };
       const x1: Partial<Pose> = { ...c, manoD: { p: [-0.02, 0.05, 0.42], rel: true, codo: [-1, -0.4, 0], dedos: FRENTE, nudillos: [0.3, 1, 0] }, pie: { p: [0.1, 0.46, -0.73], rodilla: ABAJO, punta: 80 } };
@@ -288,7 +288,7 @@ export const MOVIMIENTOS = {
   // ── Calentar y soltar ──
   'gato-vaca': {
     modo: 'repite', tiempos: [2, 0.5, 2, 0.5], camara: { giro: 78, centro: [0, 0.35, 0.1], ancho: 1.5 }, equipo: [{ t: 'colchoneta', z: 0.05, largo: 1.4 }],
-    momentos: [[0, { ...cuadrupedia, inclina: 104, columna: -34, cabeza: -30 }], [1, { inclina: 66, columna: 52, cabeza: 34 }]],
+    momentos: [[0, { ...cuadrupedia, inclina: 104, columna: -34, cabeza: -30 }], [1, { cadera: [0, 0.43, 0.04], inclina: 34, columna: 78, cabeza: 26 }]],
   },
   marcha: { modo: 'ciclo', tiempos: [1.5, 0, 0, 0], camara: { giro: 45 }, momentos: marchar() },
   'circulos-brazos': {
@@ -297,11 +297,11 @@ export const MOVIMIENTOS = {
   },
   'estirar-isquios': {
     modo: 'quieto', tiempos: [2.2, 0, 2.2, 0], camara: { giro: 72 },
-    momentos: [[0, { ...DE_PIE, cadera: [0, 0.71, -0.16], inclina: 38, columna: 0, cabeza: -10, mano: { p: [0.1, 0.52, 0.0], codo: [0.5, 0.3, -1] }, pie: { p: [0.09, 0.08, 0.3], punta: -28, rodilla: FRENTE }, pieD: { p: [-0.09, PISO, -0.1] } }], [1, { inclina: 44 }]],
+    momentos: [[0, { ...DE_PIE, cadera: [0, 0.71, -0.16], inclina: 38, columna: 0, cabeza: -10, mano: { p: [0.1, 0.63, 0.03], codo: [0.5, 0.3, -1] }, pie: { p: [0.09, 0.08, 0.26], punta: -28, rodilla: FRENTE }, pieD: { p: [-0.09, PISO, -0.1] } }], [1, { inclina: 44 }]],
   },
   'estirar-cuadriceps': {
     modo: 'quieto', tiempos: [2.2, 0, 2.2, 0], camara: { giro: 78 },
-    momentos: [[0, { ...DE_PIE, puno: 0.6, mano: { p: [0.36, -0.14, 0.12], rel: true, codo: [0.3, -1, 0] }, manoD: { p: [-0.1, 0.71, -0.29], codo: [-0.4, 0, -1] }, pie: pie(0.06, 0), pieD: { p: [-0.08, 0.62, -0.29], rodilla: [0, -1, 0.3], punta: 120 } }], [1, { inclina: -2 }]],
+    momentos: [[0, { ...DE_PIE, puno: 0.6, mano: { p: [0.36, -0.14, 0.12], rel: true, codo: [0.3, -1, 0] }, manoD: { p: [-0.12, 0.88, -0.24], codo: [-0.4, 0, -1], dedos: [0.1, -1, -0.15], nudillos: [0, -0.15, 1] }, pie: pie(0.06, 0), pieD: { p: [-0.08, 0.75, -0.2], rodilla: [0, -1, 0.3], punta: 190 } }], [1, { inclina: -2 }]],
   },
   nino: {
     modo: 'quieto', tiempos: [2.4, 0, 2.4, 0], camara: { giro: 74, centro: [0, 0.2, 0.2], ancho: 1.6 }, equipo: [{ t: 'colchoneta', z: 0.15, largo: 1.6 }],
@@ -311,7 +311,7 @@ export const MOVIMIENTOS = {
   caminar: { modo: 'ciclo', tiempos: [1.1, 0, 0, 0], camara: { giro: 55 }, momentos: andar({ largo: 0.21, alto: 0.09, apoyo: 0.6, inclina: 3, rebote: 0.018, brazo: 0.17, codo: -0.4 }) },
   trotar: { modo: 'ciclo', tiempos: [0.72, 0, 0, 0], camara: { giro: 58 }, momentos: andar({ largo: 0.24, alto: 0.3, apoyo: 0.38, inclina: 9, rebote: 0.05, brazo: 0.2, codo: -0.23 }) },
   'subir-escaleras': {
-    modo: 'ciclo', tiempos: [3.4, 0, 0, 0], camara: { giro: 62 }, equipo: [{ t: 'cajon', p: [0, 0, 0.32], alto: 0.2 }],
+    modo: 'ciclo', tiempos: [3.4, 0, 0, 0], camara: { giro: 62, alto: 2.1 }, equipo: [{ t: 'cajon', p: [0, 0, 0.32], alto: 0.2 }],
     momentos: (() => {
       const m = (z: number): Mano => ({ p: [0.03, -0.25, z], rel: true, codo: [0.25, -0.3, -1] });
       const ab: Partial<Pose> = { ...DE_PIE, inclina: 3, mano: m(0.12), pie: { p: [0.1, PISO, -0.06], punta: 0 }, pieD: { p: [-0.1, PISO, -0.06], punta: 0 } };
@@ -326,7 +326,7 @@ export const MOVIMIENTOS = {
     modo: 'ciclo', tiempos: [1, 0, 0, 0], camara: { giro: 78, centro: [0, 0.75, 0.15], ancho: 1.6 }, equipo: [{ t: 'bici' }],
     momentos: vuelta(24, a => {
       const p = (f: number, x: number): Pie => ({ p: [x, 0.4 + 0.15 * Math.cos(f), 0.2 + 0.15 * Math.sin(f)], punta: 12 + 8 * Math.sin(f), giro: 0 });
-      return { cadera: [0, 1.02, -0.06], inclina: 36, columna: 14, cabeza: -28, puno: 0.9, mano: { p: [0.2, 1.1, 0.55], codo: [0.6, -1, -0.2], dedos: [0, -0.25, 1], nudillos: PRONO }, pie: p(a, 0.1), pieD: p(a + Math.PI, -0.1) };
+      return { cadera: [0, 0.94, -0.06], inclina: 36, columna: 14, cabeza: -28, puno: 0.9, mano: { p: [0.2, 1.1, 0.55], codo: [0.6, -1, -0.2], dedos: [0, -0.25, 1], nudillos: PRONO }, pie: p(a, 0.1), pieD: p(a + Math.PI, -0.1) };
     }),
   },
   'saltar-lazo': {

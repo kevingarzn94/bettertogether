@@ -56,7 +56,7 @@ export function crearImplementos(lista: readonly Equipo[], e: Esqueleto): { grup
       seguidores.push(() => g.position.copy(entreAgarres().c));
     } else if (q.t === 'barra') {
       const g = new THREE.Group(); grupo.add(g);
-      const b = cil(0.014, q.corta ? 0.52 : 1.5, metal, undefined, g); b.rotation.z = Math.PI / 2;
+      const b = cil(0.014, q.corta ?? 1.5, metal, undefined, g); b.rotation.z = Math.PI / 2;
       if (!q.corta) for (const s of [-1, 1]) { for (const [x, r] of [[0.6, 0.2], [0.645, 0.15]]) { const d = cil(r, 0.035, r > 0.18 ? oscuro : lima, [s * x, 0, 0], g, 36); d.rotation.z = Math.PI / 2; } }
       seguidores.push(() => {
         if (q.en === 'manos') { const { c, d } = entreAgarres(); g.position.copy(c); g.quaternion.setFromUnitVectors(X, d); }
@@ -87,10 +87,17 @@ export function crearImplementos(lista: readonly Equipo[], e: Esqueleto): { grup
       const placa = caja(0.52, 0.34, 0.035, metal, [0, 0, 0]);
       for (const s of [-1, 1]) { const r = cil(0.018, 1.25, oscuro, [s * 0.3, 0.62, 0.24]); r.rotation.x = 0.74; cil(0.014, 0.16, metal, [s * 0.27, 0.28, -0.27]); }
       seguidores.push(() => { const p = e.punto('foot_l').clone().add(e.punto('foot_r')).multiplyScalar(0.5 / k), n = new THREE.Vector3(0, -1, 0).applyQuaternion(e.giroDe('foot_l')); placa.position.copy(p).addScaledVector(n, 0.095).addScaledVector(new THREE.Vector3(0, 0, 1).applyQuaternion(e.giroDe('foot_l')), 0.05); placa.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n); });
+    } else if (q.t === 'apoyaPies') {
+      const placa = caja(0.5, 0.26, 0.03, metal, [0, 0, 0]);
+      seguidores.push(() => {
+        const g = e.giroDe('foot_l'), n = new THREE.Vector3(0, -1, 0).applyQuaternion(g), p = e.punto('foot_l').clone().add(e.punto('foot_r')).multiplyScalar(0.5 / k);
+        placa.position.copy(p).addScaledVector(n, 0.092).addScaledVector(new THREE.Vector3(0, 0, 1).applyQuaternion(g), 0.05); placa.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
+      });
+      for (const s of [-1, 1]) caja(0.04, 0.2, 0.04, oscuro, [s * 0.2, 0.1, 0.72]);
     } else if (q.t === 'bici') {
       const tubo = (a: [number, number, number], b: [number, number, number], r = 0.02) => { const f = cuerda(r, oscuro); f(new THREE.Vector3(...a), new THREE.Vector3(...b)); };
-      tubo([0, 0.33, 0.2], [0, 0.86, -0.1]); tubo([0, 0.33, 0.2], [0, 0.9, 0.52]); tubo([0, 0.33, 0.2], [0, 0.05, -0.25]); tubo([0, 0.33, 0.2], [0, 0.05, 0.75]); tubo([0, 0.9, 0.52], [0, 1.04, 0.6]);
-      caja(0.17, 0.05, 0.26, cojin, [0, 0.89, -0.11]);
+      tubo([0, 0.33, 0.2], [0, 0.78, -0.1]); tubo([0, 0.33, 0.2], [0, 0.9, 0.52]); tubo([0, 0.33, 0.2], [0, 0.05, -0.25]); tubo([0, 0.33, 0.2], [0, 0.05, 0.75]); tubo([0, 0.9, 0.52], [0, 1.04, 0.6]);
+      caja(0.17, 0.05, 0.26, cojin, [0, 0.81, -0.11]);
       const man = cil(0.014, 0.46, metal, [0, 1.06, 0.61]); man.rotation.z = Math.PI / 2;
       const rueda = cil(0.24, 0.03, lima, [0, 0.33, 0.62], undefined, 40); rueda.rotation.z = Math.PI / 2;
       for (const z of [-0.25, 0.75]) caja(0.42, 0.04, 0.06, oscuro, [0, 0.025, z]);

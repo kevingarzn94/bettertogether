@@ -12,10 +12,10 @@
 - **CP-04a ✅ (19/12)** Migración 0005 (`meal_checks`, «Lo comí») aplicada por Kevin. `npm run check` en verde (90 pruebas). Revisado en 390, 834 y 1440 px.
 - **CP-04a.2 ✅ publicado (19/12)** Laboratorio que no carga en el iPhone, maniquíes realistas para elegir (4 lado a lado), selector temporal de anillos plano/3D en Inicio, franja del fondo, contraste de la bienvenida, aire en Inicio y Perfil, foto de perfil en Safari (JPEG) e íconos de una sola familia (Tabler). Detalle en la bitácora.
 - **CP-04b 🟡 (19/12)** Ciclos de 7, 15 o 30 días, mercado del ciclo, despensa, faltantes, 47 recetas y unidades aproximadas USDA. Migración 0006 aprobada en el chat y aplicada por Kevin. Detalle en «Dónde quedamos» y en la bitácora.
-- **CP-04c 🟡 (24/12)** Movimiento con rutinas y ejercicios en 3D, publicado el 24/12 con autorización de Kevin. Migración 0007 escrita y probada en un Postgres local, **sin aplicar**. Reglas y fuentes en `docs/rutinas.md`.
+- **CP-04c 🟡 (24/12)** Movimiento con rutinas y ejercicios en 3D, publicado el 24/12 con autorización de Kevin. Migración 0007 aplicada por Kevin el 24/12; sin sesión, las dos tablas niegan la lectura. Reglas y fuentes en `docs/rutinas.md`.
 - **Dirección visual v2** definida en `docs/direccion-visual.md` con 16 referentes en `private/referentes/`.
 
-**Siguiente paso:** para que el entrenamiento quede en la cuenta, aplicar a mano `supabase/migrations/20261224000007_entreno.sql` en el SQL Editor (proyecto personal). Sin ella la app funciona y guarda en cada dispositivo.
+**Siguiente paso:** comprobar con la sesión de Kevin que la rutina guardada en su dispositivo sube a la cuenta, y probar Movimiento en un iPhone real.
 
 ## 📌 Dónde quedamos (19/12, 2:30 a. m.)
 **Publicado:** CP-04a.2, en https://kevingarzon.com/bettertogether/. Incluye el laboratorio con 4 maniquíes para elegir, el selector temporal de anillos plano/3D en Inicio, los arreglos visuales, la foto de perfil en JPEG para Safari y los íconos Tabler. Se comprobó que kevingarzon.com quedó igual antes y después (200 · 46.944 bytes · sha256 431b14dcf7e8719a…).
@@ -146,11 +146,12 @@
 **Fase 3 · Coach y motivación**: retos y XP sin culpa · notificaciones · recalibración por tendencias con aprobación · coach con IA (con consentimiento) · exportar/importar · evaluar app Android/iOS o marca propia
 
 ## Bitácora (últimas 5)
-- **24/12/2026 · 60 recetas y 38 fotos** (publicado): 13 recetas y 11 fotos nuevas, revisadas una por una; prompts para el resto en `docs/prompts-fotos.md`. Preferencias al armar el ciclo (rápidos, vegetarianos y cocinas; local, sin publicar): ordenan primero, no esconden. Ideas: favoritos (requiere tabla), platos nuevos cada mes, recetas propias; faltan almuerzos vegetarianos (hay 2) y desayunos sin huevo (hay 4 vegetarianos).
+- **24/12/2026 · 60 recetas y 38 fotos** (publicado): 13 recetas y 11 fotos nuevas, revisadas una por una; prompts para el resto en `docs/prompts-fotos.md`. Preferencias al armar el ciclo (rápidos, vegetarianos y cocinas; publicado): ordenan primero, no esconden. Ideas: favoritos (requiere tabla), platos nuevos cada mes, recetas propias; faltan almuerzos vegetarianos (hay 2) y desayunos sin huevo (hay 4 vegetarianos).
 - **24/12/2026 · CP-04c, Movimiento** (publicado):
   - Ejercicios en 3D con el maniquí de MakeHuman y movimientos propios: girar, pausar, lento, recorrer a mano y músculos en lima. Usa sexo, estatura y peso del perfil.
   - Rutina por persona: días, lugar, tiempo, experiencia, logros, zonas por cuidar y meta de habilidad opcional. Cambio pequeño cada 4 semanas.
   - Sesión guiada: series, peso, descanso, cambiar ejercicio y «Algo no va bien». Estado local v5.
+  - Revisión 3D de los 48 ejercicios en los dos cuerpos: los dedos cerraban hacia el dorso; manos y pies que no llegaban (cuádriceps, isquios, bici, trote); codos doblados en cuatro apoyos; gato-vaca, poleas, cámaras. Medición: manos y pies fijos a menos de 2 cm de su punto. Falta la mirada de un profesional.
   - Migración 0007 (`training_plans`, `training_sessions`): 17 escenarios en `supabase/pruebas/`.
   - Recorrido completo en WebKit y Chromium de 320 a 1440 px, acostado, con movimiento reducido y sin WebGL. Falta un iPhone real y una sesión real en la nube.
 - **24/12/2026 · aros y celebraciones** (publicado): los aros de partículas tienen espacio propio y nunca pasan por detrás del texto (13 tamaños, de 320 a 1920 px, también acostado); en Inicio van sin aros en el celular. Celebraciones 3D en los tres momentos.

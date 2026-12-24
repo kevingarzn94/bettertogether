@@ -179,12 +179,12 @@ export class Esqueleto {
       for (const d of ['index', 'middle', 'ring', 'pinky']) {
         let a = 0;
         for (const [i, max] of [[1, 62], [2, 80], [3, 45]] as const) {
-          a += (puno * max + 6) * s;
+          a -= puno * max * s; // hacia la palma
           const h = `${d}_0${i}_${l}`;
           if (this.r.has(h)) this.poner(h, new THREE.Quaternion().setFromAxisAngle(eN, a * R).multiply(gM));
         }
       }
-      for (let i = 1; i <= 3; i++) if (this.r.has(`thumb_0${i}_${l}`)) this.poner(`thumb_0${i}_${l}`, new THREE.Quaternion().setFromAxisAngle(eN, puno * 14 * i * s * R).multiply(gM));
+      for (let i = 1; i <= 3; i++) if (this.r.has(`thumb_0${i}_${l}`)) this.poner(`thumb_0${i}_${l}`, new THREE.Quaternion().setFromAxisAngle(eN, -puno * 14 * i * s * R).multiply(gM));
 
       const f = l === 'l' ? pose.pie : pose.pieD ?? espejoPie(pose.pie);
       const cad = this.pos.get('pelvis')!.clone().add(this.rel('pelvis', `thigh_${l}`).applyQuaternion(gC));
