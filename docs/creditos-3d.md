@@ -85,6 +85,7 @@ El resto de la librería no aplica: armas, hechizos, espada, caídas y golpes re
 ## Ejercicios de Movimiento (CP-04c, 24/12/2026)
 
 - **Maniquí**: MakeHuman (CC0), mujer y hombre. Se eligió entre los 4 del laboratorio porque es el único realista que trae a la vez huesos y formas de peso, así que se ajusta a la persona. Los otros siguen solo en `#/lab-3d`.
+- **Cabello, tenis, ropa y piso**: propios, hechos con código a la medida de cada cuerpo (`apps/web/src/lab3d/atuendo.ts`, `cuerpo.ts`, `motor.ts`). Sin modelos ni texturas de terceros.
 - **Movimientos**: propios, hechos con código. No se usó ninguna animación de terceros. Cada uno se describe con posiciones de cadera, manos y pies en `apps/web/src/lab3d/movimientos.ts`, y `esqueleto.ts` dobla codos y rodillas (cinemática inversa).
 - **Ropa, músculos en lima, mancuernas, barras, bancas y poleas**: dibujados por código (`cuerpo.ts`, `implementos.ts`). La zona de cada músculo es aproximada, para orientar; no es un atlas de anatomía.
 - **Para revisar o agregar uno**: con `npm start`, abrir `/bettertogether/dev/ejercicios.html?ids=sentadilla,flexion&sexo=m` (galería que no entra en la compilación).

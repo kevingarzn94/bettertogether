@@ -3,7 +3,7 @@
 > Documento vivo y único de continuidad. Mantenerlo corto: estado, decisiones, fases y las últimas 5 entradas de bitácora.
 
 ## 📍 Checkpoint actual
-**24/12/2026 · CP-04b (comida y mercado por ciclos) con 60 recetas y fotos en 38, prueba real contra Supabase ✅ y publicación autorizada por Kevin el 24/12.** CP-04a.2 publicado el 19/12. Último commit: ver `git log`. Para retomar, leer primero «Dónde quedamos» aquí abajo.
+**24/12/2026 · CP-04b (comida y mercado por ciclos) con 90 recetas y fotos en 38, prueba real contra Supabase ✅ y publicación autorizada por Kevin el 24/12.** CP-04a.2 publicado el 19/12. Último commit: ver `git log`. Para retomar, leer primero «Dónde quedamos» aquí abajo.
 - **CP-01 ✅** Base de la app.
 - **CP-02 ✅** Recetario, porciones, menú del hogar y mercado con datos USDA: 41 de 44 ingredientes con fuente (arepa y queso campesino quedan por verificar a propósito: producto local sin equivalente fiel).
 - **CP-03a ✅** (código) `npm run check` en verde (75 pruebas). Migraciones 0001 a 0004 aplicadas por Kevin (0004 probada en un Postgres local). La prueba de punta a punta en el navegador la hace Kevin al usarla.
@@ -38,7 +38,7 @@
 - **Probado** en modo local, de punta a punta: empezar → armar → completar → mercado → comprar → cocinar → faltante → terminar → ciclo nuevo con el faltante sumado. Se probó en WebKit a 390 px (perfil iPhone 15 Pro) y en Chromium a 1440 px: sin errores de consola ni desbordes. Capturas preliminares en `private/capturas-04b/`.
 
 **CP-04b: cierre.**
-1. **Fotos de los platos ✅ (24/12)**: 38 de 60 (con 13 recetas nuevas: 20 desayunos, 20 almuerzos y 20 cenas), revisadas una por una y con la licencia confirmada en su página. Créditos, descartes y los 22 platos sin foto en `docs/creditos-fotos.md`; esos muestran su ícono.
+1. **Fotos de los platos ✅ (24/12)**: 38 de 90 (29 desayunos, 32 almuerzos y 29 cenas), revisadas una por una y con la licencia confirmada en su página. Créditos, descartes y los 52 platos sin foto en `docs/creditos-fotos.md`; esos muestran su ícono.
    - Se descartaron 8 de las 31 candidatas porque no eran el plato (camarón, chorizo, jamón, pescado entero…). Se sumaron 4 de Wikimedia Commons.
    - Kevin creará las imágenes que falten con IA, una por una, con `docs/prompts-fotos.md` (estilo común; quedan en `private/fotos-ia/` hasta revisarlas).
    - La búsqueda de Commons estaba saturada y varios platos quedaron sin buscar. Se puede reintentar sin bloquear la publicación.
@@ -118,7 +118,7 @@
 - ✅ **CP-03a** Migración 0001 aplicada el 18/12 (9 tablas con RLS). Hecho en código: cliente `@supabase/supabase-js` con PKCE (`apps/web/src/data/supabase.ts`; `envDir` en la raíz), cuentas con enlace y código de 6 dígitos (crear, entrar, olvidé, nueva contraseña, salir), bienvenida con cuenta y «Probar sin cuenta», capa de datos local ↔ nube con la misma interfaz (`store.ts` + `data/nube.ts` + `data/sesion.ts`), primer inicio («¿Cuál de estos perfiles eres tú?» → hogar), compartir por persona, invitaciones, factor de porción (`libs/core/factor.ts`), peso con historial y tendencia (`libs/core/peso.ts`, Estado v3), foto WebP 512 px sin metadatos. Falta: prueba de punta a punta
 - ✅ **CP-03b** (registro visual, hecho dentro de CP-04a el 19/12; la pantalla de hogar ya vive en Perfil) Nuevo registro de `docs/direccion-visual.md` (cuenta, fecha con rueda, silueta y reglas, meta como camino con premio, plan revelado) y pantalla de hogar (invitar, compartir)
 - 🟡 **CP-04** (04a ✅ 19/12) Rediseño según la maqueta aprobada (`private/maqueta/`) y `docs/direccion-visual.md`. Se hace en tres partes: **04a** base visual (menú blanco, contenido oscuro con degradado, tokens y componentes) + Inicio + Perfil + registro visual de CP-03b; **04b** Comida y Mercado con fotos con licencia; **04c** Movimiento. Antes: (lienzo cálido, tarjetas bento, medidor de energía, macros, tira de la semana, navegación flotante, escritorio con riel y columna de comidas), fotos de recetas y bienvenida con datos reales
-- 🟡 **CP-04b · Comida y mercado por ciclos** (decidido por Kevin el 19/12; implementado y publicado el 24/12; 38 de 60 platos con foto; ver «Dónde quedamos»):
+- 🟡 **CP-04b · Comida y mercado por ciclos** (decidido por Kevin el 19/12; implementado y publicado el 24/12; 38 de 90 platos con foto; ver «Dónde quedamos»):
   - Primero se elige para cuántos días es el ciclo: 7, 15 o 30.
   - Luego, día por día, se eligen las 3 comidas entre varias opciones, hasta completar el ciclo.
   - Con el ciclo completo se genera la lista de mercado de esos días.
@@ -146,7 +146,8 @@
 **Fase 3 · Coach y motivación**: retos y XP sin culpa · notificaciones · recalibración por tendencias con aprobación · coach con IA (con consentimiento) · exportar/importar · evaluar app Android/iOS o marca propia
 
 ## Bitácora (últimas 5)
-- **24/12/2026 · 60 recetas y 38 fotos** (publicado): 13 recetas y 11 fotos nuevas, revisadas una por una; prompts para el resto en `docs/prompts-fotos.md`. Preferencias al armar el ciclo (rápidos, vegetarianos y cocinas; publicado): ordenan primero, no esconden. Ideas: favoritos (requiere tabla), platos nuevos cada mes, recetas propias; faltan almuerzos vegetarianos (hay 2) y desayunos sin huevo (hay 4 vegetarianos).
+- **24/12/2026 · 90 recetas y maniquí con tenis y cabello** (local, sin publicar): 30 recetas nuevas (21 vegetarianas; 10 almuerzos vegetarianos en total), cocina Americana, 12 ingredientes con cifra USDA; «no como res» también evita la molida. Maniquí: cabello, tenis, piel, luz y piso propios; palmas de la copa y la zancada corregidas.
+- **24/12/2026 · 60 recetas y 38 fotos** (publicado): 13 recetas y 11 fotos nuevas, revisadas una por una; prompts para el resto en `docs/prompts-fotos.md`. Preferencias al armar el ciclo (rápidos, vegetarianos y cocinas; publicado): ordenan primero, no esconden. Ideas: favoritos (requiere tabla), platos nuevos cada mes, recetas propias.
 - **24/12/2026 · CP-04c, Movimiento** (publicado):
   - Ejercicios en 3D con el maniquí de MakeHuman y movimientos propios: girar, pausar, lento, recorrer a mano y músculos en lima. Usa sexo, estatura y peso del perfil.
   - Rutina por persona: días, lugar, tiempo, experiencia, logros, zonas por cuidar y meta de habilidad opcional. Cambio pequeño cada 4 semanas.
@@ -156,16 +157,7 @@
   - Recorrido completo en WebKit y Chromium de 320 a 1440 px, acostado, con movimiento reducido y sin WebGL. Falta un iPhone real y una sesión real en la nube.
 - **24/12/2026 · aros y celebraciones** (publicado): los aros de partículas tienen espacio propio y nunca pasan por detrás del texto (13 tamaños, de 320 a 1920 px, también acostado); en Inicio van sin aros en el celular. Celebraciones 3D en los tres momentos.
 - **24/12/2026 · fotos de CP-04b**: 27 platos con foto y crédito (`fotos-platos.ts`, `docs/creditos-fotos.md`), revisadas en 390 y 1440 px. Supabase restaurado tras una pausa y prueba real superada (18/18 en la base, 9/9 en pantallas). Ideas de Kevin para las rutinas anotadas en CP-04c.
-- **19/12/2026 · CP-04b** (publicado el 24/12):
-  - Migración 0006 de ciclos, aprobada en el chat y aplicada por Kevin. Escenarios en `supabase/pruebas/`.
-  - Núcleo `ciclo.ts` y almacén v4.
-  - Pantallas Comida, Mercado e Inicio por ciclos, con modo local igual.
-  - 47 recetas, proteínas nuevas y unidades aproximadas USDA (porciones aparte en `porciones-usda.json` para no inflar el paquete).
-  - 73 íconos Tabler.
-  - Comida y Mercado se cargan aparte (paquete principal: 668 KB).
-  - Al probar se corrigió: en el celular la cantidad del mercado apretaba el nombre (ahora va debajo), y el foco se perdía al elegir un plato y al marcar «cocinado».
-  - Fotos a medias: ver «Dónde quedamos».
-- Antes: CP-04a.2, laboratorio blindado en iPhone y maniquíes MakeHuman (19/12); laboratorio 3D `#/lab-3d` y base visual de CP-04a (19/12); publicación en Pages y prueba de punta a punta (18/12); limpieza antes de publicar (18/12: documentos generalizados, historia vieja en la rama local `historial-privado`, `main` como commit inicial); cierre de CP-03a con «Salir del hogar» (18/12); maqueta del rediseño (18/12); hogares independientes en código (18/12, migración 0003); CP-03a escrito (18/12); referentes v3 y lugares de entreno (18/12); CP-02 ✅ cierre del 18/12 (catálogo USDA 41/44, búsquedas revisadas con Kevin, script con reintento); retomada del 18/12 (`.env` creado, USDA solo desde el Mac); cierre de sesión del 14/12 (CP-02 revisado en el chat, Supabase personal creado, dirección visual v2); CP-02 revisión (14/12: tope de 3 huevos, fríjol escurrido, tomate en porciones caseras); migración v1 → v2 como función pura con pruebas (14/12); CP-00 (análisis, arquitectura, decisiones y cálculos corregidos), CP-01 (base y ajuste de escritorio: bienvenida en dos columnas, tablero de inicio, figura de dominada) y CP-02 en curso (14/12: script de nutrientes, catálogo, recetario de 24 recetas, porciones, menú y mercado, almacén v2).
+- Antes: CP-04b, comida y mercado por ciclos, con la migración 0006 (19/12, publicado el 24/12); CP-04a.2, laboratorio blindado en iPhone y maniquíes MakeHuman (19/12); laboratorio 3D `#/lab-3d` y base visual de CP-04a (19/12); publicación en Pages y prueba de punta a punta (18/12); limpieza antes de publicar (18/12: documentos generalizados, historia vieja en la rama local `historial-privado`, `main` como commit inicial); cierre de CP-03a con «Salir del hogar» (18/12); maqueta del rediseño (18/12); hogares independientes en código (18/12, migración 0003); CP-03a escrito (18/12); referentes v3 y lugares de entreno (18/12); CP-02 ✅ cierre del 18/12 (catálogo USDA 41/44, búsquedas revisadas con Kevin, script con reintento); retomada del 18/12 (`.env` creado, USDA solo desde el Mac); cierre de sesión del 14/12 (CP-02 revisado en el chat, Supabase personal creado, dirección visual v2); CP-02 revisión (14/12: tope de 3 huevos, fríjol escurrido, tomate en porciones caseras); migración v1 → v2 como función pura con pruebas (14/12); CP-00 (análisis, arquitectura, decisiones y cálculos corregidos), CP-01 (base y ajuste de escritorio: bienvenida en dos columnas, tablero de inicio, figura de dominada) y CP-02 en curso (14/12: script de nutrientes, catálogo, recetario de 24 recetas, porciones, menú y mercado, almacén v2).
 
 ## Prompts listos para Claude Code
 **CP-03b · Registro visual**: se prepara al cerrar CP-03a.

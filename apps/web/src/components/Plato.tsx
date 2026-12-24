@@ -7,7 +7,7 @@ import type { NombreIcono } from './iconos';
 
 const POR_INGREDIENTE: Partial<Record<string, NombreIcono>> = {
   huevo: 'huevo', pechuga: 'pollo', muslo: 'pollo', contramuslo: 'pollo', res: 'carne', cerdo: 'cerdo',
-  tilapia: 'pescado', salmon: 'pescado', atun: 'pescado', banano: 'banano', limon: 'limon', aguacate: 'aguacate', fresa: 'fresa',
+  'res-molida': 'carne', camaron: 'pescado', tofu: 'bowl', ricotta: 'queso', manzana: 'fruta', mani: 'bowl', tilapia: 'pescado', salmon: 'pescado', atun: 'pescado', banano: 'banano', limon: 'limon', aguacate: 'aguacate', fresa: 'fresa',
   platano: 'banano', mozzarella: 'queso', feta: 'queso', 'queso-campesino': 'queso', leche: 'lacteo', yogur: 'lacteo', 'yogur-griego': 'lacteo',
   lechuga: 'ensalada', espinaca: 'hoja', cilantro: 'hoja', albahaca: 'hoja', 'cebolla-larga': 'hoja', pimenton: 'pimenton', champinon: 'champinon',
   arroz: 'grano', quinua: 'grano', avena: 'grano', pasta: 'grano', lenteja: 'grano', 'pan-integral': 'pan', 'pan-pita': 'pan', arepa: 'pan',
@@ -26,7 +26,7 @@ export function iconoDePlato(r: Receta): NombreIcono {
     const i = POR_INGREDIENTE[id];
     if (i && ['huevo', 'pollo', 'carne', 'cerdo', 'pescado', 'queso', 'lacteo'].includes(i)) return i;
   }
-  return r.ingredientes.some(i => ['garbanzo', 'frijol-negro', 'lenteja'].includes(i.id)) ? 'bowl' : 'comida';
+  return r.ingredientes.some(i => ['garbanzo', 'frijol-negro', 'lenteja', 'tofu'].includes(i.id)) ? 'bowl' : 'comida';
 }
 
 const base = import.meta.env.BASE_URL;

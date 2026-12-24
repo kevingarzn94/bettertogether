@@ -64,11 +64,11 @@ export const ingrediente = (id: string): Ingrediente => {
   return i;
 };
 
-export type Cocina = 'colombiana' | 'mexicana' | 'italiana' | 'griega' | 'oriental' | 'peruana' | 'mediterranea' | 'india';
+export type Cocina = 'colombiana' | 'mexicana' | 'italiana' | 'griega' | 'oriental' | 'peruana' | 'mediterranea' | 'india' | 'americana';
 export const COCINAS: { id: Cocina; nombre: string }[] = [
   { id: 'colombiana', nombre: 'Colombiana' }, { id: 'mexicana', nombre: 'Mexicana' }, { id: 'italiana', nombre: 'Italiana' },
   { id: 'griega', nombre: 'Griega' }, { id: 'oriental', nombre: 'Oriental' }, { id: 'peruana', nombre: 'Peruana' },
-  { id: 'mediterranea', nombre: 'Mediterránea' }, { id: 'india', nombre: 'India' },
+  { id: 'mediterranea', nombre: 'Mediterránea' }, { id: 'india', nombre: 'India' }, { id: 'americana', nombre: 'Americana' },
 ];
 
 export type Comida = 'desayuno' | 'almuerzo' | 'cena';

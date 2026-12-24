@@ -69,3 +69,4 @@ Un plato sin foto adecuada muestra su ícono.
 - Quinoto de champiñones (candidata descartada: su página la describe como risotto)
 - Minestrone con garbanzo y pasta (candidata descartada: lleva arvejas y repollo, sin garbanzo)
 - Causa limeña de atún (candidata descartada: en forma de bola, sin aguacate ni huevo)
+- Los 30 platos sumados el 24/12 en la tarde (vegetarianos, pancakes, camarón, carne molida…): sin búsqueda de fotos; Kevin las creará con `docs/prompts-fotos.md`.

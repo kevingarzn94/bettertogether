@@ -229,7 +229,7 @@ test('gustos con pocos platos: el ciclo se completa sin llenarse de los mismos y
 });
 
 test('la etiqueta «vegetariana» corresponde a los ingredientes', () => {
-  const carnes = ['pechuga', 'contramuslo', 'muslo', 'res', 'cerdo', 'tilapia', 'salmon', 'atun'];
+  const carnes = ['pechuga', 'contramuslo', 'muslo', 'res', 'cerdo', 'tilapia', 'salmon', 'atun', 'res-molida', 'camaron'];
   carnes.forEach(id => assert.ok(RECETAS.some(r => contiene(r, [id])), id));
   for (const r of RECETAS) assert.equal(esVegetariana(r), !contiene(r, carnes), r.id);
 });

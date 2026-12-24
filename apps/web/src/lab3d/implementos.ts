@@ -48,7 +48,7 @@ export function crearImplementos(lista: readonly Equipo[], e: Esqueleto): { grup
       seguidores.push(() => { for (const l of ['l', 'r'] as const) { const a = agarre(l); m[l].position.copy(a.p); m[l].quaternion.setFromUnitVectors(X, a.eje); } });
     } else if (q.t === 'copa') {
       const m = mancuerna(); m.scale.setScalar(1.25);
-      seguidores.push(() => { const { c, a, b } = entreAgarres(); m.position.copy(c); m.quaternion.setFromUnitVectors(X, a.dedos.clone().add(b.dedos).normalize()); });
+      seguidores.push(() => { const { c, a, b } = entreAgarres(), d = a.dedos.clone().add(b.dedos).normalize(); m.position.copy(c).addScaledVector(d, -0.055); m.quaternion.setFromUnitVectors(X, d);/* las manos sostienen el disco de arriba */ });
     } else if (q.t === 'mochila') {
       const g = new THREE.Group(); grupo.add(g);
       caja(0.27, 0.34, 0.15, lima, [0, -0.24, 0], g); caja(0.2, 0.16, 0.05, oscuro, [0, -0.3, 0.09], g);

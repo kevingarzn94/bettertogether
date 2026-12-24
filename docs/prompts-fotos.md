@@ -12,9 +12,9 @@ Un prompt por plato, completo y listo para copiar. Todos piden la misma luz, vaj
 
 **Para que todas se parezcan:** cuando una te guste, úsala como referencia de estilo en las demás, si la herramienta lo permite.
 
-## Primero: platos sin foto (22)
+## Primero: platos sin foto (52)
 
-### Desayunos (4)
+### Desayunos (13)
 
 **Tostadas con hummus, pepino y huevo** · guardar como `tostada-hummus`
 
@@ -40,7 +40,61 @@ Realistic food photograph of two open-faced toasts of whole wheat bread with mas
 Realistic food photograph of bowl of creamy quinoa cooked in milk like porridge, topped with banana slices and strawberries. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
 ```
 
-### Almuerzos (7)
+**Pancakes de avena y banano con fresa** · guardar como `pancakes-avena`
+
+```text
+Realistic food photograph of stack of three small golden oat and banana pancakes topped with chopped strawberries. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Pancakes de avena y manzana, sin huevo** · guardar como `pancakes-manzana`
+
+```text
+Realistic food photograph of three small oat pancakes with thin fresh apple slices on top and a spoonful of white Greek yogurt. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Pancakes de ricotta y arándanos** · guardar como `pancakes-ricotta`
+
+```text
+Realistic food photograph of stack of three small fluffy ricotta pancakes with warm blueberries and their juice on top. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Tostadas con mantequilla de maní, banano y yogur** · guardar como `tostada-mani`
+
+```text
+Realistic food photograph of two slices of whole wheat toast with peanut butter and banana slices, small bowl of white Greek yogurt on the side. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Avena de la noche con mango y chía** · guardar como `avena-noche`
+
+```text
+Realistic food photograph of glass jar of creamy overnight oats with chia seeds and white yogurt, topped with fresh mango cubes. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Arepa con fríjol, queso campesino y aguacate** · guardar como `arepa-frijol`
+
+```text
+Realistic food photograph of one round grilled white corn arepa topped with black beans cooked with tomato, crumbled fresh white cheese and avocado slices. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Tofu revuelto a la mexicana** · guardar como `tofu-mexicana`
+
+```text
+Realistic food photograph of scrambled tofu with diced tomato, onion, red bell pepper and cilantro, two warm folded corn tortillas on the side. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Tostadas de ricotta, tomate y albahaca** · guardar como `tostada-ricotta`
+
+```text
+Realistic food photograph of two slices of whole wheat toast spread with white ricotta, topped with tomato slices and fresh basil. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Avena salada con verduras y especias** · guardar como `avena-masala`
+
+```text
+Realistic food photograph of bowl of savory Indian-style cooked oats with small carrot cubes, onion, tomato and yellow spices, a spoonful of yogurt and cilantro. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+### Almuerzos (19)
 
 **Pollo guisado con arroz y ensalada** · guardar como `pollo-guisado`
 
@@ -84,7 +138,79 @@ Realistic food photograph of short pasta with sauteed mushrooms, spinach and lig
 Realistic food photograph of Nicoise-style salad with tuna, boiled potato pieces, boiled egg halves, tomato wedges, lettuce and red onion, no olives and no green beans. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
 ```
 
-### Cenas (11)
+**Tofu dorado con brócoli y arroz** · guardar como `tofu-brocoli`
+
+```text
+Realistic food photograph of golden pan-fried tofu cubes with bright green broccoli in light soy sauce, white rice on the side. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Curry de garbanzo y espinaca con coco** · guardar como `garbanzo-coco`
+
+```text
+Realistic food photograph of creamy golden coconut curry with chickpeas and spinach, white rice on the side. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Tacos de fríjol y champiñones con aguacate** · guardar como `tacos-frijol`
+
+```text
+Realistic food photograph of three soft corn tortilla tacos with black beans, sauteed mushrooms, melted mozzarella, avocado and cilantro, lime wedge. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Pasta con berenjena, tomate y ricotta** · guardar como `pasta-norma`
+
+```text
+Realistic food photograph of short pasta with golden eggplant cubes in chunky tomato sauce, spoonfuls of white ricotta and basil leaves. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Lentejas guisadas con arroz y maduro** · guardar como `lentejas-maduro`
+
+```text
+Realistic food photograph of soft orange split red lentil stew with carrot and tomato, white rice and golden sweet ripe plantain slices, cilantro. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Saltado de champiñones con papa y arroz** · guardar como `saltado-champinon`
+
+```text
+Realistic food photograph of Peruvian-style stir-fry of mushrooms and golden tofu with red onion, tomato wedges and pan-fried potato sticks, white rice on the side, cilantro. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Bowl de quinua, garbanzo y hummus** · guardar como `bowl-quinua`
+
+```text
+Realistic food photograph of bowl with neat sections of quinoa, golden chickpeas, cucumber, tomato and grated carrot, a spoonful of hummus in the center. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Pasta griega con garbanzo, espinaca y feta** · guardar como `pasta-feta`
+
+```text
+Realistic food photograph of short pasta with chickpeas, wilted spinach and chopped tomato, crumbled feta on top. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Hamburguesa casera con papas doradas** · guardar como `hamburguesa`
+
+```text
+Realistic food photograph of homemade beef burger with melted mozzarella, lettuce, tomato and onion between two slices of toasted whole wheat bread, golden pan-fried potato sticks on the side. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Arroz con camarones y verduras** · guardar como `arroz-camaron`
+
+```text
+Realistic food photograph of yellowish home-style rice with pink cooked shrimp, small red bell pepper and carrot cubes and plenty of cilantro. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Pasta a la boloñesa rápida** · guardar como `bolonesa`
+
+```text
+Realistic food photograph of spaghetti with chunky ground beef and tomato sauce with grated carrot, fresh basil. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Tacos de pescado con mango** · guardar como `tacos-pescado`
+
+```text
+Realistic food photograph of three soft corn tortilla tacos with grilled white fish, lettuce, mango and onion salsa, a drizzle of white yogurt sauce and cilantro. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+### Cenas (20)
 
 **Arepa con queso campesino, huevo y aguacate** · guardar como `arepa-campesino`
 
@@ -150,6 +276,60 @@ Realistic food photograph of bowl of tomato vegetable soup with chickpeas, small
 
 ```text
 Realistic food photograph of creamy risotto-style quinoa with sauteed mushrooms and melted mozzarella. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Camarones al ajillo con ensalada y pan** · guardar como `camaron-ajillo`
+
+```text
+Realistic food photograph of pink shrimp sauteed with sliced garlic and paprika in olive oil, lettuce and tomato salad, toasted whole wheat bread. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Albóndigas griegas con ensalada y yogur** · guardar como `albondigas-griegas`
+
+```text
+Realistic food photograph of small browned Greek beef meatballs, cucumber and tomato salad, a spoonful of white yogurt and warm pita bread. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Cerdo al jengibre con brócoli y arroz** · guardar como `cerdo-jengibre`
+
+```text
+Realistic food photograph of thin stir-fried pork strips with onion, ginger and bright green broccoli in light soy sauce, white rice on the side. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Chili de res y fríjol** · guardar como `chili-res`
+
+```text
+Realistic food photograph of bowl of thick beef chili with black beans, corn, tomato and red bell pepper, a spoonful of white yogurt on top. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Crema de ahuyama con tostada de queso** · guardar como `crema-ahuyama`
+
+```text
+Realistic food photograph of bowl of smooth orange pumpkin soup, two slices of toast with melted mozzarella on the side. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Tofu con espinaca al curry** · guardar como `tofu-espinaca`
+
+```text
+Realistic food photograph of golden tofu cubes in a green spinach, tomato and yogurt curry sauce, white rice on the side. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Fajitas de res con pimentón** · guardar como `fajitas-res`
+
+```text
+Realistic food photograph of sauteed beef strips with red bell pepper and onion, warm corn tortillas, avocado slices and a lime wedge. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Pizza en pan árabe con champiñones** · guardar como `pizza-pita`
+
+```text
+Realistic food photograph of small pizza made on pita bread with tomato sauce, melted mozzarella, mushrooms, spinach and basil. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
+```
+
+**Causa de aguacate y maíz** · guardar como `causa-aguacate`
+
+```text
+Realistic food photograph of Peruvian causa: neat cold layered cylinder of yellow mashed potato filled with avocado and corn, topped with boiled egg slice, lime wedge. Served as one single home-cooked portion on a simple matte off-white ceramic dish, on a warm dark wood table. Three-quarter angle from above (45 degrees), whole dish visible and centered with some space around it. Soft natural window light from the left, true-to-life colors, realistic editorial food photography, sharp focus, 4:3 horizontal. Show only the listed foods. No people, no hands, no text, no logos.
 ```
 
 ## Después: platos que ya tienen foto (38)

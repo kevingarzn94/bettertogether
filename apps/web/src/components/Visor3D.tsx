@@ -8,7 +8,7 @@ import { crearCuerpo, type Cuerpo } from '../lab3d/cuerpo';
 import { crearImplementos } from '../lab3d/implementos';
 import { encuadrar } from '../lab3d/camara';
 import { avanceDe, movimiento, poseDe, type Movimiento } from '../lab3d/movimientos';
-import { crearMotor, hayWebGL, luces, type Motor } from '../lab3d/motor';
+import { crearMotor, estudio, hayWebGL, luces, type Motor } from '../lab3d/motor';
 import { reducirMovimiento } from '../lib/motion';
 import { Icono } from './Icono';
 
@@ -68,8 +68,9 @@ export default function Visor3D({ id, cuerpo: medidas }: { id: string; cuerpo: C
       });
       luces(motor.escena, { alcance: 2 });
       const frente = new THREE.DirectionalLight(0xffffff, 1.1);
+      estudio(motor.escena);
       motor.camara.add(frente); motor.escena.add(motor.camara);
-      const cuerpo = crearCuerpo(gltf);
+      const cuerpo = crearCuerpo(gltf, medidas.sexo !== 'male');
       cuerpo.grupo.scale.setScalar(1 / cuerpo.esqueleto.k);
       motor.escena.add(cuerpo.grupo);
       controles = new OrbitControls(motor.camara, motor.renderer.domElement);

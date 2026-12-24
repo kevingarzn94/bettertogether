@@ -85,6 +85,45 @@
       "grasa": 2.17,
       "fibra": 0
     },
+    "res-molida": {
+      "fdcId": 174030,
+      "descripcion": "Beef, ground, 90% lean meat / 10% fat, raw",
+      "tipoDato": "SR Legacy",
+      "publicado": "2019-04-01",
+      "consultado": "2026-12-24",
+      "kcal": 176,
+      "energiaNutriente": 1008,
+      "proteina": 20,
+      "carbohidratos": 0,
+      "grasa": 10,
+      "fibra": 0
+    },
+    "camaron": {
+      "fdcId": 175179,
+      "descripcion": "Crustaceans, shrimp, raw",
+      "tipoDato": "SR Legacy",
+      "publicado": "2019-04-01",
+      "consultado": "2026-12-24",
+      "kcal": 85,
+      "energiaNutriente": 1008,
+      "proteina": 20.1,
+      "carbohidratos": 0,
+      "grasa": 0.51,
+      "fibra": null
+    },
+    "tofu": {
+      "fdcId": 172475,
+      "descripcion": "Tofu, raw, firm, prepared with calcium sulfate",
+      "tipoDato": "SR Legacy",
+      "publicado": "2019-04-01",
+      "consultado": "2026-12-24",
+      "kcal": 144,
+      "energiaNutriente": 1008,
+      "proteina": 17.3,
+      "carbohidratos": 2.78,
+      "grasa": 8.72,
+      "fibra": 2.3
+    },
     "muslo": {
       "fdcId": 173614,
       "descripcion": "Chicken, broilers or fryers, dark meat, drumstick, meat only, raw",
@@ -243,7 +282,7 @@
     "arepa": {
       "porVerificar": true,
       "motivo": "Producto local sin equivalente fiel en USDA",
-      "consultado": "2026-12-19"
+      "consultado": "2026-12-24"
     },
     "tortilla": {
       "fdcId": 2758997,
@@ -472,6 +511,32 @@
         "gramos": 196
       }
     },
+    "berenjena": {
+      "fdcId": 169228,
+      "descripcion": "Eggplant, raw",
+      "tipoDato": "SR Legacy",
+      "publicado": "2019-04-01",
+      "consultado": "2026-12-24",
+      "kcal": 25,
+      "energiaNutriente": 1008,
+      "proteina": 0.98,
+      "carbohidratos": 5.88,
+      "grasa": 0.18,
+      "fibra": 3
+    },
+    "ahuyama": {
+      "fdcId": 169295,
+      "descripcion": "Squash, winter, butternut, raw",
+      "tipoDato": "SR Legacy",
+      "publicado": "2019-04-01",
+      "consultado": "2026-12-24",
+      "kcal": 45,
+      "energiaNutriente": 1008,
+      "proteina": 1,
+      "carbohidratos": 11.7,
+      "grasa": 0.1,
+      "fibra": 2
+    },
     "jengibre": {
       "fdcId": 169231,
       "descripcion": "Ginger root, raw",
@@ -592,6 +657,45 @@
         "gramos": 270
       }
     },
+    "manzana": {
+      "fdcId": 1750340,
+      "descripcion": "Apples, fuji, with skin, raw",
+      "tipoDato": "Foundation",
+      "publicado": "2020-10-30",
+      "consultado": "2026-12-24",
+      "kcal": 58.2,
+      "energiaNutriente": 2048,
+      "proteina": 0.148,
+      "carbohidratos": 15.7,
+      "grasa": 0.162,
+      "fibra": 2.08
+    },
+    "mango": {
+      "fdcId": 169910,
+      "descripcion": "Mangos, raw",
+      "tipoDato": "SR Legacy",
+      "publicado": "2019-04-01",
+      "consultado": "2026-12-24",
+      "kcal": 60,
+      "energiaNutriente": 1008,
+      "proteina": 0.82,
+      "carbohidratos": 15,
+      "grasa": 0.38,
+      "fibra": 1.6
+    },
+    "arandanos": {
+      "fdcId": 2346411,
+      "descripcion": "Blueberries, raw",
+      "tipoDato": "Foundation",
+      "publicado": "2022-10-28",
+      "consultado": "2026-12-24",
+      "kcal": 57.4,
+      "energiaNutriente": 2048,
+      "proteina": 0.703,
+      "carbohidratos": 14.6,
+      "grasa": 0.306,
+      "fibra": null
+    },
     "limon": {
       "fdcId": 168156,
       "descripcion": "Lime juice, raw",
@@ -651,7 +755,20 @@
     "queso-campesino": {
       "porVerificar": true,
       "motivo": "Producto local sin equivalente fiel en USDA",
-      "consultado": "2026-12-19"
+      "consultado": "2026-12-24"
+    },
+    "ricotta": {
+      "fdcId": 171248,
+      "descripcion": "Cheese, ricotta, part skim milk",
+      "tipoDato": "SR Legacy",
+      "publicado": "2019-04-01",
+      "consultado": "2026-12-24",
+      "kcal": 138,
+      "energiaNutriente": 1008,
+      "proteina": 11.4,
+      "carbohidratos": 5.14,
+      "grasa": 7.91,
+      "fibra": 0
     },
     "yogur-griego": {
       "fdcId": 2259794,
@@ -704,6 +821,45 @@
       "carbohidratos": 0,
       "grasa": 100,
       "fibra": 0
+    },
+    "mani": {
+      "fdcId": 172470,
+      "descripcion": "Peanut butter, smooth style, without salt",
+      "tipoDato": "SR Legacy",
+      "publicado": "2019-04-01",
+      "consultado": "2026-12-24",
+      "kcal": 598,
+      "energiaNutriente": 1008,
+      "proteina": 22.2,
+      "carbohidratos": 22.3,
+      "grasa": 51.4,
+      "fibra": 5
+    },
+    "chia": {
+      "fdcId": 170554,
+      "descripcion": "Seeds, chia seeds, dried",
+      "tipoDato": "SR Legacy",
+      "publicado": "2019-04-01",
+      "consultado": "2026-12-24",
+      "kcal": 486,
+      "energiaNutriente": 1008,
+      "proteina": 16.5,
+      "carbohidratos": 42.1,
+      "grasa": 30.7,
+      "fibra": 34.4
+    },
+    "leche-coco": {
+      "fdcId": 170173,
+      "descripcion": "Nuts, coconut milk, canned (liquid expressed from grated meat and water)",
+      "tipoDato": "SR Legacy",
+      "publicado": "2019-04-01",
+      "consultado": "2026-12-24",
+      "kcal": 197,
+      "energiaNutriente": 1008,
+      "proteina": 2.02,
+      "carbohidratos": 2.81,
+      "grasa": 21.3,
+      "fibra": null
     },
     "soya": {
       "fdcId": 174277,

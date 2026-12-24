@@ -446,7 +446,8 @@ export function fijarDespensa(ingrediente: string, gramos: number) {
 }
 
 /** Lo que nadie del hogar come (unión de «Lo que no como»). */
-export const evitarDelHogar = (perfiles: Perfil[]) => [...new Set(perfiles.flatMap(p => p.noComo ?? []))];
+/** Quien no come carne de res tampoco come molida, aunque haya hecho su lista antes de que existiera ese ingrediente. */
+export const evitarDelHogar = (perfiles: Perfil[]) => [...new Set(perfiles.flatMap(p => p.noComo ?? []).flatMap(id => (id === 'res' ? ['res', 'res-molida'] : [id])))];
 
 export function exportarJSON(): string {
   return JSON.stringify({ exportado: new Date().toISOString(), origen: nube ? 'Better Together · cuenta' : 'Better Together · modo local', ...estado }, null, 2);

@@ -3,6 +3,7 @@ import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as clonarEsqueleto } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import type { Musculo } from '@core/ejercicios.ts';
 import { Esqueleto } from './esqueleto';
+import { cabello, tenis } from './atuendo';
 
 /** Cuerpo de la app: MakeHuman (CC0) con ropa deportiva de cortes rectos y los músculos que trabajan resaltados en lima. */
 export interface Cuerpo {
@@ -34,7 +35,7 @@ const ZONAS: Record<Musculo, (v: Vertice) => number> = {
   antebrazos: v => v.w('lowerarm'),
 };
 
-interface Zonas { reposo: THREE.BufferAttribute; pesos: Record<Musculo, Float32Array> }
+interface Zonas { reposo: THREE.BufferAttribute; normal: THREE.BufferAttribute; pesos: Record<Musculo, Float32Array> }
 const cache = new WeakMap<THREE.BufferGeometry, Zonas>();
 
 /** Posición real de cada vértice en reposo y cuánto pertenece a cada músculo. Se calcula una vez por archivo. */
@@ -63,14 +64,25 @@ function zonasDe(m: THREE.SkinnedMesh, k: number, hombro: THREE.Vector3): Zonas 
     const v: Vertice = { x: p.x, y: p.y, z: p.z, nx: nn.x, ny: nn.y, nz: nn.z, w: h => w.get(h) ?? 0, brazo: Math.hypot(Math.abs(p.x) - hombro.x / k, p.y - hombro.y / k, p.z - hombro.z / k) };
     for (const z in ZONAS) pesos[z as Musculo][i] = Math.min(1, Math.max(0, ZONAS[z as Musculo](v)));
   }
+  // La camiseta alisa el pecho: ahí cada normal es el promedio de sus vecinas.
+  const normal = new Float32Array(n * 3), pecho: number[] = [];
+  for (let i = 0; i < n; i++) { nn.fromBufferAttribute(nor, i).toArray(normal, i * 3); const x = Math.abs(reposo[i * 3]), y = reposo[i * 3 + 1]; if (reposo[i * 3 + 2] > 0.04 && x > 0.03 && x < 0.15 && y > 1.02 && y < 1.24) pecho.push(i); }
+  for (const i of pecho) {
+    nn.set(0, 0, 0);
+    for (const j of pecho) {
+      const d = Math.hypot(reposo[i * 3] - reposo[j * 3], reposo[i * 3 + 1] - reposo[j * 3 + 1], reposo[i * 3 + 2] - reposo[j * 3 + 2]);
+      if (d < 0.03) nn.addScaledVector(p.fromBufferAttribute(nor, j), (1 - d / 0.03) * (d < 0.008 ? 0.3 : 1));
+    }
+    if (nn.lengthSq() > 1e-6) nn.normalize().toArray(normal, i * 3);
+  }
   influencias?.forEach((x, i) => { m.morphTargetInfluences![i] = x; });
-  const z = { reposo: new THREE.BufferAttribute(reposo, 3), pesos };
+  const z = { reposo: new THREE.BufferAttribute(reposo, 3), normal: new THREE.BufferAttribute(normal, 3), pesos };
   cache.set(g, z);
   return z;
 }
 
 function vestir(k: number) {
-  const mat = new THREE.MeshStandardMaterial({ color: 0xd9c3b8, roughness: 0.72, metalness: 0 });
+  const mat = new THREE.MeshStandardMaterial({ color: 0xd0a68f, roughness: 0.66, metalness: 0 });
   mat.onBeforeCompile = sh => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aReposo; attribute float aMusculo; varying vec3 vReposo; varying float vMusculo;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvReposo = aReposo; vMusculo = aMusculo;');
@@ -78,13 +90,14 @@ function vestir(k: number) {
       .replace('#include <color_fragment>', `
         vec3 r = vReposo; float ax = abs(r.x);
         float f = 0.0025;
-        // Camiseta: del cuello a la cintura, con manga corta. Licra: de la cintura al tobillo. Descalzo.
+        if (r.y < 0.062) discard; // el pie va dentro del tenis
+        // Camiseta: del cuello a la cintura, con manga corta. Licra: de la cintura al tobillo.
         float cuello = 1.325 - 0.055 * smoothstep(0.0, 0.09, r.z) + 0.02 * smoothstep(0.03, 0.12, ax);
         float manga = 1.0 - smoothstep(0.235 - f, 0.235 + f, ax);
         float arriba = smoothstep(0.93 - f, 0.93 + f, r.y) * (1.0 - smoothstep(cuello - f, cuello + f, r.y)) * manga;
         float abajo = (1.0 - smoothstep(0.935, 0.935 + f, r.y)) * smoothstep(0.125 - f, 0.125 + f, r.y) * (1.0 - smoothstep(0.215 - f, 0.215 + f, ax));
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.15, 0.138, 0.18), arriba);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.066, 0.06, 0.082), abajo);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.045, 0.041, 0.058), abajo);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.86, 0.1), vMusculo * 0.82);`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vec3(0.3, 0.42, 0.04) * vMusculo * 0.35;');
   };
@@ -92,7 +105,7 @@ function vestir(k: number) {
   return mat;
 }
 
-export function crearCuerpo(gltf: GLTF): Cuerpo {
+export function crearCuerpo(gltf: GLTF, recogido = true): Cuerpo {
   const modelo = clonarEsqueleto(gltf.scene);
   modelo.updateMatrixWorld(true);
   const esqueleto = new Esqueleto(modelo);
@@ -106,13 +119,17 @@ export function crearCuerpo(gltf: GLTF): Cuerpo {
     g.index = m.geometry.index; Object.assign(g.attributes, m.geometry.attributes); g.morphAttributes = m.geometry.morphAttributes; g.morphTargetsRelative = m.geometry.morphTargetsRelative;
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e3);
     const musculo = new THREE.BufferAttribute(new Float32Array(zonas.reposo.count), 1);
-    g.setAttribute('aReposo', zonas.reposo); g.setAttribute('aMusculo', musculo);
+    g.setAttribute('normal', zonas.normal); g.setAttribute('aReposo', zonas.reposo); g.setAttribute('aMusculo', musculo);
     m.geometry = g; m.material = vestir(esqueleto.k);
     m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false;
     mallas.push({ malla: m, zonas, musculo });
   });
   const grupo = new THREE.Group();
   grupo.add(modelo);
+  const hueso = (h: string) => modelo.getObjectByName(h) as THREE.Bone;
+  const piel = mallas.reduce((a, b) => (b.zonas.reposo.count > a.zonas.reposo.count ? b : a));
+  const puntos = piel.zonas.reposo.array as Float32Array, k = esqueleto.k;
+  grupo.add(...cabello(puntos, piel.malla.geometry.index!.array, esqueleto.reposo('head').clone().divideScalar(k), hueso, k, recogido), ...tenis(puntos, hueso, k));
   return {
     grupo, esqueleto,
     resaltar(principales, ayudan) {

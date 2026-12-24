@@ -32,7 +32,7 @@ const PRONO: V3 = [-1, 0, 0], SUPINO: V3 = [1, 0, 0];
 const colgando: Mano = { p: [0.05, -0.43, 0.03], rel: true, codo: [0.25, 0, -1], dedos: ABAJO, nudillos: FRENTE };
 const pie = (x = 0.1, z = 0, mas: Partial<Pie> = {}): Pie => ({ p: [x, PISO, z], ...mas });
 const DE_PIE: Pose = { cadera: [0, 0.815, 0], inclina: 0, columna: 0, cabeza: 0, mano: colgando, pie: pie(), puno: 0.15 };
-const manosPecho: Mano = { p: [-0.1, -0.13, 0.2], rel: true, codo: [0.5, -1, -0.1], dedos: [-0.5, 0.8, 0.2], nudillos: [0, 0.4, 0.9] };
+const manosPecho: Mano = { p: [-0.1, -0.13, 0.2], rel: true, codo: [0.5, -1, -0.1], dedos: [-0.3, 0.9, 0.3], nudillos: [0, 0.3, -0.9] };
 const palmaPiso = (x: number, y: number, z: number, codo: V3 = [0.6, 0.3, -1]): Mano => ({ p: [x, y, z], codo, dedos: FRENTE, nudillos: PRONO });
 
 /** Boca abajo en línea recta de tobillos a hombros: con la altura del hombro y dónde están los pies sale todo lo demás. */
@@ -116,7 +116,7 @@ export const MOVIMIENTOS = {
   },
   'sentadilla-copa': {
     modo: 'repite', tiempos: [1.8, 0.3, 1.2, 0.3], camara: { giro: 45 }, equipo: [{ t: 'copa' }],
-    momentos: [[0, { ...DE_PIE, puno: 0.5, pie: pie(0.15, 0.02, { giro: 16 }), mano: { p: [-0.11, -0.13, 0.2], rel: true, tor: true, codo: [0.3, -1, 0], dedos: [-0.3, 0.9, 0.2], nudillos: [0, -0.2, 1] } }],
+    momentos: [[0, { ...DE_PIE, puno: 0.5, pie: pie(0.15, 0.02, { giro: 16 }), mano: { p: [-0.11, -0.13, 0.2], rel: true, tor: true, codo: [0.3, -1, 0], dedos: [-0.35, 0.8, 0.5], nudillos: [0, 0.5, -0.85] } }],
       [1, { cadera: [0, 0.4, -0.17], inclina: 28, columna: -4, cabeza: -16 }]],
   },
   'sentadilla-barra': {

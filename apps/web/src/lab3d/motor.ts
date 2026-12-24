@@ -134,6 +134,20 @@ export function luces(escena: THREE.Scene, { alcance = 2.5 } = {}) {
   return { sol, piso };
 }
 
+/** Para el visor de ejercicios: luz fría de contorno, que separa la ropa oscura del fondo, y un piso que se desvanece. */
+export function estudio(escena: THREE.Scene) {
+  const borde = new THREE.DirectionalLight(0xc9d6ff, 1.5);
+  borde.position.set(3, 3, -3.5);
+  escena.add(borde);
+  const piso = new THREE.Mesh(new THREE.CircleGeometry(1.5, 64), new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    vertexShader: 'varying vec2 vP; void main() { vP = position.xy / 1.5; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'varying vec2 vP; void main() { gl_FragColor = vec4(0.62, 0.58, 0.72, 0.2 * (1.0 - smoothstep(0.1, 1.0, length(vP))) * smoothstep(0.0, 70.0, gl_FragCoord.y)); }',
+  }));
+  piso.rotation.x = -Math.PI / 2; piso.position.y = -0.003; piso.renderOrder = -1;
+  escena.add(piso);
+}
+
 /** Lo que el navegador ofrece, para el mensaje de error (sin datos personales). */
 export function diagnostico(): string {
   let webgl = 'sin WebGL 2';

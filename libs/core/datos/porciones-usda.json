@@ -118,6 +118,41 @@
     }
    ]
   },
+  "res-molida": {
+   "fdcId": 174030,
+   "porciones": [
+    {
+     "descripcion": "4 oz",
+     "gramos": 113,
+     "cantidad": 4
+    }
+   ]
+  },
+  "camaron": {
+   "fdcId": 175179,
+   "porciones": [
+    {
+     "descripcion": "3 oz",
+     "gramos": 85,
+     "cantidad": 3
+    }
+   ]
+  },
+  "tofu": {
+   "fdcId": 172475,
+   "porciones": [
+    {
+     "descripcion": "0.5 cup",
+     "gramos": 126,
+     "cantidad": 0.5
+    },
+    {
+     "descripcion": "0.25 block",
+     "gramos": 81,
+     "cantidad": 0.25
+    }
+   ]
+  },
   "muslo": {
    "fdcId": 173614,
    "porciones": [
@@ -731,6 +766,36 @@
     }
    ]
   },
+  "berenjena": {
+   "fdcId": 169228,
+   "porciones": [
+    {
+     "descripcion": "1 eggplant, unpeeled (approx 1-1/4 lb)",
+     "gramos": 548,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 eggplant, peeled (yield from 1-1/4 lb)",
+     "gramos": 458,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup, cubes",
+     "gramos": 82,
+     "cantidad": 1
+    }
+   ]
+  },
+  "ahuyama": {
+   "fdcId": 169295,
+   "porciones": [
+    {
+     "descripcion": "1 cup, cubes",
+     "gramos": 140,
+     "cantidad": 1
+    }
+   ]
+  },
   "jengibre": {
    "fdcId": 169231,
    "porciones": [
@@ -931,6 +996,41 @@
     }
    ]
   },
+  "manzana": {
+   "fdcId": 1750340,
+   "porciones": [
+    {
+     "descripcion": "1 RACC",
+     "gramos": 140,
+     "cantidad": 1
+    }
+   ]
+  },
+  "mango": {
+   "fdcId": 169910,
+   "porciones": [
+    {
+     "descripcion": "1 fruit without refuse",
+     "gramos": 336,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 cup pieces",
+     "gramos": 165,
+     "cantidad": 1
+    }
+   ]
+  },
+  "arandanos": {
+   "fdcId": 2346411,
+   "porciones": [
+    {
+     "descripcion": "1 RACC",
+     "gramos": 140,
+     "cantidad": 1
+    }
+   ]
+  },
   "limon": {
    "fdcId": 168156,
    "porciones": [
@@ -996,6 +1096,26 @@
     }
    ]
   },
+  "ricotta": {
+   "fdcId": 171248,
+   "porciones": [
+    {
+     "descripcion": "0.5 cup",
+     "gramos": 124,
+     "cantidad": 0.5
+    },
+    {
+     "descripcion": "1 cup",
+     "gramos": 246,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 oz",
+     "gramos": 28.35,
+     "cantidad": 1
+    }
+   ]
+  },
   "yogur-griego": {
    "fdcId": 2259794,
    "porciones": [
@@ -1052,6 +1172,46 @@
     {
      "descripcion": "1 cup",
      "gramos": 216,
+     "cantidad": 1
+    }
+   ]
+  },
+  "mani": {
+   "fdcId": 172470,
+   "porciones": [
+    {
+     "descripcion": "1 cup",
+     "gramos": 258,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "2 tbsp",
+     "gramos": 32,
+     "cantidad": 2
+    }
+   ]
+  },
+  "chia": {
+   "fdcId": 170554,
+   "porciones": [
+    {
+     "descripcion": "1 oz",
+     "gramos": 28.35,
+     "cantidad": 1
+    }
+   ]
+  },
+  "leche-coco": {
+   "fdcId": 170173,
+   "porciones": [
+    {
+     "descripcion": "1 cup",
+     "gramos": 226,
+     "cantidad": 1
+    },
+    {
+     "descripcion": "1 tbsp",
+     "gramos": 15,
      "cantidad": 1
     }
    ]
