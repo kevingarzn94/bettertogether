@@ -12,10 +12,10 @@
 - **CP-04a ✅ (19/12)** Migración 0005 (`meal_checks`, «Lo comí») aplicada por Kevin. `npm run check` en verde (90 pruebas). Revisado en 390, 834 y 1440 px.
 - **CP-04a.2 ✅ publicado (19/12)** Laboratorio que no carga en el iPhone, maniquíes realistas para elegir (4 lado a lado), selector temporal de anillos plano/3D en Inicio, franja del fondo, contraste de la bienvenida, aire en Inicio y Perfil, foto de perfil en Safari (JPEG) e íconos de una sola familia (Tabler). Detalle en la bitácora.
 - **CP-04b 🟡 (19/12)** Ciclos de 7, 15 o 30 días, mercado del ciclo, despensa, faltantes, 47 recetas y unidades aproximadas USDA. Migración 0006 aprobada en el chat y aplicada por Kevin. Detalle en «Dónde quedamos» y en la bitácora.
-- **CP-04c 🟡 (24/12)** Movimiento con rutinas y ejercicios en 3D, listo en local (sin publicar). Migración 0007 escrita y probada en un Postgres local, **sin aplicar**. Reglas y fuentes en `docs/rutinas.md`.
+- **CP-04c 🟡 (24/12)** Movimiento con rutinas y ejercicios en 3D, publicado el 24/12 con autorización de Kevin. Migración 0007 escrita y probada en un Postgres local, **sin aplicar**. Reglas y fuentes en `docs/rutinas.md`.
 - **Dirección visual v2** definida en `docs/direccion-visual.md` con 16 referentes en `private/referentes/`.
 
-**Siguiente paso:** publicar CP-04c y, para que el entrenamiento quede en la cuenta, aplicar a mano `supabase/migrations/20261224000007_entreno.sql` en el SQL Editor (proyecto personal). Sin ella la app funciona y guarda en cada dispositivo.
+**Siguiente paso:** para que el entrenamiento quede en la cuenta, aplicar a mano `supabase/migrations/20261224000007_entreno.sql` en el SQL Editor (proyecto personal). Sin ella la app funciona y guarda en cada dispositivo.
 
 ## 📌 Dónde quedamos (19/12, 2:30 a. m.)
 **Publicado:** CP-04a.2, en https://kevingarzon.com/bettertogether/. Incluye el laboratorio con 4 maniquíes para elegir, el selector temporal de anillos plano/3D en Inicio, los arreglos visuales, la foto de perfil en JPEG para Safari y los íconos Tabler. Se comprobó que kevingarzon.com quedó igual antes y después (200 · 46.944 bytes · sha256 431b14dcf7e8719a…).
@@ -127,7 +127,7 @@
   - Cada comida con foto del plato (con licencia y crédito).
   - En el mercado, cada ingrediente con ícono (Tabler, ya hay carne, pescado, huevo, verduras, frutas, lácteos y granos) o foto. Lo que se cuenta muestra también unidades aproximadas («500 g de tomate · 3 a 4 tomates»).
   - Más proteínas con datos USDA reales: pescado (tilapia, atún en lata, salmón), cerdo magro y otras partes del pollo (muslo, contramuslo).
-- 🟡 **CP-04c · Movimiento con rutinas** (decidido por Kevin el 19/12, implementado el 24/12, sin publicar):
+- 🟡 **CP-04c · Movimiento con rutinas** (decidido por Kevin el 19/12, implementado y publicado el 24/12):
   - Cada persona elige cuántos días de los 7 entrena.
   - Según eso y sus datos se arma una división semanal (p. ej. pierna y abdomen, pecho y bíceps, espalda y tríceps) que rota para no repetir lo mismo.
   - El día del entreno la persona dice dónde está (gimnasio o calle) y cuánto tiempo tiene, y la rutina del día se ajusta.
@@ -145,7 +145,7 @@
 **Fase 3 · Coach y motivación**: retos y XP sin culpa · notificaciones · recalibración por tendencias con aprobación · coach con IA (con consentimiento) · exportar/importar · evaluar app Android/iOS o marca propia
 
 ## Bitácora (últimas 5)
-- **24/12/2026 · CP-04c, Movimiento** (local, sin publicar):
+- **24/12/2026 · CP-04c, Movimiento** (publicado):
   - Ejercicios en 3D con el maniquí de MakeHuman y movimientos propios: girar, pausar, lento, recorrer a mano y músculos en lima. Usa sexo, estatura y peso del perfil.
   - Rutina por persona: días, lugar, tiempo, experiencia, logros, zonas por cuidar y meta de habilidad opcional. Cambio pequeño cada 4 semanas.
   - Sesión guiada: series, peso, descanso, cambiar ejercicio y «Algo no va bien». Estado local v5.
