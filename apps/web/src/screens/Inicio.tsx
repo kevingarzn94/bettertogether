@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { useMemo } from 'react';
 import {
-  HABITOS, alternarHabito, elegirPerfil, enNube, evitarDelHogar, hoyISO, marcarComida, metaParaPorcion, metasDe, useEstado, yo,
+  HABITOS, alternarHabito, elegirPerfil, enNube, entrenoDe, evitarDelHogar, hoyISO, marcarComida, metaParaPorcion, metasDe, useEstado, yo,
   type ComidaId, type Perfil,
 } from '../data/store';
 import { useSesion } from '../data/sesion';
@@ -20,6 +20,7 @@ import { semana, textoDia, TOTAL_HABITOS } from '@core/semana.ts';
 import { camino, type Camino } from '@core/camino.ts';
 import { claveCocinado, indiceDeHoy, type CicloHogar } from '@core/ciclo.ts';
 import type { Menu } from '@core/menu.ts';
+import { diaSemana, FOCOS, focoSiguiente } from '@core/rutina.ts';
 
 const animos = [
   'Hoy cuenta cualquier paso, por pequeño que sea.',
@@ -142,16 +143,32 @@ export function Inicio({ perfil }: { perfil: Perfil }) {
         </Tarjeta>
 
         <div className="inicio__lateral">
-          <a className="tarjeta-movimiento revela" href="#/movimiento" style={{ '--i': 3 } as CSSProperties}>
-            <span className="tarjeta-movimiento__eyebrow">Movimiento · llega pronto</span>
-            <strong className="tarjeta-movimiento__titulo">Moverse juntos, a su ritmo</strong>
-            <span>Rutinas revisadas por un profesional y ejercicios en 3D. Mientras tanto, «Me moví 30 min» también cuenta.</span>
-            <span className="tarjeta-movimiento__boton">Ver lo que viene <Icono nombre="flecha" tam={18} /></span>
-          </a>
+          <TarjetaMovimiento perfil={quienMarca ?? perfil} hoy={hoy} />
           <MiCamino c={caminoMio} perfil={perfil} />
         </div>
       </div>
     </>
+  );
+}
+
+/** Lo que sigue en Movimiento: armar la rutina, la sesión de hoy o lo que ya hizo. */
+function TarjetaMovimiento({ perfil, hoy }: { perfil: Perfil; hoy: string }) {
+  const e = entrenoDe(useEstado(), perfil.id);
+  const s = e.sesiones.find(x => x.fecha === hoy);
+  const toca = e.plan?.dias.includes(diaSemana(hoy));
+  const [titulo, detalle, boton] = !e.plan
+    ? ['Arma tu rutina', 'Para el gimnasio, el parque o la casa, con cada ejercicio en 3D.', 'Empezar']
+    : s?.estado === 'hecha' ? [`¡Hecha! ${FOCOS[s.foco].nombre}`, 'Tu sesión de hoy ya cuenta. Agua y descanso.', 'Ver mi semana']
+      : s?.estado === 'detenida' ? ['Hoy, a descansar', 'Paraste a tiempo. Si la molestia sigue, consulta.', 'Ver más']
+        : s ? [FOCOS[s.foco].nombre, 'Tienes la sesión abierta.', 'Seguir']
+          : [FOCOS[focoSiguiente(e)].nombre, toca ? `Hoy toca: ${e.plan.minutos} minutos.` : 'Hoy es día libre. Esta es la que sigue.', toca ? 'Ver la sesión' : 'Ver mi semana'];
+  return (
+    <a className="tarjeta-movimiento revela" href="#/movimiento" style={{ '--i': 3 } as CSSProperties}>
+      <span className="tarjeta-movimiento__eyebrow">Movimiento</span>
+      <strong className="tarjeta-movimiento__titulo">{titulo}</strong>
+      <span>{detalle}</span>
+      <span className="tarjeta-movimiento__boton">{boton} <Icono nombre="flecha" tam={18} /></span>
+    </a>
   );
 }
 

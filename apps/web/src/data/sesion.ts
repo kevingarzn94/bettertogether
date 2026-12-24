@@ -40,6 +40,8 @@ export interface Sesion {
   salio: boolean;
   /** false si la base todavía no tiene las tablas de ciclos (migración 20261219000006 sin aplicar). */
   ciclosDisponibles: boolean;
+  /** false si la base todavía no tiene las tablas de entrenamiento (migración 20261224000007 sin aplicar): queda en el dispositivo. */
+  entrenoDisponible: boolean;
 }
 
 tomarInvitacionDeLaUrl();
@@ -47,7 +49,7 @@ tomarInvitacionDeLaUrl();
 let s: Sesion = {
   fase: supabase ? 'cargando' : 'sin-nube', usuario: null, hogar: null, tarjetas: [], compartoCon: [], meComparten: [],
   tienePerfil: false, sinElegir: false, recuperando: false, fotos: {}, aviso: null, errorCarga: null,
-  invitacion: !!invitacionPendiente(), invitacionMia: null, salio: false, ciclosDisponibles: true,
+  invitacion: !!invitacionPendiente(), invitacionMia: null, salio: false, ciclosDisponibles: true, entrenoDisponible: true,
 };
 let planId: string | null = null;
 let menuPendiente: ReturnType<typeof planSubida>['menu'] = null;
@@ -86,11 +88,11 @@ export function recargar(): Promise<void> {
       planId = c.planId;
       const yo = usuario.id;
       conectarNube(
-        nube.escritor(sb, yo, { hogarId: () => s.hogar?.id ?? null, planId: () => planId, fijarPlan: id => { planId = id; } }),
+        nube.escritor(sb, yo, { entrenoDisponible: c.entrenoDisponible, hogarId: () => s.hogar?.id ?? null, planId: () => planId, fijarPlan: id => { planId = id; } }),
         c.estado,
         e => { avisar(`No se pudo guardar: ${mensaje(e)}. Vuelvo a cargar lo último.`); void recargar(); },
       );
-      fijar({ fase: 'con-sesion', hogar: c.hogar, tarjetas: c.tarjetas, compartoCon: c.compartoCon, meComparten: c.meComparten, tienePerfil: c.tienePerfil, errorCarga: null, ciclosDisponibles: c.ciclosDisponibles });
+      fijar({ fase: 'con-sesion', hogar: c.hogar, tarjetas: c.tarjetas, compartoCon: c.compartoCon, meComparten: c.meComparten, tienePerfil: c.tienePerfil, errorCarga: null, ciclosDisponibles: c.ciclosDisponibles, entrenoDisponible: c.entrenoDisponible });
       void cargarFotos(c.tarjetas.map(t => t.user_id).concat(yo));
       await revisarInvitacion();
     } catch (e) {

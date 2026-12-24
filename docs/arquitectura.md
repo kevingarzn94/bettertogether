@@ -47,7 +47,8 @@ Comida y mercado (del hogar)
 - `pantry_items` (ingrediente, cantidad, vence)
 
 Movimiento y progreso (individual)
-- `exercises` (biblioteca) + `exercise_flags` (user_id, ejercicio, aprobado | restringido | no tolerado)
+- `training_plans` y `training_sessions` (CP-04c, migración 0007): plan y sesiones por persona, en jsonb; se comparten solo con permiso de salud. La biblioteca de ejercicios vive en el código (`libs/core/ejercicios.ts`)
+- `exercises` (biblioteca) + `exercise_flags` (user_id, ejercicio, aprobado | restringido | no tolerado) — idea inicial, no implementada así
 - `workout_sessions` + `workout_sets` (series, reps, carga, esfuerzo, dolor antes/durante/después)
 - `activity_logs`, `symptom_logs`, `weight_entries`, `measurement_entries`, `checkins` (energía, sueño, hambre)
 

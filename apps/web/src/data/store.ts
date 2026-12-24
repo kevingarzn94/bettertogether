@@ -15,6 +15,8 @@ import {
   type CicloHogar, type DiasCiclo, type EstadoCiclo, type Filtros, type ItemCiclo, type MercadoCiclo, type MotivoFaltante,
 } from '@core/ciclo.ts';
 import type { Comida } from '@core/recetas.ts';
+import { conSesion, entrenoVacio, type Entreno, type PlanEntreno, type Sesion as SesionEntreno } from '@core/rutina.ts';
+import { guardarEnDispositivo } from './entrenoLocal';
 
 export type { Perfil, HabitoId, ComidaId, RegistroComida };
 export { migrar };
@@ -54,6 +56,11 @@ export interface Escritor {
   agregarFaltante(ciclo: string | null, ingrediente: string, motivo: MotivoFaltante, gramos: number | null, nota: string | null): Promise<string>;
   quitarFaltante(id: string): Promise<void>;
   fijarDespensa(ingrediente: string, gramos: number): Promise<void>;
+  // Entrenamiento (CP-04c). Si la base aún no tiene sus tablas, `entrenoDisponible` es false y queda en este dispositivo.
+  entrenoDisponible: boolean;
+  guardarPlanEntreno(plan: PlanEntreno): Promise<void>;
+  guardarSesionEntreno(sesion: SesionEntreno): Promise<void>;
+  quitarSesionEntreno(fecha: string): Promise<void>;
 }
 
 /** Todo lo guardado en este navegador, incluidos los perfiles ya subidos a una cuenta. */
@@ -233,8 +240,9 @@ export function borrarPerfil(id: string) {
   const { [id]: _quitado, ...habitos } = estado.habitos;
   const { [id]: _pesos, ...pesos } = estado.pesos;
   const { [id]: _comidas, ...comidas } = estado.comidas;
-  void _quitado; void _pesos; void _comidas;
-  guardar({ ...estado, perfiles, habitos, pesos, comidas, activo: perfiles[0]?.id ?? null });
+  const { [id]: _entreno, ...entreno } = estado.entreno;
+  void _quitado; void _pesos; void _comidas; void _entreno;
+  guardar({ ...estado, perfiles, habitos, pesos, comidas, entreno, activo: perfiles[0]?.id ?? null });
 }
 
 export function elegirPerfil(id: string) { guardar({ ...estado, activo: id }); }
@@ -257,6 +265,32 @@ export function marcarComida(perfilId: string, fecha: string, comida: ComidaId, 
   const dia = registro ? { ...resto, [comida]: registro } : resto;
   guardar({ ...estado, comidas: { ...estado.comidas, [perfilId]: { ...delPerfil, [fecha]: dia } } });
   if (nube) enviar(nube.guardarComida(fecha, comida, registro));
+}
+
+// ───────────── Entrenamiento (CP-04c) ─────────────
+/** Una escritura a la vez y en orden: marcar series rápido no puede dejar guardada una versión vieja de la sesión. */
+let colaEntreno: Promise<unknown> = Promise.resolve();
+function guardarEntreno(perfilId: string, e: Entreno, escribir: (n: Escritor) => Promise<void>) {
+  guardar({ ...estado, entreno: { ...estado.entreno, [perfilId]: e } });
+  if (!nube) return;
+  if (!nube.entrenoDisponible) { guardarEnDispositivo(perfilId, e); return; }
+  const n = nube;
+  colaEntreno = colaEntreno.catch(() => undefined).then(() => escribir(n));
+  enviar(colaEntreno);
+}
+export const entrenoDe = (e: Estado, perfilId: string): Entreno => e.entreno[perfilId] ?? entrenoVacio();
+const puedeEntreno = (perfilId: string) => !nube || perfilId === nube.yo;
+
+export function guardarPlanEntreno(perfilId: string, plan: PlanEntreno) {
+  if (puedeEntreno(perfilId)) guardarEntreno(perfilId, { ...entrenoDe(estado, perfilId), plan }, n => n.guardarPlanEntreno(plan));
+}
+export function guardarSesionEntreno(perfilId: string, s: SesionEntreno) {
+  if (puedeEntreno(perfilId)) guardarEntreno(perfilId, conSesion(entrenoDe(estado, perfilId), s), n => n.guardarSesionEntreno(s));
+}
+export function quitarSesionEntreno(perfilId: string, fecha: string) {
+  if (!puedeEntreno(perfilId)) return;
+  const e = entrenoDe(estado, perfilId);
+  guardarEntreno(perfilId, { ...e, sesiones: e.sesiones.filter(s => s.fecha !== fecha) }, n => n.quitarSesionEntreno(fecha));
 }
 
 // ───────────── Menú y mercado del hogar ─────────────

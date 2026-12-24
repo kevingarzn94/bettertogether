@@ -59,7 +59,7 @@
   --bt-superficie-2: #f2f0ee;
 }
 
-/* Degradado por sección: coral en Inicio, lavanda en Perfil, neutro en el resto (la lima llega con Movimiento).
+/* Degradado por sección: coral en Inicio, lavanda en Perfil, neutro en el resto lima en Movimiento.
    Ningún brillo va pegado al borde inferior: el fondo es fijo y se vería como una franja detrás del menú flotante. */
 .marco { --bt-degradado:
   radial-gradient(900px 560px at 100% -8%, #ffffff12, transparent 62%),
@@ -68,6 +68,10 @@
   radial-gradient(900px 560px at 92% -8%, #ff9aa857, transparent 62%),
   radial-gradient(760px 620px at -6% 34%, #c2335a61, transparent 62%),
   radial-gradient(760px 520px at 108% 62%, #b9a7f02e, transparent 62%); }
+.marco[data-seccion="movimiento"] { --bt-degradado:
+  radial-gradient(900px 560px at 92% -8%, #d7f75b2e, transparent 62%),
+  radial-gradient(760px 620px at -6% 34%, #6f55c747, transparent 62%),
+  radial-gradient(760px 520px at 108% 62%, #d7f75b14, transparent 62%); }
 .marco[data-seccion="perfil"] { --bt-degradado:
   radial-gradient(900px 560px at 92% -8%, #b9a7f05c, transparent 62%),
   radial-gradient(760px 620px at -6% 34%, #6f55c757, transparent 62%),

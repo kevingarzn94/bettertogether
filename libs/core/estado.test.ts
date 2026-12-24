@@ -1,7 +1,7 @@
 // Datos inventados: nunca usar perfiles reales.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { estadoVacio, migrar } from './estado.ts';
+import { conSubidos, estadoVacio, migrar, sinSubidos } from './estado.ts';
 
 const perfil = (id: string, nombre: string) => ({
   id, nombre, apellido: 'Prueba', nacimiento: '1990-01-01', sexo: 'female', estaturaCm: 165, pesoKg: 60, pesoFecha: '2026-12-01',
@@ -17,7 +17,7 @@ const v1 = {
 
 test('v1 → v2 conserva perfiles, perfil activo y hábitos', () => {
   const e = migrar(structuredClone(v1));
-  assert.equal(e.version, 4);
+  assert.equal(e.version, 5);
   assert.deepEqual(e.perfiles.map(p => ({ ...p, noComo: undefined })), v1.perfiles.map(p => ({ ...p, noComo: undefined })));
   assert.equal(e.activo, 'p2');
   assert.deepEqual(e.habitos, v1.habitos);
@@ -49,14 +49,14 @@ test('perfil activo que ya no existe → el primero', () => {
 });
 
 test('datos desconocidos o dañados → estado vacío', () => {
-  for (const x of [null, 'texto', 42, [], {}, { version: 5, perfiles: [perfil('x', 'X')] }]) assert.deepEqual(migrar(x), estadoVacio());
+  for (const x of [null, 'texto', 42, [], {}, { version: 6, perfiles: [perfil('x', 'X')] }]) assert.deepEqual(migrar(x), estadoVacio());
 });
 
 test('v2 → v3: el historial de peso arranca con el peso que ya tenía cada perfil', () => {
   const v2 = { ...migrar(structuredClone(v1)), version: 2 } as Record<string, unknown>;
   delete v2.pesos;
   const e = migrar(v2);
-  assert.equal(e.version, 4);
+  assert.equal(e.version, 5);
   assert.deepEqual(e.pesos, { p1: [{ fecha: '2026-12-01', pesoKg: 60 }], p2: [{ fecha: '2026-12-01', pesoKg: 60 }] });
 });
 
@@ -84,7 +84,7 @@ test('«Lo comí» sobrevive a la migración solo si es válido y de un perfil q
 test('v3 → v4: conserva el menú semanal y arranca sin ciclo, con despensa y faltantes vacíos; v4 guarda el ciclo', () => {
   const v3 = { version: 3, perfiles: [{ id: 'p1', nombre: 'Ana' }], activo: 'p1', habitos: {}, menu: null, mercado: { ciclo: 'semanal', comprados: [] }, pesos: {}, comidas: {} };
   const e = migrar(v3);
-  assert.equal(e.version, 4);
+  assert.equal(e.version, 5);
   assert.equal(e.ciclo, null);
   assert.deepEqual(e.despensa, {});
   assert.deepEqual(e.faltantes, []);
@@ -94,4 +94,17 @@ test('v3 → v4: conserva el menú semanal y arranca sin ciclo, con despensa y f
   assert.equal(v4.ciclo?.menu[0].desayuno, 'changua');
   assert.deepEqual(v4.despensa, { huevo: 400 });
   assert.equal(v4.faltantes.length, 1);
+});
+
+test('v4 → v5: arranca sin entrenamiento; v5 lo guarda limpio y solo de perfiles que existen', () => {
+  const v4 = { version: 4, perfiles: [{ id: 'p1', nombre: 'Ana' }, { id: 'p2', nombre: 'Leo', subido: true }], activo: 'p1', habitos: {}, pesos: {}, comidas: {} };
+  assert.deepEqual(migrar(v4).entreno, {});
+  const plan = { dias: [0, 2], experiencia: 1, logros: [], cuidar: ['rodillas'], excluidos: [], lugar: 'casa', minutos: 30, vistoBueno: false, habilidad: null, inicio: '2026-12-21' };
+  const e = migrar({ ...v4, version: 5, entreno: { p1: { plan, sesiones: [{ mala: 1 }] }, p2: { plan, sesiones: [] }, otro: { plan, sesiones: [] } } });
+  assert.deepEqual(Object.keys(e.entreno), ['p1', 'p2']);
+  assert.deepEqual(e.entreno.p1, { plan, sesiones: [] });
+  // El perfil ya subido a una cuenta no se ve en modo de prueba, pero no se pierde al guardar.
+  const visible = sinSubidos(e);
+  assert.deepEqual(Object.keys(visible.entreno), ['p1']);
+  assert.deepEqual(conSubidos(visible, e).entreno, e.entreno);
 });

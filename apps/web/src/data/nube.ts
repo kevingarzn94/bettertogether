@@ -12,6 +12,8 @@ import {
   comidaAFila, filaAPerfil, filasAComidas, filasAHabitos, filasAPesos, lunesDe, perfilAFila, saludAFila, tarjetaAPerfil,
   type FilaComida, type FilaHabito, type FilaPerfil, type FilaPeso, type FilaSalud, type Rol, type Tarjeta,
 } from '@core/nube.ts';
+import { limpiarPlan, limpiarSesiones, type Entreno } from '@core/rutina.ts';
+import { borrarDelDispositivo, leerDelDispositivo } from './entrenoLocal';
 import type { Escritor } from './store';
 
 export interface Hogar { id: string; nombre: string; rol: Rol }
@@ -28,6 +30,8 @@ export interface Carga {
   tienePerfil: boolean;
   /** false si la base aún no tiene las tablas de ciclos (migración 20261219000006 sin aplicar). */
   ciclosDisponibles: boolean;
+  /** false si la base aún no tiene las tablas de entrenamiento (migración 20261224000007 sin aplicar). */
+  entrenoDisponible: boolean;
 }
 
 const CICLOS: Ciclo[] = ['semanal', 'quincenal', 'mensual'];
@@ -80,11 +84,14 @@ export async function cargar(sb: SupabaseClient, yo: string): Promise<Carga & { 
 
   const ciclos = hogar ? await cargarCiclo(sb, hogar.id) : { disponible: true, ciclo: null, despensa: {}, faltantes: [] };
 
+  const entreno = await cargarEntreno(sb, yo);
+
   const estado: Estado = {
     ...estadoVacio(),
     ciclo: ciclos.ciclo,
     despensa: ciclos.despensa,
     faltantes: ciclos.faltantes,
+    entreno: entreno.porPersona,
     perfiles: lista,
     activo: mio ? yo : lista[0]?.id ?? null,
     habitos: filasAHabitos((sinError(habitos) ?? []) as FilaHabito[]),
@@ -101,7 +108,35 @@ export async function cargar(sb: SupabaseClient, yo: string): Promise<Carga & { 
     avatarPath: filas.find(f => f.user_id === yo)?.avatar_path ?? null,
     tienePerfil: !!mio,
     ciclosDisponibles: ciclos.disponible,
+    entrenoDisponible: entreno.disponible,
   };
+}
+
+const DIAS_DE_ENTRENO = 200;
+/** Plan y sesiones propios y de quienes me comparten todo (lo decide la RLS). Lo que quedó en este dispositivo se sube una sola vez. */
+async function cargarEntreno(sb: SupabaseClient, yo: string): Promise<{ disponible: boolean; porPersona: Record<string, Entreno> }> {
+  const desde = new Date(Date.now() - DIAS_DE_ENTRENO * 86400000).toISOString().slice(0, 10);
+  const [planes, sesiones] = await Promise.all([
+    sb.from('training_plans').select('user_id, plan'),
+    sb.from('training_sessions').select('user_id, sesion').gte('fecha', desde).order('fecha'),
+  ]);
+  const local = leerDelDispositivo(yo);
+  const falla = planes.error ?? sesiones.error;
+  if (falla && faltaTabla(falla.message, (falla as { code?: string }).code)) return { disponible: false, porPersona: local ? { [yo]: local } : {} };
+  const r: Record<string, Entreno> = {};
+  const de = (id: string) => (r[id] ??= { plan: null, sesiones: [] });
+  for (const p of (sinError(planes) ?? []) as { user_id: string; plan: unknown }[]) de(p.user_id).plan = limpiarPlan(p.plan);
+  const porPersona = new Map<string, unknown[]>();
+  for (const x of (sinError(sesiones) ?? []) as { user_id: string; sesion: unknown }[]) porPersona.set(x.user_id, [...(porPersona.get(x.user_id) ?? []), x.sesion]);
+  for (const [id, l] of porPersona) de(id).sesiones = limpiarSesiones(l);
+  if (local) {
+    const mio = de(yo), hay = new Set(mio.sesiones.map(s => s.fecha));
+    const nuevas = local.sesiones.filter(s => !hay.has(s.fecha));
+    if (!mio.plan && local.plan) { sinError(await sb.from('training_plans').upsert({ user_id: yo, plan: local.plan }, { onConflict: 'user_id' })); mio.plan = local.plan; }
+    if (nuevas.length) { sinError(await sb.from('training_sessions').upsert(nuevas.map(s => ({ user_id: yo, fecha: s.fecha, sesion: s })), { onConflict: 'user_id,fecha' })); mio.sesiones = limpiarSesiones([...mio.sesiones, ...nuevas]); }
+    borrarDelDispositivo(yo);
+  }
+  return { disponible: true, porPersona: r };
 }
 
 /** Último ciclo del hogar (el abierto, o el último terminado), con sus platos, compras y cocinados; la despensa y los faltantes. */
@@ -134,7 +169,7 @@ async function cargarCiclo(sb: SupabaseClient, hogar: string) {
 }
 
 /** Escritor de la nube para data/store.ts. `contexto` se lee en cada llamada: el hogar y el plan pueden cambiar. */
-export function escritor(sb: SupabaseClient, yo: string, contexto: { hogarId: () => string | null; planId: () => string | null; fijarPlan: (id: string) => void }): Escritor {
+export function escritor(sb: SupabaseClient, yo: string, contexto: { entrenoDisponible: boolean; hogarId: () => string | null; planId: () => string | null; fijarPlan: (id: string) => void }): Escritor {
   const necesitaHogar = () => {
     const h = contexto.hogarId();
     if (!h) throw new Error('Tu hogar todavía no está listo');
@@ -143,6 +178,16 @@ export function escritor(sb: SupabaseClient, yo: string, contexto: { hogarId: ()
 
   return {
     yo,
+    entrenoDisponible: contexto.entrenoDisponible,
+    async guardarPlanEntreno(plan) {
+      sinError(await sb.from('training_plans').upsert({ user_id: yo, plan }, { onConflict: 'user_id' }));
+    },
+    async guardarSesionEntreno(s) {
+      sinError(await sb.from('training_sessions').upsert({ user_id: yo, fecha: s.fecha, sesion: s }, { onConflict: 'user_id,fecha' }));
+    },
+    async quitarSesionEntreno(fecha) {
+      sinError(await sb.from('training_sessions').delete().eq('user_id', yo).eq('fecha', fecha));
+    },
     async guardarPerfil(p) {
       const fila = perfilAFila(p, yo);
       sinError(await sb.from('profiles').upsert(fila, { onConflict: 'user_id' }));

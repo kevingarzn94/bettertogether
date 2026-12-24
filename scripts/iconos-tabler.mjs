@@ -23,6 +23,8 @@ const ICONOS = {
   // Ciclo, cocina y despensa (CP-04b)
   calendario: 'calendar-event', cocinar: 'chef-hat', reloj: 'clock', varita: 'wand', deshacer: 'arrow-back-up', despensa: 'fridge',
   canasta: 'basket', bandera: 'flag', listo: 'circle-check', pendiente: 'circle-dashed', lista: 'list-check',
+  // Movimiento (CP-04c)
+  pausa: 'player-pause', seguir: 'player-play', girar: 'rotate-clockwise', cambiar: 'refresh', parar: 'hand-stop', casa: 'home', calle: 'trees', ajustes: 'adjustments-horizontal', menos: 'minus',
 };
 
 const fuera = Object.entries(ICONOS).map(([nombre, tabler]) => {
